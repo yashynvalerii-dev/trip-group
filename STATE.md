@@ -1,9 +1,10 @@
 # STATE — Trip Group
 
 ## Сейчас
-v0.2.0 live (CI_PASS вкл. тест правил Firestore на эмуляторе, run 43713714606): этап 1 + технические отчёты
+v0.2.1 live (CI_PASS вкл. тест правил Firestore на эмуляторе, run 43713714606): этап 1 + технические отчёты
 (`diag_reports`, частями, без координат; пишет любой вошедший, читает только владелец). Читатель отчётов —
-ветка `ops/cloud-reports` (Workload Identity, `trip-reports-reader`, только чтение).
+ветка `ops/cloud-reports` (Workload Identity, `trip-reports-reader`, только чтение) — настроен владельцем 2026-11-15,
+пробное чтение run 43716148100 OK (0 отчётов). Запуск чтения: изменить `.github/cloud-reports-request.json` в этой ветке.
 Почта dev-hub `trip-group` зарегистрирована.
 
 ## Следующий шаг
@@ -11,7 +12,6 @@ v0.2.0 live (CI_PASS вкл. тест правил Firestore на эмулято
 v0.1.0 этапа 1 выложена (CI_PASS, run 43708400853): вход Google/ник, группы, приглашение ссылка+QR, карта OSM с участниками, затухающие треки, настройки. Правила БД опубликованы владельцем 2026-11-15. Ждём телефонную проверку вдвоём.
 
 ## Ждём от владельца
-- Для отчётов: документ `access/owner`, публикация нового `firestore.rules`, блок Cloud Shell (`docs/FIREBASE_SETUP.md`).
 - Прогулки с разными телефонами → READER_PASS.
 - Firebase `tripgroup` (Spark) готов: Auth Google+Anonymous, RTDB europe-west1, Firestore europe-west3, web app, Hosting, ключ деплоя в секрете GitHub. Деплой live при push в main (public/, firebase.json) — CI_PASS + PHONE_PASS (Android, владелец) 2026-11-15, run 43707531222.
 - Позже (этап 3): решение о плане Blaze для хранения фото/видео (Storage без Blaze больше не работает).
