@@ -1,6 +1,7 @@
 name: Trip Group rules
 # Publishes firestore.rules and database.rules.json after the emulator test passes.
-# Needs roles on github-deploy: Firebase Rules Admin + Firebase Realtime Database Admin (owner adds them once).
+# Roles on github-deploy: Firebase Rules Admin + Firebase Realtime Database Admin (added by the owner 2026-11-15).
+# RTDB rules via firebase-tools; Firestore rules via the Rules API (firebase-tools would also need serviceusage).
 on:
   push:
     branches: [main]
@@ -47,9 +48,9 @@ jobs:
           set -euo pipefail
           printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          npm install --no-save --no-package-lock --no-audit --no-fund firebase-tools > npm.log 2>&1 || { tail -c 3000 npm.log; exit 1; }
+          npm install --no-save --no-package-lock --no-audit --no-fund firebase-tools google-auth-library > npm.log 2>&1 || { tail -c 3000 npm.log; exit 1; }
           set +e
-          npx firebase deploy --only firestore:rules,database --project tripgroup --non-interactive > deploy.log 2>&1
+          { npx firebase deploy --only database --project tripgroup --non-interactive && node scripts/deploy-firestore-rules.mjs; } > deploy.log 2>&1
           status=$?
           set -e
           cat deploy.log
