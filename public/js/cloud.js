@@ -4,6 +4,9 @@ const V = '10.14.1';
 const SDK = `https://www.gstatic.com/firebasejs/${V}`;
 
 let fb = null; // { app, auth, db, rtdb, m: {...modules} }
+let errorSink = () => {};
+export function setErrorSink(fn) { errorSink = fn; }
+function warn(where, e) { console.warn(where, e?.code, e?.message); errorSink(where, e); }
 
 export async function initCloud() {
   if (fb) return fb;
@@ -88,32 +91,49 @@ export function watchMembers(code, cb) {
   const { collection, onSnapshot } = fb.m;
   return onSnapshot(collection(fb.db, 'groups', code, 'members'),
     s => cb(s.docs.map(d => ({ uid: d.id, ...d.data() }))),
-    e => console.warn('members', e.code, e.message));
+    e => warn('members', e));
 }
 
 // ---------- positions & tracks ----------
 export function sendPosition(code, uid, fix) {
   const { rtRef, rtSet, push } = fb.m;
   const p = { lat: round(fix.lat), lng: round(fix.lng), acc: Math.round(fix.acc || 0), t: fix.t };
-  rtSet(rtRef(fb.rtdb, `pos/${code}/${uid}`), p).catch(e => console.warn('pos', e.code));
-  push(rtRef(fb.rtdb, `trk/${code}/${uid}`), { lat: p.lat, lng: p.lng, t: p.t }).catch(e => console.warn('trk', e.code));
+  rtSet(rtRef(fb.rtdb, `pos/${code}/${uid}`), p).catch(e => warn('pos', e));
+  push(rtRef(fb.rtdb, `trk/${code}/${uid}`), { lat: p.lat, lng: p.lng, t: p.t }).catch(e => warn('trk', e));
 }
 const round = x => Math.round(x * 1e6) / 1e6;
 
 export function watchPositions(code, cb) {
   const { rtRef, onValue } = fb.m;
   return onValue(rtRef(fb.rtdb, `pos/${code}`), s => cb(s.val() || {}),
-    e => console.warn('positions', e.code, e.message));
+    e => warn('positions', e));
 }
 
 /** Track points of one member since `since` (ms); cb(point) for each new point. */
 export function watchTrack(code, uid, since, cb) {
   const { rtRef, query, orderByChild, startAt, onChildAdded } = fb.m;
   const q = query(rtRef(fb.rtdb, `trk/${code}/${uid}`), orderByChild('t'), startAt(since));
-  return onChildAdded(q, s => cb(s.val()), e => console.warn('track', e.code, e.message));
+  return onChildAdded(q, s => cb(s.val()), e => warn('track', e));
 }
 
 export function watchConnection(cb) {
   const { rtRef, onValue } = fb.m;
   return onValue(rtRef(fb.rtdb, '.info/connected'), s => cb(!!s.val()));
 }
+
+// ---------- technical reports (diag_reports) ----------
+export const diagBackend = {
+  async getRoot(id) {
+    const { doc, getDoc } = fb.m;
+    const s = await getDoc(doc(fb.db, 'diag_reports', id));
+    return s.exists() ? s.data() : null;
+  },
+  async commit(id, root, parts) {
+    const uid = fb.auth.currentUser?.uid; if (!uid) throw new Error('not signed in');
+    const { doc, writeBatch } = fb.m;
+    const b = writeBatch(fb.db);
+    for (const p of parts) b.set(doc(fb.db, 'diag_reports', id, 'parts', p.id), { ...p.data, ownerUid: uid });
+    b.set(doc(fb.db, 'diag_reports', id), { ...root, ownerUid: uid });
+    await b.commit();
+  },
+};

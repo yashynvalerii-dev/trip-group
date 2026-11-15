@@ -48,6 +48,8 @@ const dict = {
     error: 'Ошибка',
     loading: 'Загрузка…',
     joining: 'Вход в группу…',
+    diagSend: 'Отправлять технические отчёты (без координат)',
+    diagStatus: 'Отчёт отправлен',
   },
   en: {
     tagline: 'A shared map for your hiking group',
@@ -97,6 +99,8 @@ const dict = {
     error: 'Error',
     loading: 'Loading…',
     joining: 'Joining the group…',
+    diagSend: 'Send technical reports (no coordinates)',
+    diagStatus: 'Report sent',
   },
 };
 

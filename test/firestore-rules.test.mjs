@@ -1,0 +1,66 @@
+// Firestore rules on the local emulator (CI). Fake identities only.
+// Run: npx firebase emulators:exec --only firestore --project demo-test "node test/firestore-rules.test.mjs"
+import { readFileSync } from 'node:fs';
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import { doc, getDoc, setDoc, deleteDoc, writeBatch, collection, getDocs, updateDoc } from 'firebase/firestore';
+
+const OWNER = 'owner@example.test', RID = '11111111-2222-4333-8444-555555555555', G = 'ABCDEFGH';
+const env = await initializeTestEnvironment({ projectId: 'demo-test', firestore: { rules: readFileSync('firestore.rules', 'utf8') } });
+await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), 'access', 'owner'), { email: OWNER }); });
+const google = (uid, email) => env.authenticatedContext(uid, { email, email_verified: true, firebase: { sign_in_provider: 'google.com' } }).firestore();
+const anon = uid => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const owner = google('U0', OWNER), org = google('U1', 'org@example.test'), a2 = anon('U2'), a3 = anon('U3');
+const nobody = env.unauthenticatedContext().firestore();
+
+// ---- groups ----
+const g = { name: 'Trip', organizerUid: 'U1', createdAt: 1, expiresAt: 2, saved: false };
+await assertFails(setDoc(doc(a2, 'groups', G), { ...g, organizerUid: 'U2' }));        // anonymous cannot create
+await assertFails(setDoc(doc(org, 'groups', 'abc'), g));                                // bad code
+await assertFails(setDoc(doc(org, 'groups', G), { ...g, organizerUid: 'U9' }));         // must be self
+await assertSucceeds(setDoc(doc(org, 'groups', G), g));
+await assertFails(getDocs(collection(a2, 'groups')));                                   // never listable
+await assertFails(getDoc(doc(nobody, 'groups', G)));
+await assertSucceeds(getDoc(doc(a2, 'groups', G)));                                     // by code
+const m = (name, provider = 'anon') => ({ name, photo: null, provider, device: 'x', joinedAt: 1 });
+await assertSucceeds(setDoc(doc(org, 'groups', G, 'members', 'U1'), m('org', 'google')));
+await assertFails(getDocs(collection(a2, 'groups', G, 'members')));                     // not yet a member
+await assertFails(setDoc(doc(a2, 'groups', G, 'members', 'U3'), m('fake')));           // only self
+await assertSucceeds(setDoc(doc(a2, 'groups', G, 'members', 'U2'), m('fox')));
+await assertSucceeds(getDocs(collection(a2, 'groups', G, 'members')));
+await assertFails(setDoc(doc(a3, 'groups', 'ZZZZZZZZ', 'members', 'U3'), m('x')));      // group must exist
+await assertFails(updateDoc(doc(a2, 'groups', G), { name: 'mine' }));                   // not organizer
+await assertSucceeds(updateDoc(doc(org, 'groups', G), { name: 'Trip 2' }));
+await assertFails(updateDoc(doc(org, 'groups', G), { organizerUid: 'U3' }));            // U3 not a member
+await assertSucceeds(updateDoc(doc(org, 'groups', G), { organizerUid: 'U2' }));         // hand over
+await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'members', 'U1')));                 // new organizer may remove
+await assertFails(deleteDoc(doc(org, 'groups', G)));
+
+// ---- my groups ----
+await assertSucceeds(setDoc(doc(a2, 'users', 'U2', 'groups', G), { name: 'Trip', joinedAt: 1 }));
+await assertFails(getDocs(collection(a3, 'users', 'U2', 'groups')));
+
+// ---- diag reports ----
+const H = 'a'.repeat(64);
+const root = (uid, o = {}) => ({ schema: 'TRIPGROUP_DIAG_V1', ownerUid: uid, status: 'OPEN', uploadedSeq: 10, partCount: 1, chainSha256: H, ...o });
+const part = (uid, i, o = {}) => ({ ownerUid: uid, kind: 'events', index: i, firstSeq: 1, lastSeq: 10, sha256: H, body: 'x\n', ...o });
+const commit = (db, r, parts) => { const b = writeBatch(db); parts.forEach(p => b.set(doc(db, 'diag_reports', RID, 'parts', 'e-' + String(p.index).padStart(5, '0')), p)); b.set(doc(db, 'diag_reports', RID), r); return b.commit(); };
+await assertFails(getDoc(doc(owner, 'access', 'owner')));
+await assertSucceeds(getDoc(doc(a2, 'diag_reports', RID)));                             // missing root readable
+await assertFails(commit(nobody, root('U2'), [part('U2', 0)]));
+await assertFails(commit(a2, root('U3'), [part('U3', 0)]));                             // cannot write as another uid
+await assertSucceeds(commit(a2, root('U2'), [part('U2', 0)]));
+await assertSucceeds(getDoc(doc(a2, 'diag_reports', RID)));                             // own root
+await assertFails(getDoc(doc(a3, 'diag_reports', RID)));                                // someone else's root
+await assertFails(getDoc(doc(a2, 'diag_reports', RID, 'parts', 'e-00000')));           // parts: owner only
+await assertSucceeds(getDoc(doc(owner, 'diag_reports', RID, 'parts', 'e-00000')));
+await assertSucceeds(getDocs(collection(owner, 'diag_reports')));
+await assertFails(getDocs(collection(org, 'diag_reports')));
+await assertSucceeds(setDoc(doc(a2, 'diag_reports', RID, 'parts', 'e-00000'), part('U2', 0)));   // identical re-send
+await assertFails(setDoc(doc(a2, 'diag_reports', RID, 'parts', 'e-00000'), part('U2', 0, { body: 'y\n' })));
+await assertFails(commit(a3, root('U3', { partCount: 2, uploadedSeq: 20 }), [part('U3', 1)]));   // hijack
+await assertFails(commit(a2, root('U2', { partCount: 0 }), []));                        // progress never back
+await assertSucceeds(commit(a2, root('U2', { partCount: 2, uploadedSeq: 20, status: 'COMPLETE' }), [part('U2', 1, { firstSeq: 11, lastSeq: 20 })]));
+await assertFails(commit(a2, root('U2', { partCount: 3, uploadedSeq: 30 }), [part('U2', 2)]));   // frozen
+await assertFails(deleteDoc(doc(owner, 'diag_reports', RID)));
+await env.cleanup();
+console.log('PASS firestore.rules');

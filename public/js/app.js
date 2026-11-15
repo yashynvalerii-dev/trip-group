@@ -1,14 +1,15 @@
 import { t, getLang, setLang, LANGS } from './i18n.js';
-import { shouldSend, makeCode, isCode, trackSegments, isStale, ageMinutes, displayName, colorFor, deviceLabel } from './geo.js';
+import { distance, shouldSend, makeCode, isCode, trackSegments, isStale, ageMinutes, displayName, colorFor, deviceLabel } from './geo.js';
 import * as cloud from './cloud.js';
+import { createReporter } from './diag.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 // ---------- settings (per device) ----------
 const settings = (() => {
-  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5 };
+  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true };
   try { return { ...d, ...JSON.parse(localStorage.getItem('tg.settings') || '{}') }; } catch { return d; }
 })();
 function saveSettings() { try { localStorage.setItem('tg.settings', JSON.stringify(settings)); } catch {} }
@@ -24,6 +25,8 @@ let tracks = {};           // uid -> [points]
 let map = null, markers = {}, trackLayers = {};
 let watchId = null, lastSent = null, myFix = null, connected = true, gpsState = 'wait';
 let fittedOnce = false;
+let reporter = null, lastFixT = 0, deviceInfo = '';
+const dlog = (type, data) => reporter?.log(type, data);
 
 // ---------- i18n ----------
 function applyI18n() {
@@ -68,10 +71,13 @@ function avatarHtml(m, uid, size = 28) {
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ---------- profile ----------
-async function myProfile() {
+async function myDevice() {
   let model = '';
   try { model = (await navigator.userAgentData?.getHighEntropyValues?.(['model']))?.model || ''; } catch {}
-  const device = deviceLabel(navigator.userAgent, model);
+  return deviceLabel(navigator.userAgent, model);
+}
+async function myProfile() {
+  const device = await myDevice();
   if (cloud.isGoogle(user)) {
     return { name: displayName({ email: user.email }), photo: user.photoURL || null, provider: 'google', device };
   }
@@ -158,18 +164,23 @@ function openMap() {
   }
   setTimeout(() => map.invalidateSize(), 50);
   fittedOnce = false;
+  reporter?.start({ build: VERSION, device: deviceInfo, provider: cloud.isGoogle(user) ? 'google' : 'anon',
+    organizer: group.organizerUid === user.uid, lang: getLang(), online: navigator.onLine,
+    standalone: matchMedia('(display-mode: standalone)').matches, settings: { ...settings } });
   unsub.push(cloud.watchMembers(group.id, list => {
     members = Object.fromEntries(list.map(m => [m.uid, m]));
+    dlog('members', { n: list.length });
     for (const uid of Object.keys(members)) subscribeTrack(uid);
     renderAll();
   }));
   unsub.push(cloud.watchPositions(group.id, p => { positions = p; renderAll(); if (!fittedOnce) fitAll(); }));
-  unsub.push(cloud.watchConnection(c => { connected = c; renderStatus(); }));
+  unsub.push(cloud.watchConnection(c => { connected = c; dlog('conn', { on: c }); renderStatus(); }));
   startGps();
   unsub.push((() => { const i = setInterval(renderAll, 15000); return () => clearInterval(i); })());
 }
 
-function closeGroup() {
+function closeGroup(reason = 'close') {
+  if (group) reporter?.stop(reason);
   unsub.forEach(u => { try { u(); } catch {} }); unsub = [];
   Object.values(trackUnsub).forEach(u => { try { u(); } catch {} }); trackUnsub = {};
   stopGps();
@@ -277,19 +288,22 @@ function startGps() {
   watchId = navigator.geolocation.watchPosition(pos => {
     const fix = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy, t: Date.now() };
     myFix = fix; gpsState = 'ok';
-    if (group && shouldSend(lastSent, fix, { intervalMs: settings.intervalS * 1000, minMoveM: settings.moveM })) {
-      cloud.sendPosition(group.id, user.uid, fix);
-      lastSent = fix;
-    }
+    const send = !!group && shouldSend(lastSent, fix, { intervalMs: settings.intervalS * 1000, minMoveM: settings.moveM });
+    dlog('fix', { acc: Math.round(fix.acc), dt: lastFixT ? fix.t - lastFixT : null,
+      move: lastSent ? Math.round(distance(lastSent, fix)) : null, sent: send,
+      spd: pos.coords.speed == null ? null : Math.round(pos.coords.speed * 10) / 10 });
+    lastFixT = fix.t;
+    if (send) { cloud.sendPosition(group.id, user.uid, fix); lastSent = fix; }
     renderStatus();
     if (!fittedOnce) fitAll();
   }, err => {
     gpsState = err.code === 1 ? 'denied' : 'error'; renderStatus();
+    dlog('gpsErr', { code: err.code, msg: String(err.message).slice(0, 200) });
   }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 30000 });
 }
 function stopGps() {
   if (watchId != null) navigator.geolocation.clearWatch(watchId);
-  watchId = null; gpsState = 'wait';
+  watchId = null; gpsState = 'wait'; lastFixT = 0;
 }
 
 // ---------- panels & invite ----------
@@ -322,7 +336,7 @@ function setupMap() {
   $('#btn-leave').onclick = async () => {
     if (!confirm(t('leaveConfirm'))) return;
     const code = group.id;
-    try { closeGroupKeepNothing(); await cloud.leaveGroup(user, code); } catch (e) { toast(errText(e)); }
+    try { closeGroupKeepNothing(); dlog('leave'); await reporter?.stop('leave'); await cloud.leaveGroup(user, code); } catch (e) { toast(errText(e)); }
     history.replaceState(null, '', '/'); showHome();
   };
   // settings
@@ -334,6 +348,8 @@ function setupMap() {
   mv.onchange = () => { settings.moveM = +mv.value; saveSettings(); };
   const st = $('#sel-stale'); st.value = String(settings.staleMin);
   st.onchange = () => { settings.staleMin = +st.value; saveSettings(); renderAll(); };
+  const dg = $('#chk-diag'); dg.checked = settings.diag;
+  dg.onchange = () => { settings.diag = dg.checked; saveSettings(); };
 }
 function closeGroupKeepNothing() { stopGps(); }
 
@@ -343,6 +359,19 @@ async function boot() {
   setupLogin(); setupHome(); setupMap();
   try { await cloud.initCloud(); }
   catch (e) { $('#loading-text').textContent = errText(e); return; }
+  deviceInfo = (await myDevice());
+  reporter = createReporter({ backend: cloud.diagBackend, build: VERSION, enabled: () => settings.diag,
+    onStatus: st => { $('#diag-status').textContent = `${t('diagStatus')}: ${st.sent}/${st.total}${st.error ? ' · ' + st.error : ''}`; } });
+  cloud.setErrorSink((where, e) => dlog('cloudErr', { where, code: e?.code || null, msg: String(e?.message || e).slice(0, 200) }));
+  addEventListener('error', e => dlog('jsErr', { msg: String(e.message).slice(0, 300), src: String(e.filename || '').split('/').pop(), line: e.lineno }));
+  addEventListener('unhandledrejection', e => dlog('jsErr', { msg: String(e.reason?.message || e.reason).slice(0, 300) }));
+  addEventListener('online', () => { dlog('net', { online: true }); reporter.flush(); });
+  addEventListener('offline', () => dlog('net', { online: false }));
+  addEventListener('pagehide', () => { dlog('pagehide'); reporter.flush(); });
+  document.addEventListener('visibilitychange', () => {
+    dlog('vis', { hidden: document.hidden });
+    if (document.hidden) reporter.flush();
+  });
   const wanted = new URLSearchParams(location.search).get('g')?.toUpperCase();
   cloud.onUser(async u => {
     user = u;

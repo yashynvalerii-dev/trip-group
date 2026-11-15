@@ -54,3 +54,5 @@ input, select { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; bo
 .mk.stale .pin { filter: grayscale(1); opacity: .6; }
 .mk.stale .lbl { color: #777; }
 .li-stale { opacity: .55; }
+.panel label.check { display: flex; align-items: center; gap: 8px; color: var(--fg); }
+.panel label.check input { width: auto; }

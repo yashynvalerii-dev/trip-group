@@ -33,6 +33,71 @@ service cloud.firestore {
       }
     }
 
+    // ---------- technical reports (dev-hub guides/FIREBASE_CLOUD_DATA.md) ----------
+    // Any signed-in user writes their own report; only the owner (console-only access/owner.email) reads them.
+    function owner() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && exists(/databases/$(database)/documents/access/owner)
+        && request.auth.token.email == get(/databases/$(database)/documents/access/owner).data.email;
+    }
+    function reportId(id) {
+      return id.matches('[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}');
+    }
+    function optionalString(d, key, max) {
+      return !(key in d) || d[key] == null || (d[key] is string && d[key].size() <= max);
+    }
+    function validRoot(d) {
+      return d.keys().hasOnly(['schema','ownerUid','status','build','startedAt','updatedAt','finishedAt',
+                               'uploadedSeq','partCount','chainSha256','eventCount'])
+        && d.keys().hasAll(['schema','ownerUid','status','uploadedSeq','partCount','chainSha256'])
+        && d.schema == 'TRIPGROUP_DIAG_V1'
+        && d.ownerUid == request.auth.uid
+        && d.status in ['OPEN','COMPLETE']
+        && d.uploadedSeq is int && d.uploadedSeq >= 0
+        && d.partCount is int && d.partCount >= 0 && d.partCount <= 2000
+        && d.chainSha256 is string && (d.chainSha256 == '' || d.chainSha256.matches('[a-f0-9]{64}'))
+        && (!('eventCount' in d) || (d.eventCount is int && d.eventCount >= 0))
+        && optionalString(d, 'build', 80) && optionalString(d, 'startedAt', 40) && optionalString(d, 'updatedAt', 40)
+        && optionalString(d, 'finishedAt', 40);
+    }
+    function validPart(pid, d) {
+      return d.keys().hasOnly(['ownerUid','kind','index','firstSeq','lastSeq','sha256','body'])
+        && d.keys().hasAll(['ownerUid','kind','index','firstSeq','lastSeq','sha256','body'])
+        && d.ownerUid == request.auth.uid
+        && d.kind == 'events'
+        && d.index is int && d.index >= 0 && d.index < 2000 && int(pid.split('-')[1]) == d.index
+        && d.firstSeq is int && d.lastSeq is int && d.firstSeq >= 1 && d.lastSeq >= d.firstSeq
+        && d.sha256 is string && d.sha256.matches('[a-f0-9]{64}')
+        && d.body is string && d.body.size() > 0 && d.body.size() <= 100000;
+    }
+
+    match /access/{doc} {
+      allow read, write: if false;            // console only
+    }
+
+    match /diag_reports/{rid} {
+      // The writer may read back its own root (resume point); a missing root is readable so a new report can start.
+      allow get: if owner() || (signedIn() && (resource == null || resource.data.ownerUid == request.auth.uid));
+      allow list: if owner();
+      allow create: if signedIn() && reportId(rid) && validRoot(request.resource.data);
+      allow update: if signedIn() && validRoot(request.resource.data)
+        && resource.data.ownerUid == request.auth.uid
+        && resource.data.status == 'OPEN'
+        && request.resource.data.partCount >= resource.data.partCount
+        && request.resource.data.uploadedSeq >= resource.data.uploadedSeq;
+      allow delete: if false;
+
+      match /parts/{pid} {
+        allow get, list: if owner();
+        allow create: if signedIn() && reportId(rid) && pid.matches('e-[0-9]{5}') && validPart(pid, request.resource.data)
+          && getAfter(/databases/$(database)/documents/diag_reports/$(rid)).data.ownerUid == request.auth.uid;
+        allow update: if signedIn() && request.resource.data == resource.data && resource.data.ownerUid == request.auth.uid;
+        allow delete: if false;
+      }
+    }
+
     // Per-user list of joined groups ("My groups").
     match /users/{uid}/groups/{gid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
