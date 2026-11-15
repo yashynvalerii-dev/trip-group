@@ -9,7 +9,7 @@
 Ждём Firebase-проект (инструкция `docs/FIREBASE_SETUP.md`), затем каркас PWA + деплой через GitHub Actions.
 
 ## Ждём от владельца
-- Firebase-проект по `docs/FIREBASE_SETUP.md`, в чат — только Project ID.
+- Firebase-проект `tripgroup` создан (Spark): Auth Google+Anonymous, RTDB europe-west1 — готово; остальное по `docs/FIREBASE_SETUP.md`.
 - Позже (этап 3): решение о плане Blaze для хранения фото/видео (Storage без Blaze больше не работает).
 - Бесплатный ключ CARTO Basemaps (основная карта Voyager), когда дойдём до кода.
 
