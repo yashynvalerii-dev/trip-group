@@ -3,13 +3,13 @@ import { distance, shouldSend, makeCode, isCode, trackSegments, isStale, ageMinu
 import * as cloud from './cloud.js';
 import { createReporter } from './diag.js';
 
-export const VERSION = '0.2.1';
+export const VERSION = '0.2.2';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 // ---------- settings (per device) ----------
 const settings = (() => {
-  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true };
+  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true };
   try { return { ...d, ...JSON.parse(localStorage.getItem('tg.settings') || '{}') }; } catch { return d; }
 })();
 function saveSettings() { try { localStorage.setItem('tg.settings', JSON.stringify(settings)); } catch {} }
@@ -26,6 +26,7 @@ let map = null, markers = {}, trackLayers = {};
 let watchId = null, lastSent = null, myFix = null, connected = true, gpsState = 'wait';
 let fittedOnce = false;
 let reporter = null, lastFixT = 0, deviceInfo = '';
+let wakeLock = null;
 const dlog = (type, data) => reporter?.log(type, data);
 
 // ---------- i18n ----------
@@ -176,6 +177,7 @@ function openMap() {
   unsub.push(cloud.watchPositions(group.id, p => { positions = p; renderAll(); if (!fittedOnce) fitAll(); }));
   unsub.push(cloud.watchConnection(c => { connected = c; dlog('conn', { on: c }); renderStatus(); }));
   startGps();
+  requestWake();
   unsub.push((() => { const i = setInterval(renderAll, 15000); return () => clearInterval(i); })());
 }
 
@@ -183,7 +185,7 @@ function closeGroup(reason = 'close') {
   if (group) reporter?.stop(reason);
   unsub.forEach(u => { try { u(); } catch {} }); unsub = [];
   Object.values(trackUnsub).forEach(u => { try { u(); } catch {} }); trackUnsub = {};
-  stopGps();
+  stopGps(); releaseWake();
   members = {}; positions = {}; tracks = {};
   if (map) { Object.values(markers).forEach(m => m.remove()); Object.values(trackLayers).forEach(l => l.remove()); }
   markers = {}; trackLayers = {};
@@ -267,7 +269,7 @@ function renderStatus() {
   let msg = t('gpsWaiting'), bad = false;
   if (gpsState === 'denied') { msg = t('gpsDenied'); bad = true; }
   else if (gpsState === 'error') { msg = t('gpsError'); bad = true; }
-  else if (gpsState === 'ok') msg = `${t('sending')} · ±${Math.round(myFix?.acc || 0)} m`;
+  else if (gpsState === 'ok') msg = `${t('sending')} · ±${Math.round(myFix?.acc || 0)} m${wakeLock && !wakeLock.released ? ' · ☀' : ''}`;
   if (!connected) { msg = t('offline'); bad = true; }
   el.textContent = msg; el.classList.toggle('bad', bad);
 }
@@ -280,6 +282,20 @@ function fitAll() {
   if (pts.length === 1) map.setView(pts[0], 16);
   else map.fitBounds(pts, { padding: [60, 60], maxZoom: 17 });
 }
+
+// ---------- screen wake lock (keeps the screen on while the map is open) ----------
+async function requestWake() {
+  if (!group || !settings.wake || document.hidden) return;
+  if (!('wakeLock' in navigator)) { dlog('wake', { ok: false, why: 'unsupported' }); return; }
+  if (wakeLock && !wakeLock.released) return;
+  try {
+    wakeLock = await navigator.wakeLock.request('screen');
+    dlog('wake', { ok: true });
+    wakeLock.addEventListener('release', () => dlog('wake', { released: true }));
+  } catch (e) { dlog('wake', { ok: false, why: String(e?.name || e) }); }
+  renderStatus();
+}
+function releaseWake() { try { wakeLock?.release(); } catch {} wakeLock = null; }
 
 // ---------- GPS ----------
 function startGps() {
@@ -348,6 +364,8 @@ function setupMap() {
   mv.onchange = () => { settings.moveM = +mv.value; saveSettings(); };
   const st = $('#sel-stale'); st.value = String(settings.staleMin);
   st.onchange = () => { settings.staleMin = +st.value; saveSettings(); renderAll(); };
+  const wk = $('#chk-wake'); wk.checked = settings.wake;
+  wk.onchange = () => { settings.wake = wk.checked; saveSettings(); if (settings.wake) requestWake(); else releaseWake(); renderStatus(); };
   const dg = $('#chk-diag'); dg.checked = settings.diag;
   dg.onchange = () => { settings.diag = dg.checked; saveSettings(); };
 }
@@ -370,7 +388,7 @@ async function boot() {
   addEventListener('pagehide', () => { dlog('pagehide'); reporter.flush(); });
   document.addEventListener('visibilitychange', () => {
     dlog('vis', { hidden: document.hidden });
-    if (document.hidden) reporter.flush();
+    if (document.hidden) reporter.flush(); else requestWake();
   });
   const wanted = new URLSearchParams(location.search).get('g')?.toUpperCase();
   cloud.onUser(async u => {

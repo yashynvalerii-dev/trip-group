@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.2.1">
+<link rel="stylesheet" href="/styles.css?v=0.2.2">
 </head>
 <body>
 <!-- Loading -->
@@ -94,6 +94,7 @@
       <select id="sel-move"><option>5</option><option>10</option><option>20</option><option>50</option></select></label>
     <label><span>Серая иконка, мин / Grey after, min</span>
       <select id="sel-stale"><option>2</option><option>5</option><option>10</option><option>15</option></select></label>
+    <label class="check"><input type="checkbox" id="chk-wake"> <span data-t="keepScreen"></span></label>
     <label class="check"><input type="checkbox" id="chk-diag"> <span data-t="diagSend"></span></label>
     <p class="muted small" id="diag-status"></p>
     <div class="langs"></div>
@@ -120,6 +121,6 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.2.1"></script>
+<script type="module" src="/js/app.js?v=0.2.2"></script>
 </body>
 </html>
