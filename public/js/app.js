@@ -3,13 +3,13 @@ import { distance, shouldSend, makeCode, isCode, trackSegments, isStale, ageMinu
 import * as cloud from './cloud.js';
 import { createReporter } from './diag.js';
 
-export const VERSION = '0.2.3';
+export const VERSION = '0.2.4';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 // ---------- settings (per device) ----------
 const settings = (() => {
-  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true };
+  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50 };
   try { return { ...d, ...JSON.parse(localStorage.getItem('tg.settings') || '{}') }; } catch { return d; }
 })();
 function saveSettings() { try { localStorage.setItem('tg.settings', JSON.stringify(settings)); } catch {} }
@@ -238,7 +238,7 @@ function renderAll() {
     if (trackLayers[uid]) trackLayers[uid].clearLayers(); else trackLayers[uid] = L.layerGroup().addTo(map);
     if (m && tracks[uid]?.length > 1) {
       const color = colorFor(uid);
-      for (const s of trackSegments(tracks[uid], now, { tailMs: settings.tailMs })) {
+      for (const s of trackSegments(tracks[uid], now, { tailMs: settings.tailMs, maxAccM: settings.maxAccM })) {
         L.polyline([[s.a.lat, s.a.lng], [s.b.lat, s.b.lng]], {
           color, weight: 4, opacity: s.opacity, dashArray: s.gap ? '6 8' : null, interactive: false,
         }).addTo(trackLayers[uid]);
@@ -270,6 +270,7 @@ function renderStatus() {
   let msg = t('gpsWaiting'), bad = false;
   if (gpsState === 'denied') { msg = t('gpsDenied'); bad = true; }
   else if (gpsState === 'error') { msg = t('gpsError'); bad = true; }
+  else if (gpsState === 'coarse') msg = `${t('gpsCoarse')} · ±${Math.round(myFix?.acc || 0)} m`;
   else if (gpsState === 'ok') msg = `${t('sending')} · ±${Math.round(myFix?.acc || 0)} m${wakeLock && !wakeLock.released ? ' · ☀' : ''}`;
   if (!connected) { msg = t('offline'); bad = true; }
   el.textContent = msg; el.classList.toggle('bad', bad);
@@ -277,7 +278,7 @@ function renderStatus() {
 
 function fitAll() {
   const pts = Object.entries(positions).filter(([uid]) => members[uid]).map(([, p]) => [p.lat, p.lng]);
-  if (myFix) pts.push([myFix.lat, myFix.lng]);
+  if (myFix && myFix.acc <= settings.maxAccM) pts.push([myFix.lat, myFix.lng]);
   if (!pts.length) return;
   fittedOnce = true;
   if (pts.length === 1) map.setView(pts[0], 16);
@@ -304,8 +305,8 @@ function startGps() {
   gpsState = 'wait'; renderStatus();
   watchId = navigator.geolocation.watchPosition(pos => {
     const fix = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy, t: Date.now() };
-    myFix = fix; gpsState = 'ok';
-    const send = !!group && shouldSend(lastSent, fix, { intervalMs: settings.intervalS * 1000, minMoveM: settings.moveM });
+    myFix = fix; gpsState = fix.acc > settings.maxAccM ? 'coarse' : 'ok';
+    const send = !!group && shouldSend(lastSent, fix, { intervalMs: settings.intervalS * 1000, minMoveM: settings.moveM, maxAccM: settings.maxAccM });
     dlog('fix', { acc: Math.round(fix.acc), dt: lastFixT ? fix.t - lastFixT : null,
       move: lastSent ? Math.round(distance(lastSent, fix)) : null, sent: send,
       spd: pos.coords.speed == null ? null : Math.round(pos.coords.speed * 10) / 10 });

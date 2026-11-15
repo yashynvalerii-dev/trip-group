@@ -15,7 +15,9 @@ export function distance(a, b) {
  * Moving: at most once per intervalMs. Standing: only after a real displacement,
  * threshold = max(minMoveM, accuracy) so GPS jitter does not draw a "hedgehog".
  */
-export function shouldSend(last, fix, { intervalMs = 5000, minMoveM = 10 } = {}) {
+export function shouldSend(last, fix, { intervalMs = 5000, minMoveM = 10, maxAccM = 50 } = {}) {
+  // Coarse fixes (network/IP location, often kilometres off) are never sent.
+  if (!Number.isFinite(fix.acc) || fix.acc > maxAccM) return false;
   if (!last) return true;
   if (fix.t - last.t < intervalMs) return false;
   const threshold = Math.max(minMoveM, fix.acc || 0);
@@ -38,11 +40,13 @@ export function isCode(s) {
  * Each segment: {a, b, gap, opacity}. gap=true when the app was closed between points (dashed line).
  * Points older than tailMs are dropped (tailMs = Infinity keeps all).
  */
-export function trackSegments(points, now, { tailMs = 30 * 60000, gapMs = 60000, minOpacity = 0.15 } = {}) {
-  const pts = points.filter(p => now - p.t <= tailMs).sort((x, y) => x.t - y.t);
+export function trackSegments(points, now, { tailMs = 30 * 60000, gapMs = 60000, minOpacity = 0.15, maxSpeed = 70, maxAccM = 50 } = {}) {
+  const pts = points.filter(p => now - p.t <= tailMs && !(p.acc > maxAccM)).sort((x, y) => x.t - y.t);
   const segs = [];
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i];
+    // Impossible jump (> maxSpeed m/s, ~250 km/h): a GPS glitch — do not connect the points.
+    if (distance(a, b) / Math.max(1, (b.t - a.t) / 1000) > maxSpeed) continue;
     const age = now - b.t;
     const opacity = Number.isFinite(tailMs)
       ? Math.max(minOpacity, 1 - age / tailMs)

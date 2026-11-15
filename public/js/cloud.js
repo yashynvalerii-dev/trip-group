@@ -101,7 +101,7 @@ export function sendPosition(code, uid, fix) {
   const { rtRef, rtSet, push } = fb.m;
   const p = { lat: round(fix.lat), lng: round(fix.lng), acc: Math.round(fix.acc || 0), t: fix.t };
   rtSet(rtRef(fb.rtdb, `pos/${code}/${uid}`), p).catch(e => warn('pos', e));
-  push(rtRef(fb.rtdb, `trk/${code}/${uid}`), { lat: p.lat, lng: p.lng, t: p.t }).catch(e => warn('trk', e));
+  push(rtRef(fb.rtdb, `trk/${code}/${uid}`), { lat: p.lat, lng: p.lng, acc: p.acc, t: p.t }).catch(e => warn('trk', e));
 }
 const round = x => Math.round(x * 1e6) / 1e6;
 

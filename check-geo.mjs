@@ -7,6 +7,8 @@ assert.ok(Math.abs(distance({ lat: 50, lng: 11 }, { lat: 51, lng: 11 }) - 111195
 // shouldSend: first fix always; respects interval; standing still (jitter) is ignored
 const a = { lat: 50, lng: 11, acc: 8, t: 0 };
 assert.equal(shouldSend(null, a), true);
+assert.equal(shouldSend(null, { ...a, acc: 2515 }), false, 'coarse network fix never sent');
+assert.equal(shouldSend(null, { ...a, acc: undefined }), false);
 assert.equal(shouldSend(a, { lat: 50.001, lng: 11, acc: 8, t: 3000 }), false, 'too soon');
 assert.equal(shouldSend(a, { lat: 50.00005, lng: 11, acc: 8, t: 6000 }), false, '5.5 m < 10 m threshold');
 assert.equal(shouldSend(a, { lat: 50.0002, lng: 11, acc: 30, t: 6000 }), false, '22 m < accuracy 30 m');
@@ -27,6 +29,11 @@ assert.equal(segs[0].gap, false);
 assert.equal(segs[1].gap, true, '19 min pause → dashed');
 assert.ok(segs[1].opacity > segs[0].opacity, 'newer is more opaque');
 assert.equal(trackSegments(pts, now, { tailMs: Infinity }).length, 3);
+
+// glitch: 25 km jump in 10 s is not drawn; coarse stored point skipped
+const jump = [{ lat: 51.15, lng: 10.84, t: now - 20000 }, { lat: 50.99, lng: 11.03, t: now - 10000 }, { lat: 50.9901, lng: 11.03, t: now - 5000 }];
+assert.equal(trackSegments(jump, now).length, 1, 'impossible jump dropped');
+assert.equal(trackSegments([{ lat: 50, lng: 11, t: now - 9000, acc: 2000 }, ...jump.slice(1)], now).length, 1);
 
 // stale
 assert.equal(isStale({ t: now - 6 * 60000 }, now), true);
