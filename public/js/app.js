@@ -3,7 +3,7 @@ import { distance, shouldSend, makeCode, isCode, trackSegments, isStale, ageMinu
 import * as cloud from './cloud.js';
 import { createReporter } from './diag.js';
 
-export const VERSION = '0.2.2';
+export const VERSION = '0.2.3';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -52,6 +52,7 @@ function applyI18n() {
   $('#btn-me').title = t('centerMe'); $('#btn-fit').title = t('fitAll');
   $('#loading-text').textContent = t('loading');
   $('#build').textContent = `Trip Group v${VERSION}`;
+  $$('.ver').forEach(el => { el.textContent = `v${VERSION}`; });
 }
 
 // ---------- screens ----------

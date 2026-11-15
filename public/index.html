@@ -8,11 +8,11 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.2.2">
+<link rel="stylesheet" href="/styles.css?v=0.2.3">
 </head>
 <body>
 <!-- Loading -->
-<section id="scr-loading" class="screen center"><p id="loading-text">…</p></section>
+<section id="scr-loading" class="screen center"><p id="loading-text">…</p><p class="ver"></p></section>
 
 <!-- Login -->
 <section id="scr-login" class="screen center hidden">
@@ -26,6 +26,7 @@
     <p id="login-msg" class="msg"></p>
   </div>
   <div class="langs"></div>
+  <p class="ver"></p>
 </section>
 
 <!-- Home -->
@@ -57,6 +58,7 @@
     </div>
     <p id="home-msg" class="msg"></p>
     <div class="langs"></div>
+    <p class="ver"></p>
   </div>
 </section>
 
@@ -121,6 +123,6 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.2.2"></script>
+<script type="module" src="/js/app.js?v=0.2.3"></script>
 </body>
 </html>
