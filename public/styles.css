@@ -57,3 +57,7 @@ input, select { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; bo
 .panel label.check { display: flex; align-items: center; gap: 8px; color: var(--fg); }
 .panel label.check input { width: auto; }
 .ver { color: var(--muted); font-size: .75rem; text-align: center; margin: 0; }
+.field { display: grid; gap: 6px; font-size: .9rem; color: var(--muted); }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.sw { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #c9d3cd; cursor: pointer; padding: 0; font-size: 15px; background: #fff; }
+.sw.active { box-shadow: 0 0 0 3px var(--fg); }

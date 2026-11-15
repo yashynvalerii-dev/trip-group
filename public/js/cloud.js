@@ -75,6 +75,12 @@ export async function joinGroup(user, code, profile) {
   return g;
 }
 
+/** Own track colour, visible to the whole group (null = automatic). */
+export async function setMemberColor(user, code, color) {
+  const { doc, updateDoc } = fb.m;
+  await updateDoc(doc(fb.db, 'groups', code, 'members', user.uid), { color: color || null });
+}
+
 export async function leaveGroup(user, code) {
   const { doc, deleteDoc } = fb.m;
   await fb.m.rtSet(fb.m.rtRef(fb.rtdb, `pos/${code}/${user.uid}`), null);

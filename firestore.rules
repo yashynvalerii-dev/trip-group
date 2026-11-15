@@ -26,7 +26,9 @@ service cloud.firestore {
         allow read: if signedIn() && isMember(gid);
         allow create, update: if signedIn() && request.auth.uid == uid
           && exists(/databases/$(database)/documents/groups/$(gid))
-          && request.resource.data.keys().hasOnly(['name', 'photo', 'provider', 'device', 'joinedAt'])
+          && request.resource.data.keys().hasOnly(['name', 'photo', 'provider', 'device', 'joinedAt', 'color'])
+          && (!('color' in request.resource.data) || request.resource.data.color == null
+              || (request.resource.data.color is string && request.resource.data.color.matches('^#[0-9a-f]{6}$')))
           && request.resource.data.name is string && request.resource.data.name.size() <= 24
           && request.resource.data.provider in ['google', 'anon'];
         allow delete: if signedIn() && (request.auth.uid == uid || groupData(gid).organizerUid == request.auth.uid);

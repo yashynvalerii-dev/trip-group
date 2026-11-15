@@ -27,6 +27,10 @@ await assertFails(getDocs(collection(a2, 'groups', G, 'members')));             
 await assertFails(setDoc(doc(a2, 'groups', G, 'members', 'U3'), m('fake')));           // only self
 await assertSucceeds(setDoc(doc(a2, 'groups', G, 'members', 'U2'), m('fox')));
 await assertSucceeds(getDocs(collection(a2, 'groups', G, 'members')));
+await assertSucceeds(updateDoc(doc(a2, 'groups', G, 'members', 'U2'), { color: '#1e88e5' }));
+await assertSucceeds(updateDoc(doc(a2, 'groups', G, 'members', 'U2'), { color: null }));
+await assertFails(updateDoc(doc(a2, 'groups', G, 'members', 'U2'), { color: 'red; x' }));
+await assertFails(updateDoc(doc(a2, 'groups', G, 'members', 'U1'), { color: '#000000' }));   // not own
 await assertFails(setDoc(doc(a3, 'groups', 'ZZZZZZZZ', 'members', 'U3'), m('x')));      // group must exist
 await assertFails(updateDoc(doc(a2, 'groups', G), { name: 'mine' }));                   // not organizer
 await assertSucceeds(updateDoc(doc(org, 'groups', G), { name: 'Trip 2' }));

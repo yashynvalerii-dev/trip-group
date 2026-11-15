@@ -3,13 +3,13 @@ import { distance, shouldSend, makeCode, isCode, trackSegments, isStale, ageMinu
 import * as cloud from './cloud.js';
 import { createReporter } from './diag.js';
 
-export const VERSION = '0.2.5';
+export const VERSION = '0.3.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 // ---------- settings (per device) ----------
 const settings = (() => {
-  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50 };
+  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4 };
   try { return { ...d, ...JSON.parse(localStorage.getItem('tg.settings') || '{}') }; } catch { return d; }
 })();
 function saveSettings() { try { localStorage.setItem('tg.settings', JSON.stringify(settings)); } catch {} }
@@ -65,10 +65,15 @@ function toast(msg) {
 }
 function errText(e) { return `${t('error')}: ${e?.code || e?.message || e}`; }
 
+const PALETTE = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#00897b', '#1e88e5', '#3949ab', '#8e24aa', '#d81b60', '#6d4c41', '#212121'];
+const validColor = c => typeof c === 'string' && /^#[0-9a-f]{6}$/.test(c);
+/** Member colour: chosen by the member (shared with the group) or a stable random one. */
+function memberColor(uid) { const c = members[uid]?.color; return validColor(c) ? c : colorFor(uid); }
+
 function avatarHtml(m, uid, size = 28) {
   const name = m?.name || '?';
   if (m?.photo) return `<img class="ava" src="${encodeURI(m.photo)}" alt="" referrerpolicy="no-referrer" style="width:${size}px;height:${size}px">`;
-  return `<span class="ava" style="background:${colorFor(uid)};width:${size}px;height:${size}px">${esc(name[0]?.toUpperCase() || '?')}</span>`;
+  return `<span class="ava" style="background:${validColor(m?.color) ? m.color : colorFor(uid)};width:${size}px;height:${size}px">${esc(name[0]?.toUpperCase() || '?')}</span>`;
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -152,6 +157,7 @@ async function enterGroup(code, alreadyJoined = false) {
     group = g;
     history.replaceState(null, '', `/?g=${code}`);
     openMap();
+    if (validColor(settings.color)) cloud.setMemberColor(user, code, settings.color).catch(e => dlog('cloudErr', { where: 'color', code: e?.code || null }));
   } catch (e) { await showHome(); $('#home-msg').textContent = errText(e); }
 }
 
@@ -228,7 +234,7 @@ function renderAll() {
       const age = ageMinutes(p, now);
       const label = esc(m.name) + (stale ? ` · ${age} ${t('minAgo')}` : '');
       const inner = m.photo ? `<img src="${encodeURI(m.photo)}" alt="" referrerpolicy="no-referrer">` : esc((m.name || '?')[0].toUpperCase());
-      const html = `<div class="mk${uid === user.uid ? ' me' : ''}${stale ? ' stale' : ''}"><div class="pin" style="background:${colorFor(uid)}">${inner}</div><div class="lbl">${label}</div></div>`;
+      const html = `<div class="mk${uid === user.uid ? ' me' : ''}${stale ? ' stale' : ''}"><div class="pin" style="background:${memberColor(uid)}">${inner}</div><div class="lbl">${label}</div></div>`;
       const icon = L.divIcon({ html, className: '', iconSize: [36, 36], iconAnchor: [18, 18] });
       if (!markers[uid]) markers[uid] = L.marker([p.lat, p.lng], { icon }).addTo(map);
       else { markers[uid].setLatLng([p.lat, p.lng]); markers[uid].setIcon(icon); }
@@ -237,10 +243,11 @@ function renderAll() {
     // track
     if (trackLayers[uid]) trackLayers[uid].clearLayers(); else trackLayers[uid] = L.layerGroup().addTo(map);
     if (m && tracks[uid]?.length > 1) {
-      const color = colorFor(uid);
+      const color = memberColor(uid);
       for (const s of trackSegments(tracks[uid], now, { tailMs: settings.tailMs, maxAccM: settings.maxAccM })) {
         L.polyline([[s.a.lat, s.a.lng], [s.b.lat, s.b.lng]], {
-          color, weight: 4, opacity: s.opacity, dashArray: s.gap ? '6 8' : null, interactive: false,
+          color, weight: settings.trackWidth, opacity: s.opacity * settings.trackOpacity,
+          dashArray: s.gap ? `${settings.trackWidth * 1.5} ${settings.trackWidth * 2}` : null, interactive: false,
         }).addTo(trackLayers[uid]);
       }
     }
@@ -366,6 +373,27 @@ function setupMap() {
   mv.onchange = () => { settings.moveM = +mv.value; saveSettings(); };
   const st = $('#sel-stale'); st.value = String(settings.staleMin);
   st.onchange = () => { settings.staleMin = +st.value; saveSettings(); renderAll(); };
+  // track appearance
+  const sw = $('#track-colors'); sw.innerHTML = '';
+  const choices = [null, ...PALETTE];
+  const paintSw = () => [...sw.children].forEach(b => b.classList.toggle('active', (b.dataset.c || null) === (settings.color || null)));
+  for (const c of choices) {
+    const b = document.createElement('button');
+    b.className = 'sw' + (c ? '' : ' auto'); if (c) { b.style.background = c; b.dataset.c = c; } else b.textContent = '🎲';
+    b.title = c || t('colorAuto');
+    b.onclick = async () => {
+      settings.color = c; saveSettings(); paintSw();
+      if (group) {
+        try { await cloud.setMemberColor(user, group.id, c); } catch (e) { toast(errText(e)); dlog('cloudErr', { where: 'color', code: e?.code || null }); }
+      }
+    };
+    sw.append(b);
+  }
+  paintSw();
+  const op = $('#sel-opacity'); op.value = String(settings.trackOpacity);
+  op.onchange = () => { settings.trackOpacity = +op.value; saveSettings(); renderAll(); };
+  const wd = $('#sel-width'); wd.value = String(settings.trackWidth);
+  wd.onchange = () => { settings.trackWidth = +wd.value; saveSettings(); renderAll(); };
   const wk = $('#chk-wake'); wk.checked = settings.wake;
   wk.onchange = () => { settings.wake = wk.checked; saveSettings(); if (settings.wake) requestWake(); else releaseWake(); renderStatus(); };
   const dg = $('#chk-diag'); dg.checked = settings.diag;
