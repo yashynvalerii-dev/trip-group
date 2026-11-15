@@ -1,0 +1,49 @@
+# Trip Group: read diag_reports (read-only, Workload Identity, no keys). Started by pushing .github/cloud-reports-request.json.
+name: Cloud reports (read-only)
+on:
+  push:
+    branches: [ops/cloud-reports]
+    paths: ['.github/cloud-reports-request.json']
+permissions:
+  contents: write
+  id-token: write
+concurrency: {group: cloud-reports, cancel-in-progress: false}
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - name: Reader self-test (fake Firestore)
+        run: node check-cloud-reader.mjs
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/776539599245/locations/global/workloadIdentityPools/github/providers/trip-group-gh
+          service_account: trip-reports-reader@tripgroup.iam.gserviceaccount.com
+          token_format: access_token
+      - name: Read and summarise
+        shell: bash
+        env:
+          FIRESTORE_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set +e
+          node scripts/cloud-reader.mjs > reader.log 2>&1; status=$?
+          set -e
+          cat reader.log
+          if [ $status -ne 0 ]; then
+            tail -c 2000 reader.log | sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g' | sed 's/^/::error title=cloud-reader::/'
+            exit $status
+          fi
+          echo "::notice title=cloud-reader::$(tail -1 reader.log)"
+      - name: Commit summaries
+        shell: bash
+        run: |
+          git config user.name "cloud-reader"
+          git config user.email "cloud-reader@users.noreply.github.com"
+          git add reports/cloud
+          if git diff --cached --quiet; then echo "::notice title=cloud-reader::no changes"; exit 0; fi
+          git commit -m "cloud reports: summaries [skip ci]"
+          git push
