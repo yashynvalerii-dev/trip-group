@@ -36,3 +36,24 @@
   (привязанная карта; бесплатная квота остаётся). Понадобится на этапе 3.
 - Напоминания об удалении (push + письмо) можно сделать **без Blaze**: ежедневная проверка в GitHub Actions.
   Для писем понадобится почтовый ящик-отправитель (пароль приложения — только в секретах GitHub).
+
+## Технические отчёты (v0.2.0)
+
+1. Firestore → Data → **Start collection** → id `access` → документ `owner` → поле `email` (string) =
+   почта владельца **маленькими буквами** → Save. (Так почта не попадает в Git.)
+2. Опубликовать новый `firestore.rules` (Firestore → Rules → заменить всё → Publish).
+3. Читатель для GitHub (один раз): https://console.cloud.google.com/?project=tripgroup → значок **>_** (Cloud Shell) →
+   вставить блок ниже → Enter → прислать скриншот. Вторая строка должна напечатать `776539599245`.
+
+```
+P=tripgroup; N=776539599245; SA=trip-reports-reader; POOL=github; PROV=trip-group-gh; REPO=yashynvalerii-dev/trip-group
+gcloud config set project $P
+gcloud projects describe $P --format='value(projectNumber)'
+gcloud services enable iamcredentials.googleapis.com sts.googleapis.com iam.googleapis.com
+gcloud iam service-accounts create $SA --display-name="$SA (read-only)"
+gcloud projects add-iam-policy-binding $P --member="serviceAccount:$SA@$P.iam.gserviceaccount.com" --role="roles/datastore.viewer" --condition=None
+gcloud iam workload-identity-pools create $POOL --location=global --display-name="GitHub"
+gcloud iam workload-identity-pools providers create-oidc $PROV --location=global --workload-identity-pool=$POOL --display-name="$PROV" --issuer-uri="https://token.actions.githubusercontent.com" --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository" --attribute-condition="assertion.repository_owner=='yashynvalerii-dev'"
+gcloud iam service-accounts add-iam-policy-binding $SA@$P.iam.gserviceaccount.com --role=roles/iam.workloadIdentityUser --member="principalSet://iam.googleapis.com/projects/$N/locations/global/workloadIdentityPools/$POOL/attribute.repository/$REPO"
+echo DONE
+```
