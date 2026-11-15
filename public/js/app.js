@@ -3,13 +3,13 @@ import { distance, shouldSend, makeCode, isCode, trackSegments, isStale, ageMinu
 import * as cloud from './cloud.js';
 import { createReporter } from './diag.js';
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.3.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 // ---------- settings (per device) ----------
 const settings = (() => {
-  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4 };
+  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true };
   try { return { ...d, ...JSON.parse(localStorage.getItem('tg.settings') || '{}') }; } catch { return d; }
 })();
 function saveSettings() { try { localStorage.setItem('tg.settings', JSON.stringify(settings)); } catch {} }
@@ -244,10 +244,13 @@ function renderAll() {
     if (trackLayers[uid]) trackLayers[uid].clearLayers(); else trackLayers[uid] = L.layerGroup().addTo(map);
     if (m && tracks[uid]?.length > 1) {
       const color = memberColor(uid);
+      const w = settings.trackWidth;
+      const dash = { solid: null, dashed: `${w * 3} ${w * 2}`, dotted: `1 ${w * 2}` }[settings.trackStyle] ?? null;
+      const gapDash = settings.trackStyle === 'solid' ? `${w * 1.5} ${w * 2}` : `1 ${w * 4}`;
       for (const s of trackSegments(tracks[uid], now, { tailMs: settings.tailMs, maxAccM: settings.maxAccM })) {
         L.polyline([[s.a.lat, s.a.lng], [s.b.lat, s.b.lng]], {
-          color, weight: settings.trackWidth, opacity: s.opacity * settings.trackOpacity,
-          dashArray: s.gap ? `${settings.trackWidth * 1.5} ${settings.trackWidth * 2}` : null, interactive: false,
+          color, weight: w, opacity: (settings.trackFade ? s.opacity : 1) * settings.trackOpacity,
+          dashArray: s.gap ? gapDash : dash, lineCap: settings.trackStyle === 'dotted' ? 'round' : 'butt', interactive: false,
         }).addTo(trackLayers[uid]);
       }
     }
@@ -394,6 +397,10 @@ function setupMap() {
   op.onchange = () => { settings.trackOpacity = +op.value; saveSettings(); renderAll(); };
   const wd = $('#sel-width'); wd.value = String(settings.trackWidth);
   wd.onchange = () => { settings.trackWidth = +wd.value; saveSettings(); renderAll(); };
+  const ts = $('#sel-style'); ts.value = settings.trackStyle;
+  ts.onchange = () => { settings.trackStyle = ts.value; saveSettings(); renderAll(); };
+  const fd = $('#chk-fade'); fd.checked = settings.trackFade;
+  fd.onchange = () => { settings.trackFade = fd.checked; saveSettings(); renderAll(); };
   const wk = $('#chk-wake'); wk.checked = settings.wake;
   wk.onchange = () => { settings.wake = wk.checked; saveSettings(); if (settings.wake) requestWake(); else releaseWake(); renderStatus(); };
   const dg = $('#chk-diag'); dg.checked = settings.diag;

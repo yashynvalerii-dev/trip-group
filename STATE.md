@@ -1,7 +1,7 @@
 # STATE — Trip Group
 
 ## Сейчас
-v0.3.0 live (+ цвет/прозрачность/толщина трека) (удержание экрана Wake Lock) (CI_PASS вкл. тест правил Firestore на эмуляторе, run 43713714606): этап 1 + технические отчёты
+v0.3.1 live (+ цвет/прозрачность/толщина/стиль/затухание трека) (удержание экрана Wake Lock) (CI_PASS вкл. тест правил Firestore на эмуляторе, run 43713714606): этап 1 + технические отчёты
 (`diag_reports`, частями, без координат; пишет любой вошедший, читает только владелец). Читатель отчётов —
 ветка `ops/cloud-reports` (Workload Identity, `trip-reports-reader`, только чтение) — настроен владельцем 2026-11-15,
 пробное чтение run 43716148100 OK (0 отчётов). Запуск чтения: изменить `.github/cloud-reports-request.json` в этой ветке.
@@ -12,7 +12,7 @@ v0.3.0 live (+ цвет/прозрачность/толщина трека) (у�
 v0.1.0 этапа 1 выложена (CI_PASS, run 43708400853): вход Google/ник, группы, приглашение ссылка+QR, карта OSM с участниками, затухающие треки, настройки. Правила БД опубликованы владельцем 2026-11-15. Ждём телефонную проверку вдвоём.
 
 ## Ждём от владельца
-- Перепубликовать `database.rules.json` и `firestore.rules` (поля acc в треке и color участника).
+- Добавить роли Firebase Rules Admin + Firebase Realtime Database Admin аккаунту github-deploy → правила будут публиковаться автоматически (workflow rules-deploy.yml).
 - Firebase `tripgroup` (Spark) готов: Auth Google+Anonymous, RTDB europe-west1, Firestore europe-west3, web app, Hosting, ключ деплоя в секрете GitHub. Деплой live при push в main (public/, firebase.json) — CI_PASS + PHONE_PASS (Android, владелец) 2026-11-15, run 43707531222.
 - Позже (этап 3): решение о плане Blaze для хранения фото/видео (Storage без Blaze больше не работает).
 - Бесплатный ключ CARTO Basemaps (основная карта Voyager), когда дойдём до кода.
