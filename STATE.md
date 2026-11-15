@@ -6,9 +6,10 @@
 
 ## Следующий шаг
 Этап 1 MVP: группа, вход (Google / аноним + ник), код/ссылка/QR, все видят друг друга на карте.
-Firebase готов, автодеплой работает (пробная страница). Дальше — каркас PWA этапа 1.
+v0.1.0 этапа 1 выложена (CI_PASS, run 43708400853): вход Google/ник, группы, приглашение ссылка+QR, карта OSM с участниками, затухающие треки, настройки. Ждём: владелец публикует правила БД, затем телефонная проверка вдвоём.
 
 ## Ждём от владельца
+- Опубликовать `database.rules.json` (Realtime Database → Rules) и `firestore.rules` (Firestore → Rules).
 - Firebase `tripgroup` (Spark) готов: Auth Google+Anonymous, RTDB europe-west1, Firestore europe-west3, web app, Hosting, ключ деплоя в секрете GitHub. Деплой live при push в main (public/, firebase.json) — CI_PASS + PHONE_PASS (Android, владелец) 2026-11-15, run 43707531222.
 - Позже (этап 3): решение о плане Blaze для хранения фото/видео (Storage без Blaze больше не работает).
 - Бесплатный ключ CARTO Basemaps (основная карта Voyager), когда дойдём до кода.
