@@ -6,10 +6,10 @@
 
 ## Следующий шаг
 Этап 1 MVP: группа, вход (Google / аноним + ник), код/ссылка/QR, все видят друг друга на карте.
-Ждём Firebase-проект (инструкция `docs/FIREBASE_SETUP.md`), затем каркас PWA + деплой через GitHub Actions.
+Firebase готов, автодеплой работает (пробная страница). Дальше — каркас PWA этапа 1.
 
 ## Ждём от владельца
-- Firebase-проект `tripgroup` создан (Spark): Auth Google+Anonymous, RTDB europe-west1, Firestore, web app — готово; осталось Hosting и ключ деплоя, остальное по `docs/FIREBASE_SETUP.md`.
+- Firebase `tripgroup` (Spark) готов: Auth Google+Anonymous, RTDB europe-west1, Firestore europe-west3, web app, Hosting, ключ деплоя в секрете GitHub. Деплой live при push в main (public/, firebase.json) — CI_PASS 2026-11-15, run 43707531222.
 - Позже (этап 3): решение о плане Blaze для хранения фото/видео (Storage без Blaze больше не работает).
 - Бесплатный ключ CARTO Basemaps (основная карта Voyager), когда дойдём до кода.
 
