@@ -23,7 +23,9 @@ export async function initCloud() {
   ]);
   const app = appM.initializeApp(c); // authDomain left as served (see dev-hub guide, error 3)
   fb = { app, auth: authM.getAuth(app), db: fsM.getFirestore(app), rtdb: dbM.getDatabase(app),
-         m: { ...authM, ...fsM, ...dbM, rtRef: dbM.ref, rtSet: dbM.set, rtGet: dbM.get } };
+         // Firestore and Realtime Database export some functions with the same name (serverTimestamp, query,
+         // startAt…): the RTDB ones win in `m`; Firestore-only code uses fsServerTimestamp.
+         m: { ...authM, ...fsM, ...dbM, rtRef: dbM.ref, rtSet: dbM.set, rtGet: dbM.get, fsServerTimestamp: fsM.serverTimestamp } };
   return fb;
 }
 
@@ -48,7 +50,7 @@ export function isGoogle(user) {
 const DAY = 86400000;
 
 export async function createGroup(user, name, code, profile) {
-  const { doc, setDoc, serverTimestamp } = fb.m;
+  const { doc, setDoc, fsServerTimestamp: serverTimestamp } = fb.m;
   await setDoc(doc(fb.db, 'groups', code), {
     name: name.slice(0, 60), organizerUid: user.uid, createdAt: serverTimestamp(),
     expiresAt: Date.now() + 30 * DAY, saved: false,
@@ -64,7 +66,7 @@ export async function getGroup(code) {
 }
 
 export async function joinGroup(user, code, profile) {
-  const { doc, setDoc, serverTimestamp } = fb.m;
+  const { doc, setDoc, fsServerTimestamp: serverTimestamp } = fb.m;
   const g = await getGroup(code);
   if (!g) return null;
   await setDoc(doc(fb.db, 'groups', code, 'members', user.uid), { ...profile, joinedAt: serverTimestamp() });
