@@ -1,0 +1,8 @@
+{
+  "name": "trip-group",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "for f in check-*.mjs; do node \"$f\" || exit 1; done"
+  }
+}

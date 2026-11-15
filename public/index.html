@@ -2,40 +2,122 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f4a">
 <title>Trip Group</title>
-<style>
-  body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center;
-         background: #f4f7f5; color: #1d2b24; }
-  main { text-align: center; padding: 24px; }
-  h1 { margin: 0 0 8px; font-size: 2rem; }
-  p { margin: 6px 0; }
-  .ok { color: #1b7f4b; } .bad { color: #b3261e; }
-  small { color: #6b7a72; }
-</style>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="/styles.css?v=0.1.0">
 </head>
 <body>
-<main>
-  <h1>⛺ Trip Group</h1>
-  <p>Скоро здесь будет общая карта группы.</p>
-  <p id="fb">Проверка Firebase…</p>
-  <small>build 0.0.1 — deploy test</small>
-</main>
-<script>
-  // Deploy smoke test: Firebase Hosting serves the project config at /__/firebase/init.json.
-  fetch('/__/firebase/init.json', { cache: 'no-store' })
-    .then(r => r.ok ? r.json() : Promise.reject(r.status))
-    .then(c => {
-      const ok = c.projectId === 'tripgroup' && c.apiKey && c.authDomain;
-      const el = document.getElementById('fb');
-      el.textContent = ok ? 'Firebase: проект tripgroup подключён ✓' : 'Firebase: неполная конфигурация';
-      el.className = ok ? 'ok' : 'bad';
-    })
-    .catch(e => {
-      const el = document.getElementById('fb');
-      el.textContent = 'Firebase: конфигурация недоступна (' + e + ')';
-      el.className = 'bad';
-    });
-</script>
+<!-- Loading -->
+<section id="scr-loading" class="screen center"><p id="loading-text">…</p></section>
+
+<!-- Login -->
+<section id="scr-login" class="screen center hidden">
+  <div class="card">
+    <h1>⛺ Trip Group</h1>
+    <p class="muted" data-t="tagline"></p>
+    <button id="btn-google" class="btn primary" data-t="signInGoogle"></button>
+    <p class="muted small" data-t="orNick"></p>
+    <input id="in-nick" maxlength="24" autocomplete="nickname" data-tp="nickPlaceholder">
+    <button id="btn-anon" class="btn" data-t="joinAnon"></button>
+    <p id="login-msg" class="msg"></p>
+  </div>
+  <div class="langs"></div>
+</section>
+
+<!-- Home -->
+<section id="scr-home" class="screen hidden">
+  <header class="bar">
+    <span id="me-chip" class="chip"></span>
+    <span class="grow"></span>
+    <button id="btn-signout" class="btn small" data-t="signOut"></button>
+  </header>
+  <div class="content">
+    <div class="card">
+      <h2 data-t="joinByCode"></h2>
+      <div class="row">
+        <input id="in-code" maxlength="8" autocapitalize="characters" data-tp="codePlaceholder">
+        <button id="btn-join" class="btn primary">→</button>
+      </div>
+    </div>
+    <div class="card" id="card-create">
+      <h2 data-t="createGroup"></h2>
+      <div class="row">
+        <input id="in-gname" maxlength="60" data-tp="groupNamePlaceholder">
+        <button id="btn-create" class="btn primary">+</button>
+      </div>
+      <p id="create-note" class="muted small hidden" data-t="createNeedsGoogle"></p>
+    </div>
+    <div class="card">
+      <h2 data-t="myGroups"></h2>
+      <ul id="my-groups" class="list"></ul>
+    </div>
+    <p id="home-msg" class="msg"></p>
+    <div class="langs"></div>
+  </div>
+</section>
+
+<!-- Map -->
+<section id="scr-map" class="screen hidden">
+  <div id="map"></div>
+  <header class="bar overlay">
+    <button id="btn-back" class="btn small">←</button>
+    <strong id="g-name" class="grow ellipsis"></strong>
+    <button id="btn-invite" class="btn small" data-t="invite"></button>
+    <button id="btn-members" class="btn small">👥 <span id="m-count">0</span></button>
+    <button id="btn-settings" class="btn small">⚙</button>
+  </header>
+  <div class="fab">
+    <button id="btn-me" class="btn round" title="">◎</button>
+    <button id="btn-fit" class="btn round" title="">⤢</button>
+  </div>
+  <div id="status" class="status"></div>
+
+  <div id="panel-members" class="panel hidden">
+    <div class="panel-head"><strong data-t="members"></strong><button class="btn small x" data-close>✕</button></div>
+    <ul id="members" class="list"></ul>
+  </div>
+
+  <div id="panel-settings" class="panel hidden">
+    <div class="panel-head"><strong data-t="settings"></strong><button class="btn small x" data-close>✕</button></div>
+    <label><span data-t="tail"></span>
+      <select id="sel-tail">
+        <option value="300000">5</option><option value="1800000">30</option>
+        <option value="7200000">120</option><option value="Infinity"></option>
+      </select></label>
+    <label><span>GPS, с</span>
+      <select id="sel-interval"><option>3</option><option>5</option><option>10</option><option>30</option></select></label>
+    <label><span>Порог, м / Threshold, m</span>
+      <select id="sel-move"><option>5</option><option>10</option><option>20</option><option>50</option></select></label>
+    <label><span>Серая иконка, мин / Grey after, min</span>
+      <select id="sel-stale"><option>2</option><option>5</option><option>10</option><option>15</option></select></label>
+    <div class="langs"></div>
+    <button id="btn-leave" class="btn danger" data-t="leave"></button>
+    <p class="muted small" id="build"></p>
+  </div>
+
+  <div id="dlg-invite" class="modal hidden">
+    <div class="card">
+      <h2 data-t="inviteTitle"></h2>
+      <div id="qr" class="qr"></div>
+      <p><span data-t="code"></span>: <strong id="inv-code" class="mono"></strong></p>
+      <p id="inv-link" class="mono small break"></p>
+      <div class="row">
+        <button id="btn-copy" class="btn" data-t="copyLink"></button>
+        <button id="btn-share" class="btn primary" data-t="share"></button>
+      </div>
+      <button class="btn small" data-close data-t="close"></button>
+    </div>
+  </div>
+</section>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script type="module" src="/js/app.js?v=0.1.0"></script>
 </body>
 </html>

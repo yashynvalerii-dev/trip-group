@@ -1,0 +1,119 @@
+// Firebase layer: auth, groups/members (Firestore), positions/tracks (Realtime Database).
+// Config comes from Firebase Hosting (/__/firebase/init.json) — nothing secret in Git.
+const V = '10.14.1';
+const SDK = `https://www.gstatic.com/firebasejs/${V}`;
+
+let fb = null; // { app, auth, db, rtdb, m: {...modules} }
+
+export async function initCloud() {
+  if (fb) return fb;
+  const res = await fetch('/__/firebase/init.json', { cache: 'no-store' });
+  if (!res.ok) throw new Error('init.json ' + res.status);
+  const c = await res.json();
+  if (c.projectId !== 'tripgroup' || !c.apiKey || !c.authDomain) throw new Error('Firebase not configured');
+  if (!c.databaseURL) c.databaseURL = 'https://tripgroup-default-rtdb.europe-west1.firebasedatabase.app';
+  const [appM, authM, fsM, dbM] = await Promise.all([
+    import(`${SDK}/firebase-app.js`),
+    import(`${SDK}/firebase-auth.js`),
+    import(`${SDK}/firebase-firestore.js`),
+    import(`${SDK}/firebase-database.js`),
+  ]);
+  const app = appM.initializeApp(c); // authDomain left as served (see dev-hub guide, error 3)
+  fb = { app, auth: authM.getAuth(app), db: fsM.getFirestore(app), rtdb: dbM.getDatabase(app),
+         m: { ...authM, ...fsM, ...dbM, rtRef: dbM.ref, rtSet: dbM.set, rtGet: dbM.get } };
+  return fb;
+}
+
+// ---------- auth ----------
+export function onUser(cb) { return fb.m.onAuthStateChanged(fb.auth, cb); }
+
+export async function signInGoogle() {
+  const provider = new fb.m.GoogleAuthProvider();
+  try { return await fb.m.signInWithPopup(fb.auth, provider); }
+  catch (e) {
+    if (e.code === 'auth/popup-blocked') return fb.m.signInWithRedirect(fb.auth, provider);
+    throw e;
+  }
+}
+export function signInAnon() { return fb.m.signInAnonymously(fb.auth); }
+export function signOut() { return fb.m.signOut(fb.auth); }
+export function isGoogle(user) {
+  return !!user && user.providerData.some(p => p.providerId === 'google.com');
+}
+
+// ---------- groups ----------
+const DAY = 86400000;
+
+export async function createGroup(user, name, code, profile) {
+  const { doc, setDoc, serverTimestamp } = fb.m;
+  await setDoc(doc(fb.db, 'groups', code), {
+    name: name.slice(0, 60), organizerUid: user.uid, createdAt: serverTimestamp(),
+    expiresAt: Date.now() + 30 * DAY, saved: false,
+  });
+  await joinGroup(user, code, profile);
+  return code;
+}
+
+export async function getGroup(code) {
+  const { doc, getDoc } = fb.m;
+  const s = await getDoc(doc(fb.db, 'groups', code));
+  return s.exists() ? { id: s.id, ...s.data() } : null;
+}
+
+export async function joinGroup(user, code, profile) {
+  const { doc, setDoc, serverTimestamp } = fb.m;
+  const g = await getGroup(code);
+  if (!g) return null;
+  await setDoc(doc(fb.db, 'groups', code, 'members', user.uid), { ...profile, joinedAt: serverTimestamp() });
+  await setDoc(doc(fb.db, 'users', user.uid, 'groups', code), { name: g.name, joinedAt: serverTimestamp() });
+  await fb.m.rtSet(fb.m.rtRef(fb.rtdb, `mem/${code}/${user.uid}`), true);
+  return g;
+}
+
+export async function leaveGroup(user, code) {
+  const { doc, deleteDoc } = fb.m;
+  await fb.m.rtSet(fb.m.rtRef(fb.rtdb, `pos/${code}/${user.uid}`), null);
+  await fb.m.rtSet(fb.m.rtRef(fb.rtdb, `mem/${code}/${user.uid}`), null);
+  await deleteDoc(doc(fb.db, 'groups', code, 'members', user.uid));
+  await deleteDoc(doc(fb.db, 'users', user.uid, 'groups', code));
+}
+
+export async function myGroups(user) {
+  const { collection, getDocs } = fb.m;
+  const s = await getDocs(collection(fb.db, 'users', user.uid, 'groups'));
+  return s.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+
+export function watchMembers(code, cb) {
+  const { collection, onSnapshot } = fb.m;
+  return onSnapshot(collection(fb.db, 'groups', code, 'members'),
+    s => cb(s.docs.map(d => ({ uid: d.id, ...d.data() }))),
+    e => console.warn('members', e.code, e.message));
+}
+
+// ---------- positions & tracks ----------
+export function sendPosition(code, uid, fix) {
+  const { rtRef, rtSet, push } = fb.m;
+  const p = { lat: round(fix.lat), lng: round(fix.lng), acc: Math.round(fix.acc || 0), t: fix.t };
+  rtSet(rtRef(fb.rtdb, `pos/${code}/${uid}`), p).catch(e => console.warn('pos', e.code));
+  push(rtRef(fb.rtdb, `trk/${code}/${uid}`), { lat: p.lat, lng: p.lng, t: p.t }).catch(e => console.warn('trk', e.code));
+}
+const round = x => Math.round(x * 1e6) / 1e6;
+
+export function watchPositions(code, cb) {
+  const { rtRef, onValue } = fb.m;
+  return onValue(rtRef(fb.rtdb, `pos/${code}`), s => cb(s.val() || {}),
+    e => console.warn('positions', e.code, e.message));
+}
+
+/** Track points of one member since `since` (ms); cb(point) for each new point. */
+export function watchTrack(code, uid, since, cb) {
+  const { rtRef, query, orderByChild, startAt, onChildAdded } = fb.m;
+  const q = query(rtRef(fb.rtdb, `trk/${code}/${uid}`), orderByChild('t'), startAt(since));
+  return onChildAdded(q, s => cb(s.val()), e => console.warn('track', e.code, e.message));
+}
+
+export function watchConnection(cb) {
+  const { rtRef, onValue } = fb.m;
+  return onValue(rtRef(fb.rtdb, '.info/connected'), s => cb(!!s.val()));
+}

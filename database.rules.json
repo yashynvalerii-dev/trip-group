@@ -1,0 +1,39 @@
+{
+  "rules": {
+    "mem": {
+      "$gid": {
+        ".read": "auth != null && data.child(auth.uid).exists()",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "pos": {
+      "$gid": {
+        ".read": "auth != null && root.child('mem').child($gid).child(auth.uid).exists()",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('mem').child($gid).child(auth.uid).exists()",
+          ".validate": "newData.hasChildren(['lat', 'lng', 't']) && newData.child('lat').isNumber() && newData.child('lat').val() >= -90 && newData.child('lat').val() <= 90 && newData.child('lng').isNumber() && newData.child('lng').val() >= -180 && newData.child('lng').val() <= 180 && newData.child('t').isNumber() && newData.child('t').val() <= now + 60000",
+          "acc": { ".validate": "newData.isNumber()" },
+          "lat": { ".validate": true }, "lng": { ".validate": true }, "t": { ".validate": true },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+    "trk": {
+      "$gid": {
+        ".read": "auth != null && root.child('mem').child($gid).child(auth.uid).exists()",
+        "$uid": {
+          ".indexOn": ["t"],
+          "$pid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('mem').child($gid).child(auth.uid).exists() && !data.exists()",
+            ".validate": "newData.hasChildren(['lat', 'lng', 't']) && newData.child('lat').isNumber() && newData.child('lng').isNumber() && newData.child('t').isNumber() && newData.child('t').val() <= now + 60000",
+            "lat": { ".validate": true }, "lng": { ".validate": true }, "t": { ".validate": true },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}

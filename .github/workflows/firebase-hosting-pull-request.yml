@@ -10,7 +10,21 @@ concurrency:
   group: trip-group-preview-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Syntax and unit checks
+        run: |
+          set -euo pipefail
+          for f in public/js/*.js public/sw.js; do node --check "$f"; done
+          for f in check-*.mjs; do node "$f"; done
   preview:
+    needs: tests
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

@@ -1,0 +1,355 @@
+import { t, getLang, setLang, LANGS } from './i18n.js';
+import { shouldSend, makeCode, isCode, trackSegments, isStale, ageMinutes, displayName, colorFor, deviceLabel } from './geo.js';
+import * as cloud from './cloud.js';
+
+export const VERSION = '0.1.0';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+// ---------- settings (per device) ----------
+const settings = (() => {
+  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5 };
+  try { return { ...d, ...JSON.parse(localStorage.getItem('tg.settings') || '{}') }; } catch { return d; }
+})();
+function saveSettings() { try { localStorage.setItem('tg.settings', JSON.stringify(settings)); } catch {} }
+
+// ---------- state ----------
+let user = null;
+let group = null;          // { id, name, organizerUid, ... }
+let unsub = [];            // listeners of the open group
+let trackUnsub = {};       // uid -> unsubscribe
+let members = {};          // uid -> member doc
+let positions = {};        // uid -> {lat,lng,acc,t}
+let tracks = {};           // uid -> [points]
+let map = null, markers = {}, trackLayers = {};
+let watchId = null, lastSent = null, myFix = null, connected = true, gpsState = 'wait';
+let fittedOnce = false;
+
+// ---------- i18n ----------
+function applyI18n() {
+  document.documentElement.lang = getLang();
+  $$('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  $$('[data-tp]').forEach(el => { el.placeholder = t(el.dataset.tp); });
+  $$('.langs').forEach(box => {
+    box.innerHTML = '';
+    for (const l of LANGS) {
+      const b = document.createElement('button');
+      b.className = 'btn small' + (l === getLang() ? ' active' : '');
+      b.textContent = l.toUpperCase();
+      b.onclick = () => { setLang(l); applyI18n(); renderAll(); };
+      box.append(b);
+    }
+  });
+  const tail = $('#sel-tail');
+  [...tail.options].forEach(o => {
+    o.textContent = o.value === 'Infinity' ? t('tailAll')
+      : (+o.value >= 3600000 ? `${+o.value / 3600000} ${t('hours')}` : `${+o.value / 60000} ${t('min')}`);
+  });
+  $('#btn-me').title = t('centerMe'); $('#btn-fit').title = t('fitAll');
+  $('#loading-text').textContent = t('loading');
+  $('#build').textContent = `Trip Group v${VERSION}`;
+}
+
+// ---------- screens ----------
+function show(id) {
+  $$('.screen').forEach(s => s.classList.toggle('hidden', s.id !== id));
+}
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.classList.remove('hidden');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), 2200);
+}
+function errText(e) { return `${t('error')}: ${e?.code || e?.message || e}`; }
+
+function avatarHtml(m, uid, size = 28) {
+  const name = m?.name || '?';
+  if (m?.photo) return `<img class="ava" src="${encodeURI(m.photo)}" alt="" referrerpolicy="no-referrer" style="width:${size}px;height:${size}px">`;
+  return `<span class="ava" style="background:${colorFor(uid)};width:${size}px;height:${size}px">${esc(name[0]?.toUpperCase() || '?')}</span>`;
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- profile ----------
+async function myProfile() {
+  let model = '';
+  try { model = (await navigator.userAgentData?.getHighEntropyValues?.(['model']))?.model || ''; } catch {}
+  const device = deviceLabel(navigator.userAgent, model);
+  if (cloud.isGoogle(user)) {
+    return { name: displayName({ email: user.email }), photo: user.photoURL || null, provider: 'google', device };
+  }
+  return { name: displayName({ nick: localStorage.getItem('tg.nick') || '' }), photo: null, provider: 'anon', device };
+}
+
+// ---------- login ----------
+function setupLogin() {
+  $('#in-nick').value = localStorage.getItem('tg.nick') || '';
+  $('#btn-google').onclick = async () => {
+    $('#login-msg').textContent = '';
+    try { await cloud.signInGoogle(); } catch (e) { $('#login-msg').textContent = errText(e); }
+  };
+  $('#btn-anon').onclick = async () => {
+    const nick = $('#in-nick').value.trim();
+    if (!nick) { $('#login-msg').textContent = t('nickRequired'); return; }
+    localStorage.setItem('tg.nick', nick.slice(0, 24));
+    $('#login-msg').textContent = '';
+    try { await cloud.signInAnon(); } catch (e) { $('#login-msg').textContent = errText(e); }
+  };
+}
+
+// ---------- home ----------
+async function showHome() {
+  closeGroup();
+  show('scr-home');
+  const p = await myProfile();
+  $('#me-chip').innerHTML = `${avatarHtml(p, user.uid)} ${esc(p.name)}`;
+  const google = cloud.isGoogle(user);
+  $('#btn-create').disabled = !google; $('#in-gname').disabled = !google;
+  $('#create-note').classList.toggle('hidden', google);
+  $('#home-msg').textContent = '';
+  const ul = $('#my-groups'); ul.innerHTML = '';
+  try {
+    const list = await cloud.myGroups(user);
+    for (const g of list) {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="grow">${esc(g.name || g.id)} <span class="muted small mono">${g.id}</span></span>`;
+      const b = document.createElement('button'); b.className = 'btn small'; b.textContent = t('open');
+      b.onclick = () => enterGroup(g.id);
+      li.append(b); ul.append(li);
+    }
+  } catch (e) { $('#home-msg').textContent = errText(e); }
+}
+
+function setupHome() {
+  $('#btn-signout').onclick = () => cloud.signOut();
+  $('#btn-join').onclick = () => {
+    const code = $('#in-code').value.trim().toUpperCase();
+    if (!isCode(code)) { $('#home-msg').textContent = t('badCode'); return; }
+    enterGroup(code);
+  };
+  $('#btn-create').onclick = async () => {
+    const name = $('#in-gname').value.trim() || 'Trip';
+    try {
+      const code = await cloud.createGroup(user, name, makeCode(), await myProfile());
+      history.replaceState(null, '', `/?g=${code}`);
+      await enterGroup(code, true);
+    } catch (e) { $('#home-msg').textContent = errText(e); }
+  };
+}
+
+// ---------- group / map ----------
+async function enterGroup(code, alreadyJoined = false) {
+  $('#home-msg').textContent = '';
+  $('#loading-text').textContent = t('joining'); show('scr-loading');
+  try {
+    const g = alreadyJoined ? await cloud.getGroup(code) : await cloud.joinGroup(user, code, await myProfile());
+    if (!g) { await showHome(); $('#home-msg').textContent = t('groupNotFound'); return; }
+    group = g;
+    history.replaceState(null, '', `/?g=${code}`);
+    openMap();
+  } catch (e) { await showHome(); $('#home-msg').textContent = errText(e); }
+}
+
+function openMap() {
+  show('scr-map');
+  $('#g-name').textContent = group.name;
+  if (!map) {
+    map = L.map('map', { zoomControl: false, attributionControl: true }).setView([50.98, 11.03], 13);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+  }
+  setTimeout(() => map.invalidateSize(), 50);
+  fittedOnce = false;
+  unsub.push(cloud.watchMembers(group.id, list => {
+    members = Object.fromEntries(list.map(m => [m.uid, m]));
+    for (const uid of Object.keys(members)) subscribeTrack(uid);
+    renderAll();
+  }));
+  unsub.push(cloud.watchPositions(group.id, p => { positions = p; renderAll(); if (!fittedOnce) fitAll(); }));
+  unsub.push(cloud.watchConnection(c => { connected = c; renderStatus(); }));
+  startGps();
+  unsub.push((() => { const i = setInterval(renderAll, 15000); return () => clearInterval(i); })());
+}
+
+function closeGroup() {
+  unsub.forEach(u => { try { u(); } catch {} }); unsub = [];
+  Object.values(trackUnsub).forEach(u => { try { u(); } catch {} }); trackUnsub = {};
+  stopGps();
+  members = {}; positions = {}; tracks = {};
+  if (map) { Object.values(markers).forEach(m => m.remove()); Object.values(trackLayers).forEach(l => l.remove()); }
+  markers = {}; trackLayers = {};
+  group = null; lastSent = null;
+}
+
+function subscribeTrack(uid) {
+  if (trackUnsub[uid]) return;
+  const since = Number.isFinite(settings.tailMs) ? Date.now() - settings.tailMs : 0;
+  tracks[uid] = [];
+  trackUnsub[uid] = cloud.watchTrack(group.id, uid, since, p => {
+    const arr = tracks[uid]; arr.push(p);
+    if (arr.length > 6000) arr.splice(0, arr.length - 6000);
+    scheduleRender();
+  });
+}
+function resubscribeTracks() {
+  Object.values(trackUnsub).forEach(u => { try { u(); } catch {} }); trackUnsub = {}; tracks = {};
+  for (const uid of Object.keys(members)) subscribeTrack(uid);
+}
+
+let renderPending = false;
+function scheduleRender() {
+  if (renderPending) return; renderPending = true;
+  requestAnimationFrame(() => { renderPending = false; renderAll(); });
+}
+
+function renderAll() {
+  if (!group || !map) return;
+  const now = Date.now();
+  const staleMs = settings.staleMin * 60000;
+  const uids = new Set([...Object.keys(members), ...Object.keys(positions)]);
+  $('#m-count').textContent = Object.keys(members).length;
+  for (const uid of uids) {
+    const m = members[uid]; const p = positions[uid];
+    // marker
+    if (m && p) {
+      const stale = isStale(p, now, staleMs);
+      const age = ageMinutes(p, now);
+      const label = esc(m.name) + (stale ? ` · ${age} ${t('minAgo')}` : '');
+      const inner = m.photo ? `<img src="${encodeURI(m.photo)}" alt="" referrerpolicy="no-referrer">` : esc((m.name || '?')[0].toUpperCase());
+      const html = `<div class="mk${uid === user.uid ? ' me' : ''}${stale ? ' stale' : ''}"><div class="pin" style="background:${colorFor(uid)}">${inner}</div><div class="lbl">${label}</div></div>`;
+      const icon = L.divIcon({ html, className: '', iconSize: [36, 36], iconAnchor: [18, 18] });
+      if (!markers[uid]) markers[uid] = L.marker([p.lat, p.lng], { icon }).addTo(map);
+      else { markers[uid].setLatLng([p.lat, p.lng]); markers[uid].setIcon(icon); }
+      markers[uid].setZIndexOffset(uid === user.uid ? 1000 : 0);
+    } else if (markers[uid]) { markers[uid].remove(); delete markers[uid]; }
+    // track
+    if (trackLayers[uid]) trackLayers[uid].clearLayers(); else trackLayers[uid] = L.layerGroup().addTo(map);
+    if (m && tracks[uid]?.length > 1) {
+      const color = colorFor(uid);
+      for (const s of trackSegments(tracks[uid], now, { tailMs: settings.tailMs })) {
+        L.polyline([[s.a.lat, s.a.lng], [s.b.lat, s.b.lng]], {
+          color, weight: 4, opacity: s.opacity, dashArray: s.gap ? '6 8' : null, interactive: false,
+        }).addTo(trackLayers[uid]);
+      }
+    }
+  }
+  renderMembers(now, staleMs);
+  renderStatus();
+}
+
+function renderMembers(now, staleMs) {
+  const ul = $('#members'); ul.innerHTML = '';
+  const list = Object.values(members).sort((a, b) => (a.uid === user.uid ? -1 : b.uid === user.uid ? 1 : a.name.localeCompare(b.name)));
+  for (const m of list) {
+    const p = positions[m.uid];
+    const stale = isStale(p, now, staleMs);
+    const when = !p ? t('noPosition') : stale ? `${ageMinutes(p, now)} ${t('minAgo')}` : t('now');
+    const tags = [m.uid === group.organizerUid ? t('organizer') : '', m.uid === user.uid ? t('you') : ''].filter(Boolean).join(', ');
+    const li = document.createElement('li');
+    if (stale) li.className = 'li-stale';
+    li.innerHTML = `${avatarHtml(m, m.uid)}<span class="grow"><strong>${esc(m.name)}</strong>${tags ? ` <span class="muted small">(${tags})</span>` : ''}<br><span class="muted small">${esc(m.device || '')}</span></span><span class="muted small">${when}</span>`;
+    if (p) li.onclick = () => { map.setView([p.lat, p.lng], Math.max(map.getZoom(), 16)); togglePanel(null); };
+    ul.append(li);
+  }
+}
+
+function renderStatus() {
+  const el = $('#status');
+  let msg = t('gpsWaiting'), bad = false;
+  if (gpsState === 'denied') { msg = t('gpsDenied'); bad = true; }
+  else if (gpsState === 'error') { msg = t('gpsError'); bad = true; }
+  else if (gpsState === 'ok') msg = `${t('sending')} · ±${Math.round(myFix?.acc || 0)} m`;
+  if (!connected) { msg = t('offline'); bad = true; }
+  el.textContent = msg; el.classList.toggle('bad', bad);
+}
+
+function fitAll() {
+  const pts = Object.entries(positions).filter(([uid]) => members[uid]).map(([, p]) => [p.lat, p.lng]);
+  if (myFix) pts.push([myFix.lat, myFix.lng]);
+  if (!pts.length) return;
+  fittedOnce = true;
+  if (pts.length === 1) map.setView(pts[0], 16);
+  else map.fitBounds(pts, { padding: [60, 60], maxZoom: 17 });
+}
+
+// ---------- GPS ----------
+function startGps() {
+  if (!('geolocation' in navigator)) { gpsState = 'error'; renderStatus(); return; }
+  gpsState = 'wait'; renderStatus();
+  watchId = navigator.geolocation.watchPosition(pos => {
+    const fix = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy, t: Date.now() };
+    myFix = fix; gpsState = 'ok';
+    if (group && shouldSend(lastSent, fix, { intervalMs: settings.intervalS * 1000, minMoveM: settings.moveM })) {
+      cloud.sendPosition(group.id, user.uid, fix);
+      lastSent = fix;
+    }
+    renderStatus();
+    if (!fittedOnce) fitAll();
+  }, err => {
+    gpsState = err.code === 1 ? 'denied' : 'error'; renderStatus();
+  }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 30000 });
+}
+function stopGps() {
+  if (watchId != null) navigator.geolocation.clearWatch(watchId);
+  watchId = null; gpsState = 'wait';
+}
+
+// ---------- panels & invite ----------
+function togglePanel(id) {
+  for (const p of ['#panel-members', '#panel-settings']) $(p).classList.toggle('hidden', p !== id || !$(p).classList.contains('hidden'));
+}
+function inviteLink() { return `${location.origin}/?g=${group.id}`; }
+
+function setupMap() {
+  $('#btn-back').onclick = () => { history.replaceState(null, '', '/'); showHome(); };
+  $('#btn-members').onclick = () => togglePanel('#panel-members');
+  $('#btn-settings').onclick = () => togglePanel('#panel-settings');
+  $$('[data-close]').forEach(b => b.onclick = () => b.closest('.panel, .modal').classList.add('hidden'));
+  $('#btn-me').onclick = () => { if (myFix) map.setView([myFix.lat, myFix.lng], Math.max(map.getZoom(), 16)); };
+  $('#btn-fit').onclick = fitAll;
+  $('#btn-invite').onclick = () => {
+    const link = inviteLink();
+    $('#inv-code').textContent = group.id; $('#inv-link').textContent = link;
+    try {
+      const qr = qrcode(0, 'M'); qr.addData(link); qr.make();
+      $('#qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2 });
+    } catch { $('#qr').textContent = ''; }
+    $('#btn-share').classList.toggle('hidden', !navigator.share);
+    $('#dlg-invite').classList.remove('hidden');
+  };
+  $('#btn-copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(inviteLink()); toast(t('copied')); } catch { toast(inviteLink()); }
+  };
+  $('#btn-share').onclick = () => navigator.share?.({ title: `Trip Group: ${group.name}`, url: inviteLink() }).catch(() => {});
+  $('#btn-leave').onclick = async () => {
+    if (!confirm(t('leaveConfirm'))) return;
+    const code = group.id;
+    try { closeGroupKeepNothing(); await cloud.leaveGroup(user, code); } catch (e) { toast(errText(e)); }
+    history.replaceState(null, '', '/'); showHome();
+  };
+  // settings
+  const tail = $('#sel-tail'); tail.value = String(settings.tailMs);
+  tail.onchange = () => { settings.tailMs = Number(tail.value); saveSettings(); resubscribeTracks(); renderAll(); };
+  const iv = $('#sel-interval'); iv.value = String(settings.intervalS);
+  iv.onchange = () => { settings.intervalS = +iv.value; saveSettings(); };
+  const mv = $('#sel-move'); mv.value = String(settings.moveM);
+  mv.onchange = () => { settings.moveM = +mv.value; saveSettings(); };
+  const st = $('#sel-stale'); st.value = String(settings.staleMin);
+  st.onchange = () => { settings.staleMin = +st.value; saveSettings(); renderAll(); };
+}
+function closeGroupKeepNothing() { stopGps(); }
+
+// ---------- boot ----------
+async function boot() {
+  applyI18n(); show('scr-loading');
+  setupLogin(); setupHome(); setupMap();
+  try { await cloud.initCloud(); }
+  catch (e) { $('#loading-text').textContent = errText(e); return; }
+  const wanted = new URLSearchParams(location.search).get('g')?.toUpperCase();
+  cloud.onUser(async u => {
+    user = u;
+    if (!u) { closeGroup(); show('scr-login'); return; }
+    if (wanted && isCode(wanted) && !group) await enterGroup(wanted);
+    else if (!group) await showHome();
+  });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+boot();

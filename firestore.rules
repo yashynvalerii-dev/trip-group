@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isGoogle() { return signedIn() && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+    function isMember(gid) { return exists(/databases/$(database)/documents/groups/$(gid)/members/$(request.auth.uid)); }
+    function groupData(gid) { return get(/databases/$(database)/documents/groups/$(gid)).data; }
+
+    // Group: readable by id (the id is the invite code); never listable.
+    match /groups/{gid} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if isGoogle()
+        && gid.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{8}$')
+        && request.resource.data.organizerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'organizerUid', 'createdAt', 'expiresAt', 'saved'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.saved == false;
+      // Organizer may rename, mark saved, hand over the role (new organizer must already be a member).
+      allow update: if signedIn() && resource.data.organizerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'saved', 'organizerUid', 'expiresAt'])
+        && exists(/databases/$(database)/documents/groups/$(gid)/members/$(request.resource.data.organizerUid));
+      allow delete: if false;
+
+      match /members/{uid} {
+        allow read: if signedIn() && isMember(gid);
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && exists(/databases/$(database)/documents/groups/$(gid))
+          && request.resource.data.keys().hasOnly(['name', 'photo', 'provider', 'device', 'joinedAt'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 24
+          && request.resource.data.provider in ['google', 'anon'];
+        allow delete: if signedIn() && (request.auth.uid == uid || groupData(gid).organizerUid == request.auth.uid);
+      }
+    }
+
+    // Per-user list of joined groups ("My groups").
+    match /users/{uid}/groups/{gid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}
