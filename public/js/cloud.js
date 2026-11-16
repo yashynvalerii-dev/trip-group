@@ -102,6 +102,24 @@ export function watchMembers(code, cb) {
     e => warn('members', e));
 }
 
+// ---------- points ----------
+export async function addPoint(code, user, p) {
+  const { collection, addDoc, fsServerTimestamp } = fb.m;
+  return addDoc(collection(fb.db, 'groups', code, 'points'), {
+    authorUid: user.uid, authorName: p.authorName.slice(0, 24), emoji: p.emoji, text: p.text.slice(0, 500),
+    lat: round(p.lat), lng: round(p.lng), t: Date.now(), createdAt: fsServerTimestamp(),
+  });
+}
+export function deletePoint(code, id) {
+  const { doc, deleteDoc } = fb.m;
+  return deleteDoc(doc(fb.db, 'groups', code, 'points', id));
+}
+export function watchPoints(code, cb) {
+  const { collection, onSnapshot } = fb.m;
+  return onSnapshot(collection(fb.db, 'groups', code, 'points'),
+    s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => warn('points', e));
+}
+
 // ---------- positions & tracks ----------
 export function sendPosition(code, uid, fix) {
   const { rtRef, rtSet, push } = fb.m;

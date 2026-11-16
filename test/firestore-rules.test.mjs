@@ -39,6 +39,22 @@ await assertSucceeds(updateDoc(doc(org, 'groups', G), { organizerUid: 'U2' })); 
 await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'members', 'U1')));                 // new organizer may remove
 await assertFails(deleteDoc(doc(org, 'groups', G)));
 
+// ---- points (G: organizer now U2, members U2 + U1 removed; add U3 as member) ----
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'members', 'U3'), m('owl')));
+const pt = (uid, o = {}) => ({ authorUid: uid, authorName: 'n', emoji: '⛺', text: 'camp', lat: 50.1, lng: 11.2, t: 1, createdAt: 1, ...o });
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'points', 'P1'), pt('U3')));
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'points', 'P2'), pt('U3')));
+await assertFails(setDoc(doc(a3, 'groups', G, 'points', 'P3'), pt('U2')));                // must be own uid
+await assertFails(setDoc(doc(a3, 'groups', G, 'points', 'P4'), pt('U3', { text: 'x'.repeat(501) })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'points', 'P5'), pt('U3', { emoji: '' })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'points', 'P6'), pt('U3', { lat: 95 })));
+await assertFails(setDoc(doc(org, 'groups', G, 'points', 'P7'), pt('U1')));               // U1 no longer a member
+await assertFails(getDocs(collection(org, 'groups', G, 'points')));
+await assertSucceeds(getDocs(collection(a2, 'groups', G, 'points')));
+await assertFails(updateDoc(doc(a3, 'groups', G, 'points', 'P1'), { text: 'edited' }));
+await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'points', 'P1')));                    // author
+await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'points', 'P2')));                    // organizer
+
 // ---- my groups ----
 await assertSucceeds(setDoc(doc(a2, 'users', 'U2', 'groups', G), { name: 'Trip', joinedAt: 1 }));
 await assertFails(getDocs(collection(a3, 'users', 'U2', 'groups')));

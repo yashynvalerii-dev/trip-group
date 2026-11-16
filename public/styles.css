@@ -61,3 +61,14 @@ input, select { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; bo
 .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
 .sw { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #c9d3cd; cursor: pointer; padding: 0; font-size: 15px; background: #fff; }
 .sw.active { box-shadow: 0 0 0 3px var(--fg); }
+textarea { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; border-radius: 10px; width: 100%; resize: vertical; }
+.emojis { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.emojis button { font-size: 1.5rem; width: 46px; height: 46px; border-radius: 12px; border: 1px solid #c9d3cd; background: #fff; cursor: pointer; padding: 0; }
+.emojis button.active { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
+.btn.round.primary { background: var(--green); color: #fff; }
+.pt { display: grid; justify-items: center; }
+.pt .em { font-size: 26px; line-height: 30px; filter: drop-shadow(0 1px 2px #0007); }
+.pt .lbl { margin-top: 0; background: #fffe; border-radius: 6px; padding: 0 5px; font-size: 11px; white-space: nowrap; color: #1d2b24; }
+.pt-pop { min-width: 180px; display: grid; gap: 6px; }
+.pt-pop .em { font-size: 28px; }
+.pt-pop .txt { white-space: pre-wrap; word-break: break-word; }
