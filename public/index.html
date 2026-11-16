@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.9.0">
+<link rel="stylesheet" href="/styles.css?v=0.9.1">
 </head>
 <body>
 <!-- Loading -->
@@ -91,7 +91,9 @@
   <div id="panel-layers" class="panel hidden">
     <div class="panel-head"><strong data-t="mapLayer"></strong><button class="btn small x" data-close>✕</button></div>
     <div id="layers-list" class="layers"></div>
+    <div id="overlays-box" class="hidden"><strong class="small" data-t="overlays"></strong><div id="overlays-list" class="layers"></div></div>
     <p class="muted small" data-t="layersNote"></p>
+    <button id="btn-custom" class="btn small" data-t="customSources"></button>
   </div>
 
   <div id="panel-settings" class="panel hidden">
@@ -250,6 +252,33 @@
     </div>
   </div>
 
+  <div id="dlg-custom" class="modal hidden">
+    <div class="card custom-card">
+      <h2 data-t="customSources"></h2>
+      <p class="warn small" data-t="customWarn"></p>
+      <ul id="custom-list" class="list"></ul>
+      <input id="cs-name" maxlength="40" data-tp="csName">
+      <textarea id="cs-url" rows="3" maxlength="500" data-tp="csUrl"></textarea>
+      <p class="muted small" data-t="csHelp"></p>
+      <div class="row wrap">
+        <label class="grow"><span class="small" data-t="csSub"></span><input id="cs-sub" maxlength="40" placeholder="abc / 0123 / a,b,c"></label>
+        <label><span class="small" data-t="csMin"></span><input id="cs-min" type="number" min="0" max="22" value="0"></label>
+        <label><span class="small" data-t="csMax"></span><input id="cs-max" type="number" min="1" max="22" value="19"></label>
+      </div>
+      <input id="cs-attr" maxlength="120" data-tp="csAttr">
+      <label class="check"><input type="checkbox" id="cs-tms"> <span data-t="csTms"></span></label>
+      <label class="check"><input type="checkbox" id="cs-overlay"> <span data-t="csOverlay"></span></label>
+      <label class="check"><input type="checkbox" id="cs-cache"> <span data-t="csCache"></span></label>
+      <div class="row"><button id="cs-test" class="btn small" data-t="csTest"></button><img id="cs-preview" class="cs-preview hidden" alt=""><span id="cs-msg" class="small"></span></div>
+      <div class="row wrap">
+        <button id="cs-new" class="btn small" data-t="csNew"></button>
+        <span class="grow"></span>
+        <button class="btn" data-close data-t="close"></button>
+        <button id="cs-save" class="btn primary" data-t="saveBtn"></button>
+      </div>
+    </div>
+  </div>
+
   <div id="dlg-photo" class="modal hidden viewer">
     <img id="photo-full" alt="">
     <p id="photo-msg" class="muted"></p>
@@ -275,6 +304,6 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.9.0"></script>
+<script type="module" src="/js/app.js?v=0.9.1"></script>
 </body>
 </html>

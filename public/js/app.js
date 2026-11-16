@@ -6,15 +6,15 @@ import { compressPhoto } from './photo.js';
 import { parseCoordinateText } from './coords.js';
 import * as pm from './points-manager.js';
 import * as routes from './routes.js';
-import { layerDefs } from './layers.js';
+import { layerDefs, makeCustomLayer, checkCustom, quadkey } from './layers.js';
 
-export const VERSION = '0.9.0';
+export const VERSION = '0.9.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 // ---------- settings (per device) ----------
 const settings = (() => {
-  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true, recAlt: false, layer: 'osm' };
+  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true, recAlt: false, layer: 'osm', customLayers: [], overlays: [] };
   try { return { ...d, ...JSON.parse(localStorage.getItem('tg.settings') || '{}') }; } catch { return d; }
 })();
 function saveSettings() { try { localStorage.setItem('tg.settings', JSON.stringify(settings)); } catch {} }
@@ -174,7 +174,7 @@ function openMap() {
   $('#g-name').textContent = group.name;
   if (!map) {
     map = L.map('map', { zoomControl: false, attributionControl: true }).setView([50.98, 11.03], 13);
-    setBaseLayer(settings.layer);
+    setBaseLayer(settings.layer); applyOverlays();
     cloud.getMapConfig().then(cfg => { mapCfg = cfg; renderLayerList(); if (settings.layer === 'carto') setBaseLayer('carto'); });
     map.on('contextmenu', e => { if (!pickReturn && !routes.isDrawing()) openPointDialog({ lat: e.latlng.lat, lng: e.latlng.lng, src: 'map' }); });
     map.on('popupopen', e => {
@@ -457,26 +457,125 @@ let pickReturn = null;
 let routesReady = false;
 let pendPoints = 0, pendRoutes = 0;
 let mapCfg = {}, baseLayer = null;
-function setBaseLayer(id) {
+function allBaseDefs() {
   const defs = layerDefs(mapCfg);
+  for (const c of settings.customLayers || []) if (!c.overlay) defs.push({ id: 'c:' + c.id, label: '🔧', name: c.name, make: () => makeCustomLayer(c) });
+  return defs;
+}
+function setBaseLayer(id) {
+  const defs = allBaseDefs();
   const def = defs.find(d => d.id === id) || defs[0];
   baseLayer?.remove();
   baseLayer = def.make().addTo(map);
   if (baseLayer.bringToBack) baseLayer.bringToBack();
   settings.layer = def.id; saveSettings(); renderLayerList();
-  dlog('layer', { id: def.id });
+  dlog('layer', { id: def.id.startsWith('c:') ? 'custom' : def.id });
+}
+const overlayLayers = {};
+function applyOverlays() {
+  for (const [id, l] of Object.entries(overlayLayers)) if (!settings.overlays.includes(id) || !settings.customLayers.some(c => c.id === id && c.overlay)) { l.remove(); delete overlayLayers[id]; }
+  for (const c of settings.customLayers) if (c.overlay && settings.overlays.includes(c.id) && !overlayLayers[c.id]) overlayLayers[c.id] = makeCustomLayer(c).addTo(map);
 }
 function renderLayerList() {
   const box = $('#layers-list'); if (!box) return;
   box.innerHTML = '';
-  for (const d of layerDefs(mapCfg)) {
+  for (const d of allBaseDefs()) {
     const b = document.createElement('button');
     b.className = 'btn small' + (d.id === settings.layer ? ' active' : '');
-    b.textContent = `${t('layer_' + d.id)} · ${d.label}`;
+    b.textContent = d.id.startsWith('c:') ? `🔧 ${d.name}` : `${t('layer_' + d.id)} · ${d.label}`;
     b.onclick = () => { setBaseLayer(d.id); $('#panel-layers').classList.add('hidden'); };
     box.append(b);
   }
+  const ov = (settings.customLayers || []).filter(c => c.overlay);
+  $('#overlays-box').classList.toggle('hidden', !ov.length);
+  const ob = $('#overlays-list'); ob.innerHTML = '';
+  for (const c of ov) {
+    const l = document.createElement('label'); l.className = 'check';
+    l.innerHTML = `<input type="checkbox" ${settings.overlays.includes(c.id) ? 'checked' : ''}> <span>🔧 ${esc(c.name)}</span>`;
+    l.querySelector('input').onchange = e => {
+      settings.overlays = settings.overlays.filter(x => x !== c.id).concat(e.target.checked ? [c.id] : []);
+      saveSettings(); applyOverlays();
+    };
+    ob.append(l);
+  }
 }
+
+// ---------- custom (advanced) map sources ----------
+let csEdit = null;
+async function syncCustomHosts() {
+  // Tell the service worker which custom hosts the user allowed to keep for offline.
+  const hostsOf = c => {
+    const subs = (c.subdomains || '').includes(',') ? c.subdomains.split(',').map(x => x.trim()) : [...(c.subdomains || '')];
+    const list = /\{s\}/.test(c.url) ? subs.filter(Boolean) : [''];
+    return list.map(x => { try { return new URL(c.url.replace(/\{s\}/g, x).replace(/\{[^}]+\}/g, '0')).hostname; } catch { return null; } });
+  };
+  const all = [...new Set((settings.customLayers || []).filter(c => c.cache).flatMap(hostsOf).filter(Boolean))];
+  try { const cache = await caches.open('tg-config'); await cache.put('/__tg/custom-hosts', new Response(JSON.stringify(all))); } catch {}
+}
+function openCustom() {
+  togglePanel(null);
+  renderCustomList(); fillCustomForm(null);
+  $('#dlg-custom').classList.remove('hidden');
+}
+function renderCustomList() {
+  const ul = $('#custom-list'); ul.innerHTML = '';
+  for (const c of settings.customLayers) {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="grow">🔧 ${esc(c.name)} <span class="muted small">${c.overlay ? t('overlays') : ''}</span></span>`
+      + `<button class="btn small" data-a="e">✏️</button><button class="btn small" data-a="d">🗑</button>`;
+    li.querySelector('[data-a="e"]').onclick = () => fillCustomForm(c);
+    li.querySelector('[data-a="d"]').onclick = () => {
+      if (!confirm(t('csDeleteConfirm'))) return;
+      settings.customLayers = settings.customLayers.filter(x => x.id !== c.id);
+      settings.overlays = settings.overlays.filter(x => x !== c.id);
+      if (settings.layer === 'c:' + c.id) setBaseLayer('osm');
+      saveSettings(); applyOverlays(); renderCustomList(); renderLayerList(); syncCustomHosts(); fillCustomForm(null);
+    };
+    ul.append(li);
+  }
+}
+function fillCustomForm(c) {
+  csEdit = c?.id || null;
+  $('#cs-name').value = c?.name || ''; $('#cs-url').value = c?.url || ''; $('#cs-sub').value = c?.subdomains || '';
+  $('#cs-min').value = c?.minZoom ?? 0; $('#cs-max').value = c?.maxZoom ?? 19; $('#cs-attr').value = c?.attribution || '';
+  $('#cs-tms').checked = !!c?.tms; $('#cs-overlay').checked = !!c?.overlay; $('#cs-cache').checked = !!c?.cache;
+  $('#cs-msg').textContent = ''; $('#cs-preview').classList.add('hidden');
+}
+function readCustomForm() {
+  return { id: csEdit || Math.random().toString(36).slice(2, 10), name: $('#cs-name').value.trim() || 'Custom', url: $('#cs-url').value.trim(),
+    subdomains: $('#cs-sub').value.trim(), minZoom: +$('#cs-min').value || 0, maxZoom: +$('#cs-max').value || 19,
+    attribution: $('#cs-attr').value.trim(), tms: $('#cs-tms').checked, overlay: $('#cs-overlay').checked, cache: $('#cs-cache').checked };
+}
+function testCustom() {
+  const c = readCustomForm(); const err = checkCustom(c);
+  const msg = $('#cs-msg'); const img = $('#cs-preview');
+  if (err) { msg.textContent = t('csErr_' + err); msg.className = 'small bad'; return; }
+  const z = Math.round(Math.max(c.minZoom, Math.min(c.maxZoom, map ? map.getZoom() : 12)));
+  const center = map ? map.getCenter() : L.latLng(50.98, 11.03);
+  const pt = L.CRS.EPSG3857.latLngToPoint(center, z).divideBy(256).floor();
+  const subs = (c.subdomains || '').includes(',') ? c.subdomains.split(',').map(x => x.trim()) : [...(c.subdomains || 'a')];
+  const y = c.tms ? (2 ** z - 1 - pt.y) : pt.y;
+  const url = c.url.replace(/\{s\}/g, subs[0] || 'a').replace(/\{z\}/g, z).replace(/\{x\}/g, pt.x)
+    .replace(/\{-y\}/g, 2 ** z - 1 - pt.y).replace(/\{y\}/g, y).replace(/\{r\}/g, '').replace(/\{q\}/g, quadkey(pt.x, pt.y, z));
+  img.classList.remove('hidden'); msg.textContent = '…'; msg.className = 'small';
+  img.crossOrigin = c.cache ? 'anonymous' : null;
+  img.onload = () => { msg.textContent = `✓ ${t('csOk')}`; dlog('customTest', { ok: true, cache: c.cache }); };
+  img.onerror = () => { msg.textContent = `✕ ${t('csFail')}`; msg.className = 'small bad'; dlog('customTest', { ok: false, cache: c.cache }); };
+  img.src = url;
+}
+function saveCustom() {
+  const c = readCustomForm(); const err = checkCustom(c);
+  if (err) { $('#cs-msg').textContent = t('csErr_' + err); $('#cs-msg').className = 'small bad'; return; }
+  const i = settings.customLayers.findIndex(x => x.id === c.id);
+  if (i >= 0) settings.customLayers[i] = c; else settings.customLayers.push(c);
+  if (c.overlay && !settings.overlays.includes(c.id)) settings.overlays.push(c.id);
+  saveSettings(); syncCustomHosts();
+  if (map) { overlayLayers[c.id]?.remove(); delete overlayLayers[c.id]; applyOverlays(); if (settings.layer === 'c:' + c.id) setBaseLayer(settings.layer); }
+  renderCustomList(); renderLayerList(); fillCustomForm(null);
+  dlog('customSave', { overlay: c.overlay, cache: c.cache });
+  toast('✓');
+}
+
 function routesCtx() {
   return {
     map, get group() { return group; }, get user() { return user; }, settings, t, esc, toast, errText, dlog, cloud, PALETTE, dateTime,
@@ -561,6 +660,10 @@ function setupMap() {
   $('#btn-members').onclick = () => togglePanel('#panel-members');
   $('#btn-settings').onclick = () => togglePanel('#panel-settings');
   $('#btn-layers').onclick = () => { renderLayerList(); togglePanel('#panel-layers'); };
+  $('#btn-custom').onclick = openCustom;
+  $('#cs-test').onclick = testCustom;
+  $('#cs-save').onclick = saveCustom;
+  $('#cs-new').onclick = () => fillCustomForm(null);
   $$('[data-close]').forEach(b => b.onclick = () => b.closest('.panel, .modal').classList.add('hidden'));
   $('#btn-point').onclick = () => openPointDialog(null);
   $('#btn-pm').onclick = () => { togglePanel(null); pm.open(); };

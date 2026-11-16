@@ -24,3 +24,32 @@ export function layerDefs(cfg = {}) {
   }
   return defs;
 }
+
+// ---------- user-defined ("advanced") tile sources: per device, at the user's own risk ----------
+/** Bing-style quadkey for {q}. */
+export function quadkey(x, y, z) {
+  let k = '';
+  for (let i = z; i > 0; i--) { let d = 0; const m = 1 << (i - 1); if (x & m) d++; if (y & m) d += 2; k += d; }
+  return k;
+}
+/** Validate a custom source; returns error code or null. */
+export function checkCustom(c) {
+  if (!c || typeof c.url !== 'string') return 'url';
+  if (!/^https:\/\//i.test(c.url)) return 'https';
+  if (!/\{z\}|\{q\}/.test(c.url) || !(/\{x\}/.test(c.url) && /\{-?y\}/.test(c.url) || /\{q\}/.test(c.url))) return 'placeholders';
+  if (/\{s\}/.test(c.url) && !(c.subdomains || '').trim()) return 'subdomains';
+  return null;
+}
+const subList = s => (s || '').includes(',') ? s.split(',').map(x => x.trim()).filter(Boolean) : (s || '').replace(/\s/g, '');
+export function makeCustomLayer(c) {
+  const Q = L.TileLayer.extend({
+    getTileUrl(coords) {
+      return L.TileLayer.prototype.getTileUrl.call(this, coords).replace('{q}', quadkey(coords.x, coords.y, this._getZoomForUrl()));
+    },
+  });
+  const opts = { minZoom: +c.minZoom || 0, maxZoom: 20, maxNativeZoom: +c.maxZoom || 19, attribution: c.attribution || c.name,
+    subdomains: subList(c.subdomains) || 'abc', tms: !!c.tms, opacity: c.overlay ? (+c.opacity || 1) : 1 };
+  if (c.cache) opts.crossOrigin = true;     // CORS needed so the service worker may keep viewed tiles
+  if (c.overlay) opts.zIndex = 5;
+  return new Q(c.url, opts);
+}

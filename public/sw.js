@@ -3,7 +3,7 @@
 // - Libraries from CDNs (Leaflet, Firebase SDK, QR, JSZip): pinned versions → cache-first, so the app starts offline.
 // - OSM tiles the user has already viewed: network-first with offline fallback (no pre-download — OSM policy).
 // - Firebase reserved URLs (/__/*) are never touched (dev-hub guide).
-const VERSION = '0.9.0';
+const VERSION = '0.9.1';
 const SHELL = 'tg-shell-' + VERSION, LIBS = 'tg-libs-1', TILES = 'tg-tiles-1';
 const SHELL_FILES = ['/', '/index.html', '/styles.css?v=' + VERSION, '/js/app.js?v=' + VERSION, '/js/geo.js', '/js/i18n.js', '/js/cloud.js',
   '/js/diag.js', '/js/photo.js', '/js/coords.js', '/js/geofiles.js', '/js/points-manager.js', '/js/routes.js', '/js/layers.js',
@@ -30,6 +30,12 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
+// Hosts of user-defined sources the user allowed to keep (written by the page into the tg-config cache).
+let customHosts = [], customHostsAt = 0;
+async function refreshCustomHosts() {
+  try { const r = await (await caches.open('tg-config')).match('/__tg/custom-hosts'); customHosts = r ? await r.json() : []; } catch { customHosts = []; }
+  customHostsAt = Date.now();
+}
 let tilePuts = 0;
 async function trimTiles() {
   const c = await caches.open(TILES); const keys = await c.keys();
@@ -49,6 +55,7 @@ self.addEventListener('fetch', e => {
       .then(r => r || caches.match('/index.html'))));
     return;
   }
+  if (req.mode === 'cors' && Date.now() - customHostsAt > 30000) refreshCustomHosts();
   if (LIB_PREFIXES.some(p => req.url.startsWith(p))) {
     e.respondWith(caches.open(LIBS).then(async c => {
       const hit = await c.match(req.url); if (hit) return hit;
@@ -56,7 +63,8 @@ self.addEventListener('fetch', e => {
     }).catch(() => fetch(req)));
     return;
   }
-  if (TILE_HOSTS.includes(url.hostname) && req.mode === 'cors') {
+  if (req.mode === 'cors' && (TILE_HOSTS.includes(url.hostname) || customHosts.includes(url.hostname))) {
+    if (Date.now() - customHostsAt > 30000) refreshCustomHosts();
     e.respondWith((async () => {
       const c = await caches.open(TILES);
       try {
