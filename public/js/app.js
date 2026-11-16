@@ -2,8 +2,9 @@ import { t, getLang, setLang, LANGS } from './i18n.js';
 import { distance, shouldSend, makeCode, isCode, trackSegments, isStale, ageMinutes, displayName, colorFor, deviceLabel } from './geo.js';
 import * as cloud from './cloud.js';
 import { createReporter } from './diag.js';
+import { compressPhoto } from './photo.js';
 
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -27,7 +28,7 @@ let watchId = null, lastSent = null, myFix = null, connected = true, gpsState = 
 let fittedOnce = false;
 let reporter = null, lastFixT = 0, deviceInfo = '';
 let wakeLock = null;
-let points = {}, pointMarkers = {}, pointDraft = null;
+let points = {}, pointMarkers = {}, pointDraft = null, draftPhotos = [];
 const PRESET = ['⛺', '💧', '⚠️', '👁', '🍄', '🚗', '🔥', '🚻', '🅿️', '❓'];
 const dlog = (type, data) => reporter?.log(type, data);
 
@@ -173,10 +174,11 @@ function openMap() {
     }).addTo(map);
     map.on('contextmenu', e => openPointDialog({ lat: e.latlng.lat, lng: e.latlng.lng, fromMap: true }));
     map.on('popupopen', e => {
+      e.popup.getElement()?.querySelectorAll('[data-photo]').forEach(img => { img.onclick = () => showPhoto(img.dataset.photo, img.src); });
       const b = e.popup.getElement()?.querySelector('[data-del]');
       if (b) b.onclick = async () => {
         if (!confirm(t('deleteConfirm'))) return;
-        try { await cloud.deletePoint(group.id, b.dataset.del); dlog('pointDel'); map.closePopup(); }
+        try { await cloud.deletePoint(group.id, points[b.dataset.del] || { id: b.dataset.del }); dlog('pointDel'); map.closePopup(); }
         catch (err) { toast(errText(err)); }
       };
     });
@@ -323,6 +325,7 @@ function renderPoints() {
       html: `<div class="pt"><div class="em">${esc(p.emoji)}</div><div class="lbl">${label}</div></div>` });
     const canDel = p.authorUid === user.uid || group.organizerUid === user.uid;
     const pop = `<div class="pt-pop"><div class="em">${esc(p.emoji)}</div>${p.text ? `<div class="txt">${esc(p.text)}</div>` : ''}`
+      + (p.media?.length ? `<div class="thumbs">${p.media.map(m => `<img src="${esc(m.thumb || '')}" data-photo="${esc(m.id)}" alt="">`).join('')}</div>` : '')
       + `<div class="muted small">${esc(p.authorName)} · ${dateTime(p.t)}</div>`
       + (canDel ? `<button class="btn small danger" data-del="${esc(p.id)}">${t('deletePoint')}</button>` : '') + '</div>';
     if (!pointMarkers[p.id]) pointMarkers[p.id] = L.marker([p.lat, p.lng], { icon, zIndexOffset: -100 }).addTo(map).bindPopup(pop);
@@ -338,6 +341,7 @@ function openPointDialog(where) {
   }
   pointDraft = { ...where, emoji: pointDraft?.emoji || PRESET[0] };
   $('#in-emoji').value = ''; $('#in-ptext').value = ''; $('#pt-msg').textContent = '';
+  draftPhotos = []; renderDraftPhotos();
   $('#pt-where').textContent = where.fromMap ? t('whereMap') : `${t('whereMe')} (±${Math.round(myFix.acc)} m)`;
   paintEmoji();
   $('#dlg-point').classList.remove('hidden');
@@ -353,11 +357,45 @@ async function savePoint() {
   try {
     const me = members[user.uid];
     await cloud.addPoint(group.id, user, { ...pointDraft, emoji: [...emoji].slice(0, 4).join(''), text: $('#in-ptext').value.trim(),
-      authorName: me?.name || (await myProfile()).name });
-    dlog('pointAdd', { fromMap: pointDraft.fromMap, textLen: $('#in-ptext').value.trim().length, custom: !!custom });
+      authorName: me?.name || (await myProfile()).name }, draftPhotos);
+    dlog('pointAdd', { fromMap: pointDraft.fromMap, textLen: $('#in-ptext').value.trim().length, custom: !!custom,
+      photos: draftPhotos.length, kb: draftPhotos.map(p => Math.round(p.full.length / 1024)) });
+    draftPhotos = [];
     $('#dlg-point').classList.add('hidden');
   } catch (e) { $('#pt-msg').textContent = errText(e); dlog('cloudErr', { where: 'pointAdd', code: e?.code || null }); }
   finally { btn.disabled = false; }
+}
+
+function renderDraftPhotos() {
+  const box = $('#pt-photos'); box.innerHTML = '';
+  draftPhotos.forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'th';
+    d.innerHTML = `<img src="${p.thumb}" alt=""><button>✕</button>`;
+    d.querySelector('button').onclick = () => { draftPhotos.splice(i, 1); renderDraftPhotos(); };
+    box.append(d);
+  });
+  $('#btn-add-photo').disabled = draftPhotos.length >= 3;
+}
+async function addDraftPhotos(files) {
+  for (const f of [...files]) {
+    if (draftPhotos.length >= 3) break;
+    try {
+      const t0 = Date.now();
+      const p = await compressPhoto(f);
+      draftPhotos.push(p);
+      dlog('photo', { inKb: Math.round(f.size / 1024), outKb: Math.round(p.full.length / 1024), w: p.w, h: p.h, ms: Date.now() - t0 });
+    } catch (e) { $('#pt-msg').textContent = t('photoError'); dlog('photoErr', { msg: String(e?.message || e).slice(0, 200) }); }
+  }
+  renderDraftPhotos();
+}
+async function showPhoto(id, thumb) {
+  const img = $('#photo-full'); img.src = thumb; $('#photo-msg').textContent = t('photoLoading');
+  $('#dlg-photo').classList.remove('hidden');
+  try {
+    const url = await cloud.loadPhoto(group.id, id);
+    img.onload = () => URL.revokeObjectURL(url);
+    img.src = url; $('#photo-msg').textContent = '';
+  } catch (e) { $('#photo-msg').textContent = errText(e); }
 }
 
 // ---------- screen wake lock (keeps the screen on while the map is open) ----------
@@ -419,6 +457,8 @@ function setupMap() {
   }
   $('#in-emoji').oninput = paintEmoji;
   $('#btn-pt-save').onclick = savePoint;
+  $('#btn-add-photo').onclick = () => $('#in-photo').click();
+  $('#in-photo').onchange = async e => { await addDraftPhotos(e.target.files); e.target.value = ''; };
   $('#btn-me').onclick = () => { if (myFix) map.setView([myFix.lat, myFix.lng], Math.max(map.getZoom(), 16)); };
   $('#btn-fit').onclick = fitAll;
   $('#btn-invite').onclick = () => {

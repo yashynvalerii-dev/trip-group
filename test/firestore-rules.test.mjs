@@ -2,7 +2,7 @@
 // Run: npx firebase emulators:exec --only firestore --project demo-test "node test/firestore-rules.test.mjs"
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, deleteDoc, writeBatch, collection, getDocs, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, deleteDoc, writeBatch, collection, getDocs, updateDoc, Bytes } from 'firebase/firestore';
 
 const OWNER = 'owner@example.test', RID = '11111111-2222-4333-8444-555555555555', G = 'ABCDEFGH';
 const env = await initializeTestEnvironment({ projectId: 'demo-test', firestore: { rules: readFileSync('firestore.rules', 'utf8') } });
@@ -54,6 +54,19 @@ await assertSucceeds(getDocs(collection(a2, 'groups', G, 'points')));
 await assertFails(updateDoc(doc(a3, 'groups', G, 'points', 'P1'), { text: 'edited' }));
 await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'points', 'P1')));                    // author
 await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'points', 'P2')));                    // organizer
+
+// ---- photos ----
+const ph = (uid, n = 1000, o = {}) => ({ pointId: 'P9', authorUid: uid, kind: 'photo', mime: 'image/jpeg', w: 10, h: 10,
+  bytes: Bytes.fromUint8Array(new Uint8Array(n)), t: 1, ...o });
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'points', 'P9'), pt('U3', { media: [{ id: 'M1', kind: 'photo', w: 10, h: 10, thumb: 'data:' }] })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'points', 'P8'), pt('U3', { media: [1, 2, 3, 4] })));      // max 3
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'media', 'M1'), ph('U3')));
+await assertFails(setDoc(doc(a3, 'groups', G, 'media', 'M2'), ph('U3', 500001)));                         // too big
+await assertFails(setDoc(doc(a3, 'groups', G, 'media', 'M3'), ph('U2')));                                // not own
+await assertFails(setDoc(doc(a3, 'groups', G, 'media', 'M4'), ph('U3', 10, { kind: 'video' })));
+await assertSucceeds(getDoc(doc(a2, 'groups', G, 'media', 'M1')));
+await assertFails(getDoc(doc(org, 'groups', G, 'media', 'M1')));                                         // not a member
+await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'media', 'M1')));                                    // organizer
 
 // ---- my groups ----
 await assertSucceeds(setDoc(doc(a2, 'users', 'U2', 'groups', G), { name: 'Trip', joinedAt: 1 }));

@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.4.0">
+<link rel="stylesheet" href="/styles.css?v=0.5.0">
 </head>
 <body>
 <!-- Loading -->
@@ -122,6 +122,11 @@
       <div id="emoji-preset" class="emojis"></div>
       <input id="in-emoji" maxlength="8" data-tp="emojiOther">
       <textarea id="in-ptext" maxlength="500" rows="3" data-tp="pointText"></textarea>
+      <div class="row photos-row">
+        <button id="btn-add-photo" class="btn small" data-t="addPhoto"></button>
+        <input id="in-photo" type="file" accept="image/*" multiple class="hidden">
+        <div id="pt-photos" class="thumbs"></div>
+      </div>
       <p id="pt-where" class="muted small"></p>
       <p id="pt-msg" class="msg"></p>
       <div class="row">
@@ -129,6 +134,12 @@
         <button id="btn-pt-save" class="btn primary grow" data-t="save"></button>
       </div>
     </div>
+  </div>
+
+  <div id="dlg-photo" class="modal hidden viewer">
+    <img id="photo-full" alt="">
+    <p id="photo-msg" class="muted"></p>
+    <button class="btn small" data-close data-t="close"></button>
   </div>
 
   <div id="dlg-invite" class="modal hidden">
@@ -150,6 +161,6 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.4.0"></script>
+<script type="module" src="/js/app.js?v=0.5.0"></script>
 </body>
 </html>

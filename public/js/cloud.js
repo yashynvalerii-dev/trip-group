@@ -103,16 +103,39 @@ export function watchMembers(code, cb) {
 }
 
 // ---------- points ----------
-export async function addPoint(code, user, p) {
-  const { collection, addDoc, fsServerTimestamp } = fb.m;
-  return addDoc(collection(fb.db, 'groups', code, 'points'), {
+/** Point + its photos in one atomic batch. photos: [{ full: Uint8Array, thumb: dataURL, w, h }] */
+export async function addPoint(code, user, p, photos = []) {
+  const { collection, doc, writeBatch, Bytes, fsServerTimestamp } = fb.m;
+  const b = writeBatch(fb.db);
+  const pref = doc(collection(fb.db, 'groups', code, 'points'));
+  const media = [];
+  for (const ph of photos.slice(0, 3)) {
+    const mref = doc(collection(fb.db, 'groups', code, 'media'));
+    b.set(mref, { pointId: pref.id, authorUid: user.uid, kind: 'photo', mime: 'image/jpeg', w: ph.w, h: ph.h,
+      bytes: Bytes.fromUint8Array(ph.full), t: Date.now() });
+    media.push({ id: mref.id, kind: 'photo', w: ph.w, h: ph.h, thumb: ph.thumb });
+  }
+  b.set(pref, {
     authorUid: user.uid, authorName: p.authorName.slice(0, 24), emoji: p.emoji, text: p.text.slice(0, 500),
-    lat: round(p.lat), lng: round(p.lng), t: Date.now(), createdAt: fsServerTimestamp(),
+    lat: round(p.lat), lng: round(p.lng), t: Date.now(), createdAt: fsServerTimestamp(), media,
   });
+  await b.commit();
+  return pref.id;
 }
-export function deletePoint(code, id) {
-  const { doc, deleteDoc } = fb.m;
-  return deleteDoc(doc(fb.db, 'groups', code, 'points', id));
+export async function deletePoint(code, point) {
+  const { doc, writeBatch } = fb.m;
+  const b = writeBatch(fb.db);
+  for (const m of point.media || []) b.delete(doc(fb.db, 'groups', code, 'media', m.id));
+  b.delete(doc(fb.db, 'groups', code, 'points', point.id));
+  return b.commit();
+}
+/** Full-size photo as an object URL. */
+export async function loadPhoto(code, id) {
+  const { doc, getDoc } = fb.m;
+  const s = await getDoc(doc(fb.db, 'groups', code, 'media', id));
+  if (!s.exists()) throw new Error('not found');
+  const d = s.data();
+  return URL.createObjectURL(new Blob([d.bytes.toUint8Array()], { type: d.mime || 'image/jpeg' }));
 }
 export function watchPoints(code, cb) {
   const { collection, onSnapshot } = fb.m;

@@ -38,7 +38,8 @@ service cloud.firestore {
       match /points/{pid} {
         allow read: if signedIn() && isMember(gid);
         allow create: if signedIn() && isMember(gid)
-          && request.resource.data.keys().hasOnly(['authorUid', 'authorName', 'emoji', 'text', 'lat', 'lng', 't', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['authorUid', 'authorName', 'emoji', 'text', 'lat', 'lng', 't', 'createdAt', 'media'])
+          && (!('media' in request.resource.data) || (request.resource.data.media is list && request.resource.data.media.size() <= 3))
           && request.resource.data.authorUid == request.auth.uid
           && request.resource.data.authorName is string && request.resource.data.authorName.size() <= 24
           && request.resource.data.emoji is string && request.resource.data.emoji.size() > 0 && request.resource.data.emoji.size() <= 16
@@ -46,6 +47,20 @@ service cloud.firestore {
           && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
           && request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
           && request.resource.data.t is int;
+        allow update: if false;
+        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid);
+      }
+
+      // Photos of points (free mode: compressed JPEG bytes in Firestore).
+      match /media/{mid} {
+        allow read: if signedIn() && isMember(gid);
+        allow create: if signedIn() && isMember(gid)
+          && request.resource.data.keys().hasOnly(['pointId', 'authorUid', 'kind', 'mime', 'w', 'h', 'bytes', 't'])
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.kind == 'photo' && request.resource.data.mime == 'image/jpeg'
+          && request.resource.data.bytes is bytes && request.resource.data.bytes.size() <= 500000
+          && request.resource.data.w is int && request.resource.data.h is int
+          && request.resource.data.pointId is string && request.resource.data.pointId.size() <= 40;
         allow update: if false;
         allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid);
       }
