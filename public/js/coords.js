@@ -1,7 +1,8 @@
 // Coordinate text parser — adapted from Radar Fox (RADAR_FOX/public/app.js parseCoordinateText).
 // Offline and bounded: never fetches URLs and never treats a map viewport (@camera) as a marker.
 // Accepts: "50.97, 11.02" / "50.97;11.02" / geo:50.97,11.02 / OSM ?mlat=&mlon= links /
-// Google Maps links with an explicit ?q= or ?query= numeric pair / N/S/E/W with degrees, minutes, seconds.
+// Google Maps links with an explicit ?q= or ?query= numeric pair or a /maps/place/…!3d…!4d… marker /
+// decimal commas (51,0056 10,9945) / N/S/E/W with degrees, minutes, seconds.
 export class CoordError extends Error {}
 
 export function parseCoordinateText(value) {
@@ -18,6 +19,11 @@ export function parseCoordinateText(value) {
     if (['openstreetmap.org', 'www.openstreetmap.org'].includes(host)) {
       if (u.searchParams.getAll('mlat').length !== 1 || u.searchParams.getAll('mlon').length !== 1) return invalid();
       pair = u.searchParams.get('mlat') + ',' + u.searchParams.get('mlon');
+    } else if (['maps.google.com', 'www.google.com', 'google.com'].includes(host)
+        && /^\/maps\/place\//.test(u.pathname) && /!3d-?\d+(?:\.\d+)?!4d-?\d+(?:\.\d+)?/.test(u.pathname)) {
+      // Full "place" link: !3d<lat>!4d<lng> is the place marker itself (not the @camera viewport).
+      const m = u.pathname.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+      pair = m[1] + ',' + m[2];
     } else if (['maps.google.com', 'www.google.com', 'google.com'].includes(host)) {
       if (host !== 'maps.google.com' && !/^\/maps(?:\/|$)/.test(u.pathname)) return invalid();
       const keys = ['q', 'query'].filter(k => u.searchParams.has(k));
@@ -27,6 +33,10 @@ export function parseCoordinateText(value) {
     if (!/^\s*[+-]?\d+(?:\.\d+)?\s*,\s*[+-]?\d+(?:\.\d+)?\s*$/.test(pair)) return invalid();
     text = pair;
   }
+  // Decimal commas (German/Russian Google Maps): "51,0056638, 10,9945343" or "51,0056638;10,9945343"
+  // or "51,0056638 10,9945343" or "51,0056638,10,9945343" (exactly two numbers with fractional parts).
+  const dc = text.match(/^\s*([+-]?\d+),(\d+)\s*(?:[;\s]|,\s*)\s*([+-]?\d+),(\d+)\s*$/);
+  if (dc) text = `${dc[1]}.${dc[2]}, ${dc[3]}.${dc[4]}`;
   let lat, lng;
   const plain = text.match(/^\s*([+-]?\d+(?:\.\d+)?)\s*[,;\s]\s*([+-]?\d+(?:\.\d+)?)\s*$/);
   if (plain) { lat = Number(plain[1]); lng = Number(plain[2]); }

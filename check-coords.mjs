@@ -11,5 +11,10 @@ near(p('https://www.openstreetmap.org/?mlat=50.97&mlon=11.02#map=15/50.9/11.0'),
 near(p(`50°58'41"N 11°01'46"E`), 50 + 58 / 60 + 41 / 3600, 11 + 1 / 60 + 46 / 3600);
 near(p('N 50° 58.683\' E 11° 1.767\''), 50 + 58.683 / 60, 11 + 1.767 / 60);
 near(p('51.01028° N, 11.00366° E'), 51.01028, 11.00366);
-for (const bad of ['', 'hello', '95, 10', 'https://goo.gl/maps/abc', 'https://www.google.com/maps/@50.9,11.0,15z', '50.9']) assert.throws(() => p(bad), bad);
+near(p('51,0056638, 10,9945343'), 51.0056638, 10.9945343);
+near(p('51,0056638,10,9945343'), 51.0056638, 10.9945343);
+near(p('51,0056638 10,9945343'), 51.0056638, 10.9945343);
+near(p('51,0056638; 10,9945343'), 51.0056638, 10.9945343);
+near(p('https://www.google.com/maps/place/star+Tankstelle/@50.97,11.02,17z/data=!3m1!4b1!4m6!3m5!1s0x47a4:0x1!8m2!3d50.9783!4d11.0291!16s'), 50.9783, 11.0291);
+for (const bad of ['', 'hello', '95, 10', 'https://goo.gl/maps/abc', 'https://www.google.com/maps/@50.9,11.0,15z', '50.9', '51,0, 10', '1,2,3']) assert.throws(() => p(bad), bad);
 console.log('check-coords OK');

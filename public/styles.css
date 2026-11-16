@@ -104,3 +104,4 @@ textarea { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; border-
 .pm-acts { display: flex; gap: 4px; flex: none; }
 .pm-chk { width: 20px; height: 20px; flex: none; }
 .btn.active { background: var(--fg); color: #fff; }
+#in-coords.ok { border-color: var(--green); box-shadow: 0 0 0 2px #1f6f4a33; }

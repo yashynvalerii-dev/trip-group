@@ -6,7 +6,7 @@ import { compressPhoto } from './photo.js';
 import { parseCoordinateText } from './coords.js';
 import * as pm from './points-manager.js';
 
-export const VERSION = '0.6.0';
+export const VERSION = '0.6.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -370,7 +370,7 @@ function openPointDialog(where, pointId = null) {
     pointDraft = { mode: 'new', ...where, emoji: pointDraft?.mode === 'new' ? pointDraft.emoji : PRESET[0], keep: [] };
     $('#in-ptext').value = ''; $('#in-emoji').value = '';
   }
-  draftPhotos = []; $('#pt-msg').textContent = ''; $('#in-coords').value = '';
+  draftPhotos = []; $('#pt-msg').textContent = ''; $('#in-coords').value = ''; $('#in-coords').classList.remove('ok');
   $('#pt-title').textContent = t(p ? 'editPoint' : 'newPoint');
   renderDraftPhotos(); renderWhere(); paintEmoji();
   $('#dlg-point').classList.remove('hidden');
@@ -527,10 +527,21 @@ function setupMap() {
     Object.assign(pointDraft, { lat: myFix.lat, lng: myFix.lng, src: 'gps' }); renderWhere(); $('#pt-msg').textContent = '';
   };
   $('#pt-pick').onclick = () => startPick(ll => { if (ll) Object.assign(pointDraft, { ...ll, src: 'map' }); reopenPointDialog(); });
-  $('#pt-coords-ok').onclick = () => {
-    try { const ll = parseCoordinateText($('#in-coords').value); Object.assign(pointDraft, { ...ll, src: 'coords' }); renderWhere(); $('#pt-msg').textContent = ''; }
-    catch { $('#pt-msg').textContent = t('coordsBad'); }
+  const applyCoords = quiet => {
+    const v = $('#in-coords').value.trim();
+    if (!v) return;
+    try {
+      const ll = parseCoordinateText(v);
+      Object.assign(pointDraft, { ...ll, src: 'coords' }); renderWhere();
+      $('#pt-msg').textContent = ''; $('#in-coords').classList.add('ok'); toast(`✓ ${t('coordsOk')}`);
+      dlog('coords', { ok: true });
+    } catch {
+      $('#in-coords').classList.remove('ok');
+      if (!quiet) { $('#pt-msg').textContent = t('coordsBad'); dlog('coords', { ok: false, len: v.length, link: /^https?:/i.test(v) }); }
+    }
   };
+  $('#pt-coords-ok').onclick = () => applyCoords(false);
+  $('#in-coords').oninput = () => { $('#pt-msg').textContent = ''; $('#in-coords').classList.remove('ok'); applyCoords(true); };
   $('#pick-ok').onclick = () => endPick(true);
   $('#pick-cancel').onclick = () => endPick(false);
   const ep = $('#emoji-preset'); ep.innerHTML = '';
