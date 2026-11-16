@@ -83,3 +83,24 @@ textarea { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; border-
 .viewer .muted { color: #ccc; }
 .pt-pop a.btn { text-decoration: none; color: var(--fg); }
 .pt-pop .row { flex-wrap: wrap; }
+.row.wrap { flex-wrap: wrap; }
+#pt-where.bad { color: var(--red); }
+#pick { position: absolute; inset: 0; z-index: 1150; pointer-events: none; }
+#pick .cross { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 40px; color: #d32f2f; text-shadow: 0 0 3px #fff; }
+#pick .pick-bar { pointer-events: auto; position: absolute; left: 12px; right: 12px; bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex; gap: 8px; align-items: center; background: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: 0 1px 6px #0004; font-size: .9rem; }
+.pm { position: absolute; inset: 0; z-index: 1120; background: var(--bg); display: flex; flex-direction: column; }
+.pm.hidden { display: none; }
+.pm .bar { padding-top: max(10px, env(safe-area-inset-top)); }
+.pm-filters { padding: 10px 12px; display: grid; gap: 8px; background: #fff; border-bottom: 1px solid #e3e9e5; }
+.pm-filters select { width: auto; flex: 1 1 40%; padding: 8px; }
+.pm-list { overflow: auto; padding: 6px 12px 80px; flex: 1; }
+.pm-item { align-items: center; }
+.pm-th { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex: none; cursor: pointer; }
+.pm-em { width: 48px; text-align: center; font-size: 28px; flex: none; }
+.pm-body { min-width: 0; }
+.pm-title { font-weight: 600; font-size: .92rem; }
+.pm-text { font-size: .9rem; }
+.pm-acts { display: flex; gap: 4px; flex: none; }
+.pm-chk { width: 20px; height: 20px; flex: none; }
+.btn.active { background: var(--fg); color: #fff; }

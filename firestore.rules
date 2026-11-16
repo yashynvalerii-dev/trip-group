@@ -37,18 +37,28 @@ service cloud.firestore {
       // Points: every member sees them; author creates; author or organizer deletes.
       match /points/{pid} {
         allow read: if signedIn() && isMember(gid);
+        function validPoint(d) {
+          return d.authorName is string && d.authorName.size() <= 24
+            && d.emoji is string && d.emoji.size() > 0 && d.emoji.size() <= 16
+            && d.text is string && d.text.size() <= 500
+            && d.lat is number && d.lat >= -90 && d.lat <= 90
+            && d.lng is number && d.lng >= -180 && d.lng <= 180
+            && d.t is int
+            && (!('media' in d) || (d.media is list && d.media.size() <= 3));
+        }
+        function canManage() {
+          return resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid;
+        }
         allow create: if signedIn() && isMember(gid)
           && request.resource.data.keys().hasOnly(['authorUid', 'authorName', 'emoji', 'text', 'lat', 'lng', 't', 'createdAt', 'media'])
-          && (!('media' in request.resource.data) || (request.resource.data.media is list && request.resource.data.media.size() <= 3))
           && request.resource.data.authorUid == request.auth.uid
-          && request.resource.data.authorName is string && request.resource.data.authorName.size() <= 24
-          && request.resource.data.emoji is string && request.resource.data.emoji.size() > 0 && request.resource.data.emoji.size() <= 16
-          && request.resource.data.text is string && request.resource.data.text.size() <= 500
-          && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
-          && request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
-          && request.resource.data.t is int;
-        allow update: if false;
-        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid);
+          && validPoint(request.resource.data);
+        // Author or organizer edit emoji, text, position and photos; author and time stay.
+        allow update: if signedIn() && isMember(gid) && canManage()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['emoji', 'text', 'lat', 'lng', 'media', 'editedAt', 'editedBy'])
+          && request.resource.data.editedBy == request.auth.uid
+          && validPoint(request.resource.data);
+        allow delete: if signedIn() && canManage();
       }
 
       // Photos of points (free mode: compressed JPEG bytes in Firestore).
@@ -62,7 +72,11 @@ service cloud.firestore {
           && request.resource.data.w is int && request.resource.data.h is int
           && request.resource.data.pointId is string && request.resource.data.pointId.size() <= 40;
         allow update: if false;
-        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid);
+        // Media author, organizer, or the author of the point it belongs to.
+        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid
+          || groupData(gid).organizerUid == request.auth.uid
+          || (exists(/databases/$(database)/documents/groups/$(gid)/points/$(resource.data.pointId))
+              && get(/databases/$(database)/documents/groups/$(gid)/points/$(resource.data.pointId)).data.authorUid == request.auth.uid));
       }
     }
 

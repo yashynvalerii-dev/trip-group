@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { parseCoordinateText as p } from './public/js/coords.js';
+const near = (r, lat, lng) => assert.ok(Math.abs(r.lat - lat) < 1e-5 && Math.abs(r.lng - lng) < 1e-5, JSON.stringify(r));
+near(p('50.978123, 11.029456'), 50.978123, 11.029456);
+near(p('50.978123 11.029456'), 50.978123, 11.029456);
+near(p('-33.5;-70.6'), -33.5, -70.6);
+near(p('geo:50.97,11.02'), 50.97, 11.02);
+near(p('https://www.google.com/maps/search/?api=1&query=50.978123,11.029456'), 50.978123, 11.029456);
+near(p('https://maps.google.com/?q=50.97,11.02'), 50.97, 11.02);
+near(p('https://www.openstreetmap.org/?mlat=50.97&mlon=11.02#map=15/50.9/11.0'), 50.97, 11.02);
+near(p(`50°58'41"N 11°01'46"E`), 50 + 58 / 60 + 41 / 3600, 11 + 1 / 60 + 46 / 3600);
+near(p('N 50° 58.683\' E 11° 1.767\''), 50 + 58.683 / 60, 11 + 1.767 / 60);
+near(p('51.01028° N, 11.00366° E'), 51.01028, 11.00366);
+for (const bad of ['', 'hello', '95, 10', 'https://goo.gl/maps/abc', 'https://www.google.com/maps/@50.9,11.0,15z', '50.9']) assert.throws(() => p(bad), bad);
+console.log('check-coords OK');

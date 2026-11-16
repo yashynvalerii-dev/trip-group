@@ -3,8 +3,10 @@ import { distance, shouldSend, makeCode, isCode, trackSegments, isStale, ageMinu
 import * as cloud from './cloud.js';
 import { createReporter } from './diag.js';
 import { compressPhoto } from './photo.js';
+import { parseCoordinateText } from './coords.js';
+import * as pm from './points-manager.js';
 
-export const VERSION = '0.5.1';
+export const VERSION = '0.6.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -172,7 +174,7 @@ function openMap() {
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map);
-    map.on('contextmenu', e => openPointDialog({ lat: e.latlng.lat, lng: e.latlng.lng, fromMap: true }));
+    map.on('contextmenu', e => { if (!pickReturn) openPointDialog({ lat: e.latlng.lat, lng: e.latlng.lng, src: 'map' }); });
     map.on('popupopen', e => {
       e.popup.getElement()?.querySelectorAll('[data-photo]').forEach(img => { img.onclick = () => showPhoto(img.dataset.photo, img.src); });
       const cp = e.popup.getElement()?.querySelector('[data-copy]');
@@ -182,6 +184,8 @@ function openMap() {
         catch { prompt(t('copyCoords'), txt); }
         dlog('coordsCopy');
       };
+      const ed = e.popup.getElement()?.querySelector('[data-edit]');
+      if (ed) ed.onclick = () => { map.closePopup(); openPointDialog(null, ed.dataset.edit); };
       const b = e.popup.getElement()?.querySelector('[data-del]');
       if (b) b.onclick = async () => {
         if (!confirm(t('deleteConfirm'))) return;
@@ -201,7 +205,10 @@ function openMap() {
     for (const uid of Object.keys(members)) subscribeTrack(uid);
     renderAll();
   }));
-  unsub.push(cloud.watchPoints(group.id, list => { points = Object.fromEntries(list.map(p => [p.id, p])); renderPoints(); }));
+  unsub.push(cloud.watchPoints(group.id, list => {
+    points = Object.fromEntries(list.map(p => [p.id, p])); renderPoints(); pm.refresh();
+    $('#pm-n').textContent = list.length ? ` ${list.length}` : '';
+  }));
   unsub.push(cloud.watchPositions(group.id, p => { positions = p; renderAll(); if (!fittedOnce) fitAll(); }));
   unsub.push(cloud.watchConnection(c => { connected = c; dlog('conn', { on: c }); renderStatus(); }));
   startGps();
@@ -218,7 +225,7 @@ function closeGroup(reason = 'close') {
   if (map) { Object.values(markers).forEach(m => m.remove()); Object.values(trackLayers).forEach(l => l.remove()); }
   markers = {}; trackLayers = {};
   if (map) Object.values(pointMarkers).forEach(m => m.remove());
-  points = {}; pointMarkers = {};
+  points = {}; pointMarkers = {}; $('#pm').classList.add('hidden'); $('#pick').classList.add('hidden'); pickReturn = null;
   group = null; lastSent = null;
 }
 
@@ -330,64 +337,98 @@ function renderPoints() {
     const label = `${esc(p.authorName)} · ${hhmm(p.t)}${p.media?.length ? ' 📎' : ''}`;
     const icon = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30],
       html: `<div class="pt"><div class="em">${esc(p.emoji)}</div><div class="lbl">${label}</div></div>` });
-    const canDel = p.authorUid === user.uid || group.organizerUid === user.uid;
+    const canDel = canManage(p);
     const pop = `<div class="pt-pop"><div class="em">${esc(p.emoji)}</div>${p.text ? `<div class="txt">${esc(p.text)}</div>` : ''}`
       + (p.media?.length ? `<div class="thumbs">${p.media.map(m => `<img src="${esc(m.thumb || '')}" data-photo="${esc(m.id)}" alt="">`).join('')}</div>` : '')
       + `<div class="muted small">${esc(p.authorName)} · ${dateTime(p.t)}</div>`
       + `<div class="row"><button class="btn small" data-copy="${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}">📋 ${t('copyCoords')}</button>`
       + `<a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(6)},${p.lng.toFixed(6)}">🗺 Google Maps</a></div>`
-      + (canDel ? `<button class="btn small danger" data-del="${esc(p.id)}">${t('deletePoint')}</button>` : '') + '</div>';
+      + (canDel ? `<div class="row"><button class="btn small" data-edit="${esc(p.id)}">✏️ ${t('edit')}</button>`
+        + `<button class="btn small danger" data-del="${esc(p.id)}">🗑 ${t('deletePoint')}</button></div>` : '') + '</div>';
     if (!pointMarkers[p.id]) pointMarkers[p.id] = L.marker([p.lat, p.lng], { icon, zIndexOffset: -100 }).addTo(map).bindPopup(pop);
     else { pointMarkers[p.id].setIcon(icon); pointMarkers[p.id].setPopupContent(pop); }
   }
 }
 
-function openPointDialog(where) {
+// ---------- point editor (create / edit) ----------
+const canManage = p => p.authorUid === user.uid || group?.organizerUid === user.uid;
+const fmtLL = (lat, lng) => `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+
+/** where: null → my GPS; {lat,lng,src}; or edit an existing point (pointId). */
+function openPointDialog(where, pointId = null) {
   if (!group) return;
-  if (!where) {
-    if (!myFix || myFix.acc > settings.maxAccM) { toast(t('noFix')); return; }
-    where = { lat: myFix.lat, lng: myFix.lng, fromMap: false };
+  const p = pointId ? points[pointId] : null;
+  if (p) {
+    pointDraft = { mode: 'edit', id: p.id, lat: p.lat, lng: p.lng, src: 'point', emoji: p.emoji, keep: [...(p.media || [])] };
+    $('#in-ptext').value = p.text || '';
+    $('#in-emoji').value = PRESET.includes(p.emoji) ? '' : p.emoji;
+  } else {
+    if (!where) {
+      if (!myFix || myFix.acc > settings.maxAccM) { where = { src: 'none' }; }
+      else where = { lat: myFix.lat, lng: myFix.lng, src: 'gps' };
+    }
+    pointDraft = { mode: 'new', ...where, emoji: pointDraft?.mode === 'new' ? pointDraft.emoji : PRESET[0], keep: [] };
+    $('#in-ptext').value = ''; $('#in-emoji').value = '';
   }
-  pointDraft = { ...where, emoji: pointDraft?.emoji || PRESET[0] };
-  $('#in-emoji').value = ''; $('#in-ptext').value = ''; $('#pt-msg').textContent = '';
-  draftPhotos = []; renderDraftPhotos();
-  $('#pt-where').textContent = where.fromMap ? t('whereMap') : `${t('whereMe')} (±${Math.round(myFix.acc)} m)`;
-  paintEmoji();
+  draftPhotos = []; $('#pt-msg').textContent = ''; $('#in-coords').value = '';
+  $('#pt-title').textContent = t(p ? 'editPoint' : 'newPoint');
+  renderDraftPhotos(); renderWhere(); paintEmoji();
   $('#dlg-point').classList.remove('hidden');
+}
+function reopenPointDialog() { renderDraftPhotos(); renderWhere(); paintEmoji(); $('#dlg-point').classList.remove('hidden'); }
+function renderWhere() {
+  const d = pointDraft; const el = $('#pt-where');
+  if (!Number.isFinite(d.lat)) { el.textContent = t('noFix'); el.classList.add('bad'); return; }
+  el.classList.remove('bad');
+  const label = { gps: t('whereMe'), map: t('whereMap'), coords: t('whereCoords'), point: t('wherePoint') }[d.src] || '';
+  el.textContent = `${label}: ${fmtLL(d.lat, d.lng)}`;
 }
 function paintEmoji() {
   [...$('#emoji-preset').children].forEach(b => b.classList.toggle('active', b.textContent === pointDraft?.emoji && !$('#in-emoji').value));
 }
 async function savePoint() {
+  const d = pointDraft;
   const custom = $('#in-emoji').value.trim();
-  const emoji = custom || pointDraft?.emoji;
+  const emoji = [...(custom || d.emoji || '')].slice(0, 4).join('');
   if (!emoji) { $('#pt-msg').textContent = t('pickEmoji'); return; }
+  if (!Number.isFinite(d.lat)) { $('#pt-msg').textContent = t('noFix'); return; }
+  const text = $('#in-ptext').value.trim();
   const btn = $('#btn-pt-save'); btn.disabled = true;
   try {
-    const me = members[user.uid];
-    await cloud.addPoint(group.id, user, { ...pointDraft, emoji: [...emoji].slice(0, 4).join(''), text: $('#in-ptext').value.trim(),
-      authorName: me?.name || (await myProfile()).name }, draftPhotos);
-    dlog('pointAdd', { fromMap: pointDraft.fromMap, textLen: $('#in-ptext').value.trim().length, custom: !!custom,
-      photos: draftPhotos.length, kb: draftPhotos.map(p => Math.round(p.full.length / 1024)) });
-    draftPhotos = [];
-    $('#dlg-point').classList.add('hidden');
-  } catch (e) { $('#pt-msg').textContent = errText(e); dlog('cloudErr', { where: 'pointAdd', code: e?.code || null }); }
+    if (d.mode === 'edit') {
+      await cloud.updatePoint(group.id, user, points[d.id], { emoji, text, lat: d.lat, lng: d.lng, keep: d.keep, add: draftPhotos });
+      dlog('pointEdit', { src: d.src, photosKept: d.keep.length, photosAdded: draftPhotos.length });
+    } else {
+      const me = members[user.uid];
+      await cloud.addPoint(group.id, user, { lat: d.lat, lng: d.lng, emoji, text, authorName: me?.name || (await myProfile()).name }, draftPhotos);
+      dlog('pointAdd', { src: d.src, textLen: text.length, custom: !!custom, photos: draftPhotos.length,
+        kb: draftPhotos.map(p => Math.round(p.full.length / 1024)) });
+    }
+    draftPhotos = []; $('#dlg-point').classList.add('hidden');
+  } catch (e) { $('#pt-msg').textContent = errText(e); dlog('cloudErr', { where: d.mode === 'edit' ? 'pointEdit' : 'pointAdd', code: e?.code || null }); }
   finally { btn.disabled = false; }
 }
 
 function renderDraftPhotos() {
   const box = $('#pt-photos'); box.innerHTML = '';
+  const keep = pointDraft?.keep || [];
+  keep.forEach((m, i) => {
+    const d = document.createElement('div'); d.className = 'th';
+    d.innerHTML = `<img src="${esc(m.thumb || '')}" alt=""><button>✕</button>`;
+    d.querySelector('button').onclick = () => { keep.splice(i, 1); renderDraftPhotos(); };
+    box.append(d);
+  });
   draftPhotos.forEach((p, i) => {
     const d = document.createElement('div'); d.className = 'th';
     d.innerHTML = `<img src="${p.thumb}" alt=""><button>✕</button>`;
     d.querySelector('button').onclick = () => { draftPhotos.splice(i, 1); renderDraftPhotos(); };
     box.append(d);
   });
-  $('#btn-add-photo').disabled = draftPhotos.length >= 3;
+  $('#btn-add-photo').disabled = keep.length + draftPhotos.length >= 3;
 }
 async function addDraftPhotos(files) {
   for (const f of [...files]) {
-    if (draftPhotos.length >= 3) break;
+    if ((pointDraft?.keep?.length || 0) + draftPhotos.length >= 3) break;
     try {
       const t0 = Date.now();
       const p = await compressPhoto(f);
@@ -397,6 +438,22 @@ async function addDraftPhotos(files) {
   }
   renderDraftPhotos();
 }
+
+// ---------- pick a location on the map ----------
+let pickReturn = null;
+function startPick(onDone) {
+  pickReturn = onDone;
+  $('#dlg-point').classList.add('hidden'); $('#pm').classList.add('hidden');
+  if (Number.isFinite(pointDraft?.lat)) map.setView([pointDraft.lat, pointDraft.lng], Math.max(map.getZoom(), 16));
+  $('#pick').classList.remove('hidden');
+}
+function endPick(ok) {
+  $('#pick').classList.add('hidden');
+  const c = map.getCenter();
+  const cb = pickReturn; pickReturn = null;
+  cb?.(ok ? { lat: c.lat, lng: c.lng } : null);
+}
+
 async function showPhoto(id, thumb) {
   const img = $('#photo-full'); img.src = thumb; $('#photo-msg').textContent = t('photoLoading');
   $('#dlg-photo').classList.remove('hidden');
@@ -458,6 +515,24 @@ function setupMap() {
   $('#btn-settings').onclick = () => togglePanel('#panel-settings');
   $$('[data-close]').forEach(b => b.onclick = () => b.closest('.panel, .modal').classList.add('hidden'));
   $('#btn-point').onclick = () => openPointDialog(null);
+  $('#btn-pm').onclick = () => { togglePanel(null); pm.open(); };
+  pm.init({
+    get points() { return points; }, get user() { return user; }, get group() { return group; }, get myFix() { return myFix?.acc <= settings.maxAccM ? myFix : null; },
+    t, esc, toast, errText, dlog, cloud, PRESET, dateTime, canManage, openPointDialog, showPhoto,
+    myName: () => members[user.uid]?.name || displayName({ email: user.email, nick: localStorage.getItem('tg.nick') || '' }),
+    focusPoint: id => { const p = points[id]; if (!p) return; map.setView([p.lat, p.lng], Math.max(map.getZoom(), 16)); pointMarkers[id]?.openPopup(); },
+  });
+  $('#pt-gps').onclick = () => {
+    if (!myFix || myFix.acc > settings.maxAccM) { $('#pt-msg').textContent = t('noFix'); return; }
+    Object.assign(pointDraft, { lat: myFix.lat, lng: myFix.lng, src: 'gps' }); renderWhere(); $('#pt-msg').textContent = '';
+  };
+  $('#pt-pick').onclick = () => startPick(ll => { if (ll) Object.assign(pointDraft, { ...ll, src: 'map' }); reopenPointDialog(); });
+  $('#pt-coords-ok').onclick = () => {
+    try { const ll = parseCoordinateText($('#in-coords').value); Object.assign(pointDraft, { ...ll, src: 'coords' }); renderWhere(); $('#pt-msg').textContent = ''; }
+    catch { $('#pt-msg').textContent = t('coordsBad'); }
+  };
+  $('#pick-ok').onclick = () => endPick(true);
+  $('#pick-cancel').onclick = () => endPick(false);
   const ep = $('#emoji-preset'); ep.innerHTML = '';
   for (const e of PRESET) {
     const b = document.createElement('button'); b.textContent = e;

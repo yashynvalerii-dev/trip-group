@@ -11,8 +11,10 @@ const app = readFileSync('public/js/app.js', 'utf8');
 const used = new Set([...html.matchAll(/data-tp?="([a-zA-Z]+)"/g)].map(m => m[1]));
 for (const m of app.matchAll(/\bt\('([a-zA-Z]+)'\)/g)) used.add(m[1]);
 for (const k of used) assert.ok(k in d.ru, `missing i18n key: ${k}`);
-// Every element id used by app.js exists in index.html.
-for (const m of app.matchAll(/\$\('#([a-z0-9-]+)/g)) assert.ok(html.includes(`id="${m[1]}"`), `missing #${m[1]}`);
+// Every element id used by app.js / points-manager.js exists in index.html.
+const pmSrc = readFileSync('public/js/points-manager.js', 'utf8');
+for (const src of [app, pmSrc]) for (const m of src.matchAll(/\$\('#([a-z0-9-]+)/g)) assert.ok(html.includes(`id="${m[1]}"`), `missing #${m[1]}`);
+for (const k of pmSrc.matchAll(/c\.t\('([a-zA-Z]+)'\)/g)) assert.ok(k[1] in d.ru, `missing i18n key: ${k[1]}`);
 // Service worker must not intercept Firebase reserved URLs.
 const sw = readFileSync('public/sw.js', 'utf8');
 assert.ok(/startsWith\('\/__\/'\)\) return;/.test(sw), 'sw must skip /__/');

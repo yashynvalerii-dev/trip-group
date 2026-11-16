@@ -51,7 +51,12 @@ await assertFails(setDoc(doc(a3, 'groups', G, 'points', 'P6'), pt('U3', { lat: 9
 await assertFails(setDoc(doc(org, 'groups', G, 'points', 'P7'), pt('U1')));               // U1 no longer a member
 await assertFails(getDocs(collection(org, 'groups', G, 'points')));
 await assertSucceeds(getDocs(collection(a2, 'groups', G, 'points')));
-await assertFails(updateDoc(doc(a3, 'groups', G, 'points', 'P1'), { text: 'edited' }));
+await assertFails(updateDoc(doc(a3, 'groups', G, 'points', 'P1'), { text: 'edited' }));                // editedBy missing
+await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'points', 'P1'), { text: 'edited', lat: 50.2, editedBy: 'U3', editedAt: 2 }));
+await assertSucceeds(updateDoc(doc(a2, 'groups', G, 'points', 'P1'), { emoji: '🔥', editedBy: 'U2', editedAt: 3 }));     // organizer
+await assertFails(updateDoc(doc(a3, 'groups', G, 'points', 'P1'), { authorUid: 'U2', editedBy: 'U3' }));               // author fixed
+await assertFails(updateDoc(doc(a3, 'groups', G, 'points', 'P1'), { t: 5, editedBy: 'U3' }));                          // time fixed
+await assertFails(updateDoc(doc(a3, 'groups', G, 'points', 'P1'), { lat: 99, editedBy: 'U3' }));
 await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'points', 'P1')));                    // author
 await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'points', 'P2')));                    // organizer
 
@@ -67,6 +72,8 @@ await assertFails(setDoc(doc(a3, 'groups', G, 'media', 'M4'), ph('U3', 10, { kin
 await assertSucceeds(getDoc(doc(a2, 'groups', G, 'media', 'M1')));
 await assertFails(getDoc(doc(org, 'groups', G, 'media', 'M1')));                                         // not a member
 await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'media', 'M1')));                                    // organizer
+await assertSucceeds(setDoc(doc(a2, 'groups', G, 'media', 'M5'), ph('U2')));                              // organizer adds photo to P9
+await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'media', 'M5')));                                    // point author removes it
 
 // ---- my groups ----
 await assertSucceeds(setDoc(doc(a2, 'users', 'U2', 'groups', G), { name: 'Trip', joinedAt: 1 }));

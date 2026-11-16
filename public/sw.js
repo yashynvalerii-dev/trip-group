@@ -1,6 +1,6 @@
 // Trip Group service worker: network-first for the app shell, offline fallback from cache.
-const CACHE = 'tg-shell-0.5.1';
-const SHELL = ['/', '/index.html', '/styles.css?v=0.5.1', '/js/app.js?v=0.5.1', '/js/geo.js', '/js/i18n.js', '/js/cloud.js', '/js/diag.js', '/js/photo.js',
+const CACHE = 'tg-shell-0.6.0';
+const SHELL = ['/', '/index.html', '/styles.css?v=0.6.0', '/js/app.js?v=0.6.0', '/js/geo.js', '/js/i18n.js', '/js/cloud.js', '/js/diag.js', '/js/photo.js', '/js/coords.js', '/js/geofiles.js', '/js/points-manager.js',
   '/manifest.json', '/icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

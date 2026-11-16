@@ -122,6 +122,56 @@ export async function addPoint(code, user, p, photos = []) {
   await b.commit();
   return pref.id;
 }
+/** Edit: emoji/text/position, keep some photos, add new ones, delete removed ones — one batch. */
+export async function updatePoint(code, user, point, { emoji, text, lat, lng, keep = [], add = [] }) {
+  const { collection, doc, writeBatch, Bytes, fsServerTimestamp } = fb.m;
+  const b = writeBatch(fb.db);
+  const keepIds = new Set(keep.map(m => m.id));
+  for (const m of point.media || []) if (!keepIds.has(m.id)) b.delete(doc(fb.db, 'groups', code, 'media', m.id));
+  const media = [...keep];
+  for (const ph of add.slice(0, 3 - keep.length)) {
+    const mref = doc(collection(fb.db, 'groups', code, 'media'));
+    b.set(mref, { pointId: point.id, authorUid: user.uid, kind: 'photo', mime: 'image/jpeg', w: ph.w, h: ph.h,
+      bytes: Bytes.fromUint8Array(ph.full), t: Date.now() });
+    media.push({ id: mref.id, kind: 'photo', w: ph.w, h: ph.h, thumb: ph.thumb });
+  }
+  b.update(doc(fb.db, 'groups', code, 'points', point.id), {
+    emoji, text: text.slice(0, 500), lat: round(lat), lng: round(lng), media, editedBy: user.uid, editedAt: fsServerTimestamp(),
+  });
+  await b.commit();
+}
+
+/** Import many points: items [{lat,lng,text,t,photos:[]}]; batches stay below Firestore's 500 writes. */
+export async function importPoints(code, user, authorName, emoji, items, onProgress = () => {}) {
+  const { collection, doc, writeBatch, Bytes, fsServerTimestamp } = fb.m;
+  let b = writeBatch(fb.db), ops = 0, bytes = 0, done = 0;
+  const flush = async () => { if (ops) await b.commit(); b = writeBatch(fb.db); ops = 0; bytes = 0; };
+  for (const it of items) {
+    const size = (it.photos || []).reduce((a, p) => a + p.full.length + p.thumb.length, 0);
+    if (ops + 4 > 400 || bytes + size > 8_000_000) await flush();
+    const pref = doc(collection(fb.db, 'groups', code, 'points'));
+    const media = [];
+    for (const ph of (it.photos || []).slice(0, 3)) {
+      const mref = doc(collection(fb.db, 'groups', code, 'media'));
+      b.set(mref, { pointId: pref.id, authorUid: user.uid, kind: 'photo', mime: 'image/jpeg', w: ph.w, h: ph.h,
+        bytes: Bytes.fromUint8Array(ph.full), t: Date.now() });
+      media.push({ id: mref.id, kind: 'photo', w: ph.w, h: ph.h, thumb: ph.thumb }); ops++;
+    }
+    b.set(pref, { authorUid: user.uid, authorName: authorName.slice(0, 24), emoji, text: it.text.slice(0, 500),
+      lat: round(it.lat), lng: round(it.lng), t: Math.round(it.t || Date.now()), createdAt: fsServerTimestamp(), media });
+    ops++; bytes += size; done++;
+    onProgress(done);
+  }
+  await flush();
+}
+
+/** Full photo bytes (for KMZ export). */
+export async function loadPhotoBytes(code, id) {
+  const { doc, getDoc } = fb.m;
+  const s = await getDoc(doc(fb.db, 'groups', code, 'media', id));
+  return s.exists() ? s.data().bytes.toUint8Array() : null;
+}
+
 export async function deletePoint(code, point) {
   const { doc, writeBatch } = fb.m;
   const b = writeBatch(fb.db);

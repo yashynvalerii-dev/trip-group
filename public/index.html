@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.5.1">
+<link rel="stylesheet" href="/styles.css?v=0.6.0">
 </head>
 <body>
 <!-- Loading -->
@@ -68,6 +68,7 @@
   <header class="bar overlay">
     <button id="btn-back" class="btn small">←</button>
     <strong id="g-name" class="grow ellipsis"></strong>
+    <button id="btn-pm" class="btn small">📍<span id="pm-n"></span></button>
     <button id="btn-invite" class="btn small" data-t="invite"></button>
     <button id="btn-members" class="btn small">👥 <span id="m-count">0</span></button>
     <button id="btn-settings" class="btn small">⚙</button>
@@ -118,7 +119,7 @@
 
   <div id="dlg-point" class="modal hidden">
     <div class="card">
-      <h2 data-t="newPoint"></h2>
+      <h2 id="pt-title"></h2>
       <div id="emoji-preset" class="emojis"></div>
       <input id="in-emoji" maxlength="8" data-tp="emojiOther">
       <textarea id="in-ptext" maxlength="500" rows="3" data-tp="pointText"></textarea>
@@ -127,11 +128,88 @@
         <input id="in-photo" type="file" accept="image/*" multiple class="hidden">
         <div id="pt-photos" class="thumbs"></div>
       </div>
-      <p id="pt-where" class="muted small"></p>
+      <p id="pt-where" class="small"></p>
+      <div class="row wrap">
+        <button id="pt-gps" class="btn small" data-t="useGps"></button>
+        <button id="pt-pick" class="btn small" data-t="pickOnMap"></button>
+      </div>
+      <div class="row">
+        <input id="in-coords" data-tp="coordsPlaceholder" autocomplete="off">
+        <button id="pt-coords-ok" class="btn small">✓</button>
+      </div>
       <p id="pt-msg" class="msg"></p>
       <div class="row">
         <button class="btn" data-close data-t="cancel"></button>
         <button id="btn-pt-save" class="btn primary grow" data-t="save"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pick" class="hidden">
+    <div class="cross">＋</div>
+    <div class="pick-bar"><span data-t="pickHint" class="grow"></span>
+      <button id="pick-cancel" class="btn small" data-t="cancel"></button>
+      <button id="pick-ok" class="btn small primary" data-t="doneBtn"></button></div>
+  </div>
+
+  <section id="pm" class="pm hidden">
+    <header class="bar">
+      <button id="pm-close" class="btn small">←</button>
+      <strong class="grow"><span data-t="points"></span> <span id="pm-count" class="muted small"></span></strong>
+      <button id="pm-add" class="btn small primary">＋</button>
+    </header>
+    <div class="pm-filters">
+      <input id="pm-q" data-tp="search">
+      <div class="row wrap">
+        <select id="pm-author"></select>
+        <select id="pm-emoji"></select>
+        <select id="pm-period">
+          <option value="all" data-t="periodAll"></option><option value="today" data-t="periodToday"></option>
+          <option value="yesterday" data-t="periodYesterday"></option><option value="week" data-t="periodWeek"></option></select>
+        <select id="pm-sort">
+          <option value="new" data-t="sortNew"></option><option value="old" data-t="sortOld"></option>
+          <option value="near" data-t="sortNear"></option><option value="author" data-t="sortAuthor"></option></select>
+      </div>
+      <div class="row wrap">
+        <label class="check"><input type="checkbox" id="pm-photos"> <span data-t="withPhotos"></span></label>
+        <span class="grow"></span>
+        <button id="pm-select" class="btn small" data-t="select"></button>
+        <button id="pm-import" class="btn small" data-t="import"></button>
+        <button id="pm-export" class="btn small" data-t="export"></button>
+      </div>
+      <div id="pm-selbar" class="row wrap hidden">
+        <span><span data-t="selected"></span>: <strong id="pm-selcount">0</strong></span>
+        <span class="grow"></span>
+        <button id="pm-all" class="btn small" data-t="selectAll"></button>
+        <button id="pm-del" class="btn small danger" data-t="deleteBtn"></button>
+      </div>
+    </div>
+    <ul id="pm-list" class="list pm-list"></ul>
+  </section>
+
+  <div id="dlg-export" class="modal hidden">
+    <div class="card">
+      <h2 data-t="export"></h2>
+      <p id="ex-count" class="muted"></p>
+      <button id="ex-kmz" class="btn primary" data-t="exKmz"></button>
+      <button id="ex-kml" class="btn" data-t="exKml"></button>
+      <button id="ex-gpx" class="btn" data-t="exGpx"></button>
+      <p id="ex-msg" class="muted small"></p>
+      <button class="btn small" data-close data-t="close"></button>
+    </div>
+  </div>
+
+  <div id="dlg-import" class="modal hidden">
+    <div class="card">
+      <h2 data-t="import"></h2>
+      <input id="im-file" type="file" accept=".kml,.kmz,.gpx,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz,application/gpx+xml">
+      <p id="im-info" class="muted small"></p>
+      <p class="muted small" data-t="importEmoji"></p>
+      <div id="im-emoji" class="emojis"></div>
+      <p id="im-msg" class="msg"></p>
+      <div class="row">
+        <button class="btn" data-close data-t="close"></button>
+        <button id="im-go" class="btn primary grow" data-t="importGo" disabled></button>
       </div>
     </div>
   </div>
@@ -161,6 +239,6 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.5.1"></script>
+<script type="module" src="/js/app.js?v=0.6.0"></script>
 </body>
 </html>

@@ -1,0 +1,107 @@
+// KML / KMZ / GPX export and import for points. Pure string functions (tested in check-geofiles.mjs);
+// KMZ zip work uses JSZip, loaded on demand from a CDN.
+export const IMPORT_LIMIT = 300;
+
+const xmlEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+const iso = ms => new Date(ms).toISOString();
+const fmt = ms => { const d = new Date(ms); const p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}.${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+
+/** Display name of a point: "⛺ nick · 16.11 13:51" (the point has no separate title — owner decision). */
+export function pointTitle(p) { return `${p.emoji} ${p.authorName} · ${fmt(p.t)}`; }
+
+/** photoHref(mediaId) → path inside KMZ, or null for plain KML. */
+export function toKml(points, { name = 'Trip Group', photoHref = null } = {}) {
+  const marks = points.map(p => {
+    let desc = xmlEsc(p.text || '');
+    if (photoHref && p.media?.length) {
+      const imgs = p.media.map(m => `<img src="${photoHref(m.id)}" width="400"/>`).join('<br/>');
+      const html = xmlEsc(p.text || '').replace(/\n/g, '<br/>');
+      desc = `<![CDATA[${html}${p.text ? '<br/>' : ''}${imgs}]]>`;
+    }
+    return `<Placemark><name>${xmlEsc(pointTitle(p))}</name><description>${desc}</description>`
+      + `<TimeStamp><when>${iso(p.t)}</when></TimeStamp><Point><coordinates>${p.lng},${p.lat},0</coordinates></Point></Placemark>`;
+  }).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xmlEsc(name)}</name>\n${marks}\n</Document></kml>\n`;
+}
+
+export function toGpx(points, { name = 'Trip Group' } = {}) {
+  const wpts = points.map(p => `<wpt lat="${p.lat}" lon="${p.lng}"><time>${iso(p.t)}</time><name>${xmlEsc(pointTitle(p))}</name>`
+    + (p.text ? `<desc>${xmlEsc(p.text)}</desc>` : '') + `</wpt>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Trip Group" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${xmlEsc(name)}</name></metadata>\n${wpts}\n</gpx>\n`;
+}
+
+// ---------- import ----------
+const unXml = s => String(s ?? '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&amp;/g, '&');
+const tag = (block, name) => { const m = block.match(new RegExp(`<(?:\\w+:)?${name}\\b[^>]*>([\\s\\S]*?)</(?:\\w+:)?${name}>`, 'i')); return m ? unXml(m[1]).trim() : ''; };
+// Only well-known HTML tags are removed, so plain text like "<у реки>" survives.
+const stripHtml = s => s.replace(/<br\s*\/?>/gi, '\n').replace(/<\/?(?:p|div)\b[^>]*>/gi, '\n').replace(/<img\b[^>]*>/gi, '')
+  .replace(/<\/?(?:a|b|i|u|em|strong|span|font|small|h[1-6]|ul|ol|li|table|tr|td|th|tbody)\b[^>]*>/gi, '')
+  .replace(/&nbsp;/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+const imgSrcs = s => [...s.matchAll(/<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi)].map(m => m[1]);
+const time = s => { const t = Date.parse(s); return Number.isFinite(t) ? t : null; };
+const okLatLng = (lat, lng) => Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+
+/** → [{ lat, lng, name, desc, t|null, images: [src…] }] — only point placemarks / waypoints. */
+export function parseKml(text) {
+  const out = [];
+  for (const m of text.matchAll(/<(?:\w+:)?Placemark\b[^>]*>([\s\S]*?)<\/(?:\w+:)?Placemark>/gi)) {
+    const b = m[1];
+    const pt = b.match(/<(?:\w+:)?Point\b[^>]*>[\s\S]*?<(?:\w+:)?coordinates>\s*([^<]+?)\s*<\/(?:\w+:)?coordinates>/i);
+    if (!pt) continue;
+    const [lng, lat] = pt[1].trim().split(/[\s,]+/).map(Number);
+    if (!okLatLng(lat, lng)) continue;
+    const rawDesc = tag(b, 'description');
+    out.push({ lat, lng, name: tag(b, 'name'), desc: stripHtml(rawDesc), images: imgSrcs(rawDesc), t: time(tag(b, 'when')) });
+  }
+  return out;
+}
+export function parseGpx(text) {
+  const out = [];
+  for (const m of text.matchAll(/<(?:\w+:)?wpt\b([^>]*)>([\s\S]*?)<\/(?:\w+:)?wpt>/gi)) {
+    const lat = Number((m[1].match(/\blat\s*=\s*["']([^"']+)/) || [])[1]);
+    const lng = Number((m[1].match(/\blon\s*=\s*["']([^"']+)/) || [])[1]);
+    if (!okLatLng(lat, lng)) continue;
+    out.push({ lat, lng, name: tag(m[2], 'name'), desc: stripHtml(tag(m[2], 'desc') || tag(m[2], 'cmt')), images: [], t: time(tag(m[2], 'time')) });
+  }
+  return out;
+}
+
+/** Text of an imported point: original name on the first line, then the description (max 500). */
+export function importText(item) {
+  return [item.name, item.desc].filter(Boolean).join('\n').slice(0, 500);
+}
+
+// ---------- KMZ (zip) ----------
+let jszip = null;
+export function loadJSZip() {
+  if (globalThis.JSZip) return Promise.resolve(globalThis.JSZip);
+  if (!jszip) jszip = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+    s.onload = () => res(globalThis.JSZip); s.onerror = () => { jszip = null; rej(new Error('JSZip load failed')); };
+    document.head.append(s);
+  });
+  return jszip;
+}
+/** files: { 'doc.kml': string, 'files/x.jpg': Uint8Array } → Blob */
+export async function makeZip(files) {
+  const Z = await loadJSZip(); const z = new Z();
+  for (const [n, d] of Object.entries(files)) z.file(n, d);
+  return z.generateAsync({ type: 'blob', mimeType: 'application/vnd.google-earth.kmz' });
+}
+/** → { kml: string, file(path) → Promise<Blob|null> } */
+export async function readKmz(blob) {
+  const Z = await loadJSZip(); const z = await Z.loadAsync(blob);
+  const kmlName = Object.keys(z.files).find(n => /(^|\/)doc\.kml$/i.test(n)) || Object.keys(z.files).find(n => /\.kml$/i.test(n));
+  if (!kmlName) throw new Error('no KML in KMZ');
+  const base = kmlName.includes('/') ? kmlName.slice(0, kmlName.lastIndexOf('/') + 1) : '';
+  return {
+    kml: await z.file(kmlName).async('string'),
+    async file(src) {
+      const clean = decodeURIComponent(src.replace(/^\.\//, ''));
+      const f = z.file(base + clean) || z.file(clean);
+      return f ? f.async('blob') : null;
+    },
+  };
+}
