@@ -13,7 +13,7 @@ v0.8.0 live (+ слои карты: OSM / OpenTopoMap / спутник Esri / г
 v0.1.0 этапа 1 выложена (CI_PASS, run 43708400853): вход Google/ник, группы, приглашение ссылка+QR, карта OSM с участниками, затухающие треки, настройки. Правила БД опубликованы владельцем 2026-11-15. Ждём телефонную проверку вдвоём.
 
 ## Ждём от владельца
-- По желанию: бесплатный ключ CARTO → Firestore config/maps, поле cartoKey (слой «Схема как Google»). Для Esri по условиям нужен бесплатный аккаунт ArcGIS (без карты).
+- По желанию: бесплатный ключ CARTO → Firestore config/maps, поле cartoKey (слой «Схема как Google»). Аккаунт ArcGIS (Public) владелец завёл 2026-11-16 — условия Esri соблюдены.
 
 - Firebase `tripgroup` (Spark) готов: Auth Google+Anonymous, RTDB europe-west1, Firestore europe-west3, web app, Hosting, ключ деплоя в секрете GitHub. Деплой live при push в main (public/, firebase.json) — CI_PASS + PHONE_PASS (Android, владелец) 2026-11-15, run 43707531222.
 - Позже (этап 3): решение о плане Blaze для хранения фото/видео (Storage без Blaze больше не работает).
