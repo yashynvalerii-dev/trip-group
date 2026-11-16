@@ -6,14 +6,15 @@ import { compressPhoto } from './photo.js';
 import { parseCoordinateText } from './coords.js';
 import * as pm from './points-manager.js';
 import * as routes from './routes.js';
+import { layerDefs } from './layers.js';
 
-export const VERSION = '0.7.0';
+export const VERSION = '0.8.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 // ---------- settings (per device) ----------
 const settings = (() => {
-  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true, recAlt: false };
+  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true, recAlt: false, layer: 'osm' };
   try { return { ...d, ...JSON.parse(localStorage.getItem('tg.settings') || '{}') }; } catch { return d; }
 })();
 function saveSettings() { try { localStorage.setItem('tg.settings', JSON.stringify(settings)); } catch {} }
@@ -173,9 +174,8 @@ function openMap() {
   $('#g-name').textContent = group.name;
   if (!map) {
     map = L.map('map', { zoomControl: false, attributionControl: true }).setView([50.98, 11.03], 13);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(map);
+    setBaseLayer(settings.layer);
+    cloud.getMapConfig().then(cfg => { mapCfg = cfg; renderLayerList(); if (settings.layer === 'carto') setBaseLayer('carto'); });
     map.on('contextmenu', e => { if (!pickReturn && !routes.isDrawing()) openPointDialog({ lat: e.latlng.lat, lng: e.latlng.lng, src: 'map' }); });
     map.on('popupopen', e => {
       e.popup.getElement()?.querySelectorAll('[data-photo]').forEach(img => { img.onclick = () => showPhoto(img.dataset.photo, img.src); });
@@ -448,6 +448,27 @@ async function addDraftPhotos(files) {
 // ---------- pick a location on the map ----------
 let pickReturn = null;
 let routesReady = false;
+let mapCfg = {}, baseLayer = null;
+function setBaseLayer(id) {
+  const defs = layerDefs(mapCfg);
+  const def = defs.find(d => d.id === id) || defs[0];
+  baseLayer?.remove();
+  baseLayer = def.make().addTo(map);
+  if (baseLayer.bringToBack) baseLayer.bringToBack();
+  settings.layer = def.id; saveSettings(); renderLayerList();
+  dlog('layer', { id: def.id });
+}
+function renderLayerList() {
+  const box = $('#layers-list'); if (!box) return;
+  box.innerHTML = '';
+  for (const d of layerDefs(mapCfg)) {
+    const b = document.createElement('button');
+    b.className = 'btn small' + (d.id === settings.layer ? ' active' : '');
+    b.textContent = `${t('layer_' + d.id)} · ${d.label}`;
+    b.onclick = () => { setBaseLayer(d.id); $('#panel-layers').classList.add('hidden'); };
+    box.append(b);
+  }
+}
 function routesCtx() {
   return {
     map, get group() { return group; }, get user() { return user; }, settings, t, esc, toast, errText, dlog, cloud, PALETTE, dateTime,
@@ -523,7 +544,7 @@ function stopGps() {
 
 // ---------- panels & invite ----------
 function togglePanel(id) {
-  for (const p of ['#panel-members', '#panel-settings']) $(p).classList.toggle('hidden', p !== id || !$(p).classList.contains('hidden'));
+  for (const p of ['#panel-members', '#panel-settings', '#panel-layers']) $(p).classList.toggle('hidden', p !== id || !$(p).classList.contains('hidden'));
 }
 function inviteLink() { return `${location.origin}/?g=${group.id}`; }
 
@@ -531,6 +552,7 @@ function setupMap() {
   $('#btn-back').onclick = () => { history.replaceState(null, '', '/'); showHome(); };
   $('#btn-members').onclick = () => togglePanel('#panel-members');
   $('#btn-settings').onclick = () => togglePanel('#panel-settings');
+  $('#btn-layers').onclick = () => { renderLayerList(); togglePanel('#panel-layers'); };
   $$('[data-close]').forEach(b => b.onclick = () => b.closest('.panel, .modal').classList.add('hidden'));
   $('#btn-point').onclick = () => openPointDialog(null);
   $('#btn-pm').onclick = () => { togglePanel(null); pm.open(); };

@@ -143,6 +143,12 @@ service cloud.firestore {
         && d.body is string && d.body.size() > 0 && d.body.size() <= 100000;
     }
 
+    // Public config written only in the console (e.g. config/maps.cartoKey — a public, domain-restricted key).
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
     match /access/{doc} {
       allow read, write: if false;            // console only
     }

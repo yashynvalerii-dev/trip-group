@@ -98,6 +98,12 @@ await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'routes', 'R2')));
 await assertSucceeds(setDoc(doc(a2, 'users', 'U2', 'groups', G), { name: 'Trip', joinedAt: 1 }));
 await assertFails(getDocs(collection(a3, 'users', 'U2', 'groups')));
 
+// ---- config ----
+await env.withSecurityRulesDisabled(async cx => { await setDoc(doc(cx.firestore(), 'config', 'maps'), { cartoKey: 'k' }); });
+await assertSucceeds(getDoc(doc(a2, 'config', 'maps')));
+await assertFails(getDoc(doc(nobody, 'config', 'maps')));
+await assertFails(setDoc(doc(owner, 'config', 'maps'), { cartoKey: 'x' }));
+
 // ---- diag reports ----
 const H = 'a'.repeat(64);
 const root = (uid, o = {}) => ({ schema: 'TRIPGROUP_DIAG_V1', ownerUid: uid, status: 'OPEN', uploadedSeq: 10, partCount: 1, chainSha256: H, ...o });

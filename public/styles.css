@@ -116,3 +116,5 @@ textarea { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; border-
 .tabs { display: flex; gap: 6px; align-items: center; }
 .pm-kind { width: 48px; text-align: center; font-size: 26px; flex: none; }
 .pm-item.dim { opacity: .5; }
+.layers { display: grid; gap: 8px; }
+.layers .btn { text-align: left; }

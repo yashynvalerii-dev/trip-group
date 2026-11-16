@@ -102,6 +102,13 @@ export function watchMembers(code, cb) {
     e => warn('members', e));
 }
 
+// ---------- owner-managed public config (map keys etc.) ----------
+export async function getMapConfig() {
+  const { doc, getDoc } = fb.m;
+  try { const s = await getDoc(doc(fb.db, 'config', 'maps')); return s.exists() ? s.data() : {}; }
+  catch (e) { warn('config', e); return {}; }
+}
+
 // ---------- points ----------
 /** Point + its photos in one atomic batch. photos: [{ full: Uint8Array, thumb: dataURL, w, h }] */
 export async function addPoint(code, user, p, photos = []) {
