@@ -8,11 +8,30 @@ let errorSink = () => {};
 export function setErrorSink(fn) { errorSink = fn; }
 function warn(where, e) { console.warn(where, e?.code, e?.message); errorSink(where, e); }
 
+/** Wait for the server, but not forever: offline writes are already applied locally (and persisted),
+ *  so after `ms` we report 'queued'. A later failure is reported to the error sink. */
+export function queued(promise, where = 'write', ms = 1500) {
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const timer = setTimeout(() => { if (!done) { done = true; resolve('queued'); } }, ms);
+    promise.then(v => { if (!done) { done = true; clearTimeout(timer); resolve(v ?? 'ok'); } },
+      e => { if (!done) { done = true; clearTimeout(timer); reject(e); } else warn(where, e); });
+  });
+}
+
 export async function initCloud() {
   if (fb) return fb;
-  const res = await fetch('/__/firebase/init.json', { cache: 'no-store' });
-  if (!res.ok) throw new Error('init.json ' + res.status);
-  const c = await res.json();
+  // Offline start: the last good config is kept on the device (the service worker never touches /__/*).
+  let c = null;
+  try {
+    const res = await fetch('/__/firebase/init.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('init.json ' + res.status);
+    c = await res.json();
+    try { localStorage.setItem('tg.fbcfg', JSON.stringify(c)); } catch {}
+  } catch (e) {
+    try { c = JSON.parse(localStorage.getItem('tg.fbcfg') || 'null'); } catch {}
+    if (!c) throw e;
+  }
   if (c.projectId !== 'tripgroup' || !c.apiKey || !c.authDomain) throw new Error('Firebase not configured');
   if (!c.databaseURL) c.databaseURL = 'https://tripgroup-default-rtdb.europe-west1.firebasedatabase.app';
   const [appM, authM, fsM, dbM] = await Promise.all([
@@ -22,7 +41,11 @@ export async function initCloud() {
     import(`${SDK}/firebase-database.js`),
   ]);
   const app = appM.initializeApp(c); // authDomain left as served (see dev-hub guide, error 3)
-  fb = { app, auth: authM.getAuth(app), db: fsM.getFirestore(app), rtdb: dbM.getDatabase(app),
+  // Persistent Firestore cache: data visible offline, offline writes survive a page reload.
+  let db;
+  try { db = fsM.initializeFirestore(app, { localCache: fsM.persistentLocalCache({ tabManager: fsM.persistentMultipleTabManager() }) }); }
+  catch { db = fsM.getFirestore(app); }
+  fb = { app, auth: authM.getAuth(app), db, rtdb: dbM.getDatabase(app),
          // Firestore and Realtime Database export some functions with the same name (serverTimestamp, query,
          // startAt…): the RTDB ones win in `m`; Firestore-only code uses fsServerTimestamp.
          m: { ...authM, ...fsM, ...dbM, rtRef: dbM.ref, rtSet: dbM.set, rtGet: dbM.get, fsServerTimestamp: fsM.serverTimestamp } };
@@ -66,19 +89,23 @@ export async function getGroup(code) {
 }
 
 export async function joinGroup(user, code, profile) {
-  const { doc, setDoc, fsServerTimestamp: serverTimestamp } = fb.m;
+  const { doc, setDoc, getDoc, fsServerTimestamp: serverTimestamp } = fb.m;
   const g = await getGroup(code);
   if (!g) return null;
-  await setDoc(doc(fb.db, 'groups', code, 'members', user.uid), { ...profile, joinedAt: serverTimestamp() });
-  await setDoc(doc(fb.db, 'users', user.uid, 'groups', code), { name: g.name, joinedAt: serverTimestamp() });
-  await fb.m.rtSet(fb.m.rtRef(fb.rtdb, `mem/${code}/${user.uid}`), true);
+  let member = false;
+  try { member = (await getDoc(doc(fb.db, 'groups', code, 'members', user.uid))).exists(); } catch {}
+  if (!member) {
+    await queued(setDoc(doc(fb.db, 'groups', code, 'members', user.uid), { ...profile, joinedAt: serverTimestamp() }), 'join');
+    await queued(setDoc(doc(fb.db, 'users', user.uid, 'groups', code), { name: g.name, joinedAt: serverTimestamp() }), 'join');
+  }
+  await queued(fb.m.rtSet(fb.m.rtRef(fb.rtdb, `mem/${code}/${user.uid}`), true), 'join');
   return g;
 }
 
 /** Own track colour, visible to the whole group (null = automatic). */
 export async function setMemberColor(user, code, color) {
   const { doc, updateDoc } = fb.m;
-  await updateDoc(doc(fb.db, 'groups', code, 'members', user.uid), { color: color || null });
+  await queued(updateDoc(doc(fb.db, 'groups', code, 'members', user.uid), { color: color || null }), 'color');
 }
 
 export async function leaveGroup(user, code) {
@@ -126,8 +153,7 @@ export async function addPoint(code, user, p, photos = []) {
     authorUid: user.uid, authorName: p.authorName.slice(0, 24), emoji: p.emoji, text: p.text.slice(0, 500),
     lat: round(p.lat), lng: round(p.lng), t: Date.now(), createdAt: fsServerTimestamp(), media,
   });
-  await b.commit();
-  return pref.id;
+  return queued(b.commit(), 'pointAdd');
 }
 /** Edit: emoji/text/position, keep some photos, add new ones, delete removed ones — one batch. */
 export async function updatePoint(code, user, point, { emoji, text, lat, lng, keep = [], add = [] }) {
@@ -145,7 +171,7 @@ export async function updatePoint(code, user, point, { emoji, text, lat, lng, ke
   b.update(doc(fb.db, 'groups', code, 'points', point.id), {
     emoji, text: text.slice(0, 500), lat: round(lat), lng: round(lng), media, editedBy: user.uid, editedAt: fsServerTimestamp(),
   });
-  await b.commit();
+  return queued(b.commit(), 'pointEdit');
 }
 
 /** Import many points: items [{lat,lng,text,t,photos:[]}]; batches stay below Firestore's 500 writes. */
@@ -184,7 +210,7 @@ export async function deletePoint(code, point) {
   const b = writeBatch(fb.db);
   for (const m of point.media || []) b.delete(doc(fb.db, 'groups', code, 'media', m.id));
   b.delete(doc(fb.db, 'groups', code, 'points', point.id));
-  return b.commit();
+  return queued(b.commit(), 'pointDel');
 }
 /** Full-size photo as an object URL. */
 export async function loadPhoto(code, id) {
@@ -196,8 +222,8 @@ export async function loadPhoto(code, id) {
 }
 export function watchPoints(code, cb) {
   const { collection, onSnapshot } = fb.m;
-  return onSnapshot(collection(fb.db, 'groups', code, 'points'),
-    s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => warn('points', e));
+  return onSnapshot(collection(fb.db, 'groups', code, 'points'), { includeMetadataChanges: true },
+    s => cb(s.docs.map(d => ({ id: d.id, ...d.data() })), s.docs.filter(d => d.metadata.hasPendingWrites).length), e => warn('points', e));
 }
 
 // ---------- routes (drawn) & recorded tracks ----------
@@ -208,11 +234,12 @@ const cleanPts = pts => pts.map(p => {
   return o;
 });
 export async function addRoute(code, user, r) {
-  const { collection, addDoc, fsServerTimestamp } = fb.m;
-  const ref = await addDoc(collection(fb.db, 'groups', code, 'routes'), {
+  const { collection, doc, setDoc, fsServerTimestamp } = fb.m;
+  const ref = doc(collection(fb.db, 'groups', code, 'routes'));
+  await queued(setDoc(ref, {
     kind: r.kind, authorUid: user.uid, authorName: r.authorName.slice(0, 24), name: (r.name || '').slice(0, 60), color: r.color,
     pts: cleanPts(r.pts), t: Math.round(r.t || Date.now()), dist: Math.round(r.dist || 0), dur: Math.round(r.dur || 0), createdAt: fsServerTimestamp(),
-  });
+  }), 'routeAdd');
   return ref.id;
 }
 export async function updateRoute(code, user, id, patch) {
@@ -221,24 +248,44 @@ export async function updateRoute(code, user, id, patch) {
   if ('name' in patch) o.name = (patch.name || '').slice(0, 60);
   if ('color' in patch) o.color = patch.color;
   if ('pts' in patch) { o.pts = cleanPts(patch.pts); o.dist = Math.round(patch.dist || 0); }
-  return updateDoc(doc(fb.db, 'groups', code, 'routes', id), o);
+  return queued(updateDoc(doc(fb.db, 'groups', code, 'routes', id), o), 'routeEdit');
 }
 export function deleteRoute(code, id) {
   const { doc, deleteDoc } = fb.m;
-  return deleteDoc(doc(fb.db, 'groups', code, 'routes', id));
+  return queued(deleteDoc(doc(fb.db, 'groups', code, 'routes', id)), 'routeDel');
 }
 export function watchRoutes(code, cb) {
   const { collection, onSnapshot } = fb.m;
-  return onSnapshot(collection(fb.db, 'groups', code, 'routes'),
-    s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => warn('routes', e));
+  return onSnapshot(collection(fb.db, 'groups', code, 'routes'), { includeMetadataChanges: true },
+    s => cb(s.docs.map(d => ({ id: d.id, ...d.data() })), s.docs.filter(d => d.metadata.hasPendingWrites).length), e => warn('routes', e));
 }
 
 // ---------- positions & tracks ----------
+// Track points go through a queue kept on the device: a point written while offline survives a reload.
+const QKEY = 'tg.trkq', QMAX = 5000;
+const loadQ = () => { try { return JSON.parse(localStorage.getItem(QKEY) || '[]'); } catch { return []; } };
+const saveQ = q => { try { localStorage.setItem(QKEY, JSON.stringify(q.slice(-QMAX))); } catch {} };
+let trkQ = null;
+const q = () => (trkQ ??= loadQ());
+function writeTrack(item) {
+  const { rtRef, rtSet } = fb.m;
+  rtSet(rtRef(fb.rtdb, item.path), item.val)
+    .then(() => dropQ(item.path))
+    .catch(e => { if (/permission/i.test(e?.code || e?.message || '')) dropQ(item.path); else warn('trk', e); });
+}
+function dropQ(path) { trkQ = q().filter(x => x.path !== path); saveQ(trkQ); }
+export function pendingTrack() { return q().length; }
+/** Re-send queued track points (after a reload). Already stored points are refused by the rules and dropped. */
+export function replayTrackQueue(uid) { for (const it of q().filter(x => x.uid === uid)) writeTrack(it); }
+
 export function sendPosition(code, uid, fix) {
   const { rtRef, rtSet, push } = fb.m;
   const p = { lat: round(fix.lat), lng: round(fix.lng), acc: Math.round(fix.acc || 0), t: fix.t };
   rtSet(rtRef(fb.rtdb, `pos/${code}/${uid}`), p).catch(e => warn('pos', e));
-  push(rtRef(fb.rtdb, `trk/${code}/${uid}`), { lat: p.lat, lng: p.lng, t: p.t }).catch(e => warn('trk', e));
+  const key = push(rtRef(fb.rtdb, `trk/${code}/${uid}`)).key;
+  const item = { uid, path: `trk/${code}/${uid}/${key}`, val: { lat: p.lat, lng: p.lng, t: p.t } };
+  trkQ = [...q(), item]; saveQ(trkQ);
+  writeTrack(item);
 }
 const round = x => Math.round(x * 1e6) / 1e6;
 

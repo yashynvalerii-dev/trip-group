@@ -8,7 +8,7 @@ import * as pm from './points-manager.js';
 import * as routes from './routes.js';
 import { layerDefs } from './layers.js';
 
-export const VERSION = '0.8.0';
+export const VERSION = '0.9.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -207,18 +207,21 @@ function openMap() {
     for (const uid of Object.keys(members)) subscribeTrack(uid);
     renderAll();
   }));
-  unsub.push(cloud.watchPoints(group.id, list => {
+  unsub.push(cloud.watchPoints(group.id, (list, pending) => {
+    pendPoints = pending; renderStatus();
     points = Object.fromEntries(list.map(p => [p.id, p])); renderPoints(); pm.refresh();
     $('#pm-n').textContent = list.length ? ` ${list.length}` : '';
   }));
   if (!routesReady) { routes.init(routesCtx()); routesReady = true; }
-  unsub.push(cloud.watchRoutes(group.id, list => { routes.setRoutes(list); pm.refresh(); }));
+  unsub.push(cloud.watchRoutes(group.id, (list, pending) => { pendRoutes = pending; renderStatus(); routes.setRoutes(list); pm.refresh(); }));
+  cloud.replayTrackQueue(user.uid);
   setTimeout(() => routes.resumeIfAny(), 800);
   unsub.push(cloud.watchPositions(group.id, p => { positions = p; renderAll(); if (!fittedOnce) fitAll(); }));
   unsub.push(cloud.watchConnection(c => { connected = c; dlog('conn', { on: c }); renderStatus(); }));
   startGps();
   requestWake();
   unsub.push((() => { const i = setInterval(renderAll, 15000); return () => clearInterval(i); })());
+  unsub.push((() => { const i = setInterval(renderStatus, 5000); return () => clearInterval(i); })());
 }
 
 function closeGroup(reason = 'close') {
@@ -320,6 +323,8 @@ function renderStatus() {
   else if (gpsState === 'coarse') msg = `${t('gpsCoarse')} · ±${Math.round(myFix?.acc || 0)} m`;
   else if (gpsState === 'ok') msg = `${t('sending')} · ±${Math.round(myFix?.acc || 0)} m${wakeLock && !wakeLock.released ? ' · ☀' : ''}`;
   if (!connected) { msg = t('offline'); bad = true; }
+  const pend = pendPoints + pendRoutes + (cloud.pendingTrack?.() || 0);
+  if (pend) msg += ` · ⏳ ${pend} ${t('pending')}`;
   el.textContent = msg; el.classList.toggle('bad', bad);
 }
 
@@ -402,11 +407,13 @@ async function savePoint() {
   const btn = $('#btn-pt-save'); btn.disabled = true;
   try {
     if (d.mode === 'edit') {
-      await cloud.updatePoint(group.id, user, points[d.id], { emoji, text, lat: d.lat, lng: d.lng, keep: d.keep, add: draftPhotos });
+      const r = await cloud.updatePoint(group.id, user, points[d.id], { emoji, text, lat: d.lat, lng: d.lng, keep: d.keep, add: draftPhotos });
+      if (r === 'queued') toast(t('savedQueued'));
       dlog('pointEdit', { src: d.src, photosKept: d.keep.length, photosAdded: draftPhotos.length });
     } else {
       const me = members[user.uid];
-      await cloud.addPoint(group.id, user, { lat: d.lat, lng: d.lng, emoji, text, authorName: me?.name || (await myProfile()).name }, draftPhotos);
+      const r = await cloud.addPoint(group.id, user, { lat: d.lat, lng: d.lng, emoji, text, authorName: me?.name || (await myProfile()).name }, draftPhotos);
+      if (r === 'queued') toast(t('savedQueued'));
       dlog('pointAdd', { src: d.src, textLen: text.length, custom: !!custom, photos: draftPhotos.length,
         kb: draftPhotos.map(p => Math.round(p.full.length / 1024)) });
     }
@@ -448,6 +455,7 @@ async function addDraftPhotos(files) {
 // ---------- pick a location on the map ----------
 let pickReturn = null;
 let routesReady = false;
+let pendPoints = 0, pendRoutes = 0;
 let mapCfg = {}, baseLayer = null;
 function setBaseLayer(id) {
   const defs = layerDefs(mapCfg);
