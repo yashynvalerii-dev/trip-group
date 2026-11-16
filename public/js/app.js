@@ -3,13 +3,13 @@ import { distance, shouldSend, makeCode, isCode, trackSegments, isStale, ageMinu
 import * as cloud from './cloud.js';
 import { createReporter } from './diag.js';
 
-export const VERSION = '0.3.1';
+export const VERSION = '0.3.2';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 // ---------- settings (per device) ----------
 const settings = (() => {
-  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true };
+  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true };
   try { return { ...d, ...JSON.parse(localStorage.getItem('tg.settings') || '{}') }; } catch { return d; }
 })();
 function saveSettings() { try { localStorage.setItem('tg.settings', JSON.stringify(settings)); } catch {} }
@@ -248,6 +248,7 @@ function renderAll() {
       const dash = { solid: null, dashed: `${w * 3} ${w * 2}`, dotted: `1 ${w * 2}` }[settings.trackStyle] ?? null;
       const gapDash = settings.trackStyle === 'solid' ? `${w * 1.5} ${w * 2}` : `1 ${w * 4}`;
       for (const s of trackSegments(tracks[uid], now, { tailMs: settings.tailMs, maxAccM: settings.maxAccM })) {
+        if (s.gap && !settings.joinGaps) continue;   // app was minimised: no connecting line
         L.polyline([[s.a.lat, s.a.lng], [s.b.lat, s.b.lng]], {
           color, weight: w, opacity: (settings.trackFade ? s.opacity : 1) * settings.trackOpacity,
           dashArray: s.gap ? gapDash : dash, lineCap: settings.trackStyle === 'dotted' ? 'round' : 'butt', interactive: false,
@@ -399,6 +400,8 @@ function setupMap() {
   wd.onchange = () => { settings.trackWidth = +wd.value; saveSettings(); renderAll(); };
   const ts = $('#sel-style'); ts.value = settings.trackStyle;
   ts.onchange = () => { settings.trackStyle = ts.value; saveSettings(); renderAll(); };
+  const jg = $('#chk-gaps'); jg.checked = settings.joinGaps;
+  jg.onchange = () => { settings.joinGaps = jg.checked; saveSettings(); renderAll(); };
   const fd = $('#chk-fade'); fd.checked = settings.trackFade;
   fd.onchange = () => { settings.trackFade = fd.checked; saveSettings(); renderAll(); };
   const wk = $('#chk-wake'); wk.checked = settings.wake;
