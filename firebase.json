@@ -17,11 +17,11 @@
         ]
       },
       {
-        "source": "/index.html",
+        "source": "**/*.@(html|js|css|json)",
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "no-cache, must-revalidate"
+            "value": "no-cache"
           }
         ]
       },
@@ -30,7 +30,7 @@
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "no-cache, must-revalidate"
+            "value": "no-cache"
           }
         ]
       }

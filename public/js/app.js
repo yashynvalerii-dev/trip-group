@@ -6,7 +6,7 @@ import { compressPhoto } from './photo.js';
 import { parseCoordinateText } from './coords.js';
 import * as pm from './points-manager.js';
 
-export const VERSION = '0.6.1';
+export const VERSION = '0.6.2';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
