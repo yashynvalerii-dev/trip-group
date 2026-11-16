@@ -75,6 +75,25 @@ await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'media', 'M1')));           
 await assertSucceeds(setDoc(doc(a2, 'groups', G, 'media', 'M5'), ph('U2')));                              // organizer adds photo to P9
 await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'media', 'M5')));                                    // point author removes it
 
+// ---- routes (members: U2 organizer, U3) ----
+const rt = (uid, o = {}) => ({ kind: 'drawn', authorUid: uid, authorName: 'n', name: 'r', color: '#1e88e5',
+  pts: [{ lat: 50, lng: 11 }, { lat: 50.1, lng: 11.1 }], t: 1, dist: 100, dur: 0, createdAt: 1, ...o });
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'routes', 'R1'), rt('U3')));
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'routes', 'R2'), rt('U3', { kind: 'rec', dur: 60000 })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'routes', 'R3'), rt('U3', { pts: [{ lat: 1, lng: 1 }] })));     // ≥ 2 points
+await assertFails(setDoc(doc(a3, 'groups', G, 'routes', 'R4'), rt('U3', { color: 'red' })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'routes', 'R5'), rt('U3', { kind: 'other' })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'routes', 'R6'), rt('U2')));                                    // own uid only
+await assertFails(setDoc(doc(org, 'groups', G, 'routes', 'R7'), rt('U1')));                                   // not a member
+await assertSucceeds(getDocs(collection(a2, 'groups', G, 'routes')));
+await assertFails(getDocs(collection(org, 'groups', G, 'routes')));
+await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'routes', 'R1'), { name: 'Круг', editedBy: 'U3', editedAt: 2 }));
+await assertSucceeds(updateDoc(doc(a2, 'groups', G, 'routes', 'R1'), { color: '#e53935', editedBy: 'U2', editedAt: 3 }));   // organizer
+await assertFails(updateDoc(doc(a3, 'groups', G, 'routes', 'R1'), { kind: 'rec', editedBy: 'U3' }));
+await assertFails(updateDoc(doc(a3, 'groups', G, 'routes', 'R1'), { name: 'x' }));                           // editedBy missing
+await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'routes', 'R1')));
+await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'routes', 'R2')));
+
 // ---- my groups ----
 await assertSucceeds(setDoc(doc(a2, 'users', 'U2', 'groups', G), { name: 'Trip', joinedAt: 1 }));
 await assertFails(getDocs(collection(a3, 'users', 'U2', 'groups')));

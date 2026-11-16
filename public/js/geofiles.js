@@ -105,3 +105,54 @@ export async function readKmz(blob) {
     },
   };
 }
+
+// ---------- routes (drawn) and recorded tracks ----------
+const routeName = r => r.name || (r.kind === 'rec' ? 'Track' : 'Route');
+
+export function routesToKml(routes, { name = 'Trip Group' } = {}) {
+  const color = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return 'ff1e88e5'; const h = m[1]; return `ff${h.slice(4, 6)}${h.slice(2, 4)}${h.slice(0, 2)}`; };
+  const marks = routes.map(r => `<Placemark><name>${xmlEsc(routeName(r))}</name><description>${xmlEsc(`${r.authorName} · ${fmt(r.t)}`)}</description>`
+    + `<Style><LineStyle><color>${color(r.color)}</color><width>4</width></LineStyle></Style>`
+    + `<LineString><tessellate>1</tessellate><coordinates>${r.pts.map(p => `${p.lng},${p.lat},${Number.isFinite(p.alt) ? p.alt : 0}`).join(' ')}</coordinates></LineString></Placemark>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xmlEsc(name)}</name>\n${marks}\n</Document></kml>\n`;
+}
+
+export function routesToGpx(routes, { name = 'Trip Group' } = {}) {
+  const pt = (tagName, p) => `<${tagName} lat="${p.lat}" lon="${p.lng}">${Number.isFinite(p.alt) ? `<ele>${p.alt}</ele>` : ''}${p.t ? `<time>${iso(p.t)}</time>` : ''}</${tagName}>`;
+  const body = routes.map(r => r.kind === 'rec'
+    ? `<trk><name>${xmlEsc(routeName(r))}</name><trkseg>${r.pts.map(p => pt('trkpt', p)).join('')}</trkseg></trk>`
+    : `<rte><name>${xmlEsc(routeName(r))}</name>${r.pts.map(p => pt('rtept', p)).join('')}</rte>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Trip Group" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${xmlEsc(name)}</name></metadata>\n${body}\n</gpx>\n`;
+}
+
+const attrNum = (attrs, n) => Number((attrs.match(new RegExp(`\\b${n}\\s*=\\s*["']([^"']+)`)) || [])[1]);
+
+/** Lines from KML (LineString) or GPX (trk, rte) → [{ name, kind: 'rec'|'drawn', pts: [{lat,lng,alt?,t?}] }] */
+export function parseLines(text) {
+  const out = [];
+  if (/<(?:\w+:)?gpx\b/i.test(text)) {
+    for (const m of text.matchAll(/<(?:\w+:)?trk\b[^>]*>([\s\S]*?)<\/(?:\w+:)?trk>/gi)) {
+      const pts = [...m[1].matchAll(/<(?:\w+:)?trkpt\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?trkpt>)/gi)].map(x => {
+        const p = { lat: attrNum(x[1], 'lat'), lng: attrNum(x[1], 'lon') };
+        const ele = Number(tag(x[2] || '', 'ele')); if (x[2] && Number.isFinite(ele) && tag(x[2], 'ele') !== '') p.alt = ele;
+        const tm = time(tag(x[2] || '', 'time')); if (tm) p.t = tm;
+        return p;
+      }).filter(p => okLatLng(p.lat, p.lng));
+      if (pts.length >= 2) out.push({ name: tag(m[1].replace(/<(?:\w+:)?trkseg[\s\S]*$/i, ''), 'name'), kind: 'rec', pts });
+    }
+    for (const m of text.matchAll(/<(?:\w+:)?rte\b[^>]*>([\s\S]*?)<\/(?:\w+:)?rte>/gi)) {
+      const pts = [...m[1].matchAll(/<(?:\w+:)?rtept\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?rtept>)/gi)]
+        .map(x => ({ lat: attrNum(x[1], 'lat'), lng: attrNum(x[1], 'lon') })).filter(p => okLatLng(p.lat, p.lng));
+      if (pts.length >= 2) out.push({ name: tag(m[1].replace(/<(?:\w+:)?rtept[\s\S]*$/i, ''), 'name'), kind: 'drawn', pts });
+    }
+  } else {
+    for (const m of text.matchAll(/<(?:\w+:)?Placemark\b[^>]*>([\s\S]*?)<\/(?:\w+:)?Placemark>/gi)) {
+      const ls = m[1].match(/<(?:\w+:)?LineString\b[^>]*>[\s\S]*?<(?:\w+:)?coordinates>\s*([\s\S]+?)\s*<\/(?:\w+:)?coordinates>/i);
+      if (!ls) continue;
+      const pts = ls[1].trim().split(/\s+/).map(tok => { const [lng, lat, alt] = tok.split(',').map(Number); const p = { lat, lng }; if (Number.isFinite(alt) && alt !== 0) p.alt = alt; return p; })
+        .filter(p => okLatLng(p.lat, p.lng));
+      if (pts.length >= 2) out.push({ name: tag(m[1], 'name'), kind: pts.length <= 100 ? 'drawn' : 'rec', pts });
+    }
+  }
+  return out;
+}

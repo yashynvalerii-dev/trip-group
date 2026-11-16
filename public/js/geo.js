@@ -88,3 +88,58 @@ export function deviceLabel(ua, model) {
     : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /CriOS|Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '';
   return [model, os, br].filter(Boolean).join(' · ') || 'device';
 }
+
+/** Total length of a polyline in metres. */
+export function pathLength(pts) {
+  let d = 0;
+  for (let i = 1; i < pts.length; i++) d += distance(pts[i - 1], pts[i]);
+  return d;
+}
+
+/** Ascent / descent from points with `alt` (metres), ignoring jitter below `minStep`. */
+export function climb(pts, minStep = 3) {
+  let up = 0, down = 0, ref = null;
+  for (const p of pts) {
+    if (!Number.isFinite(p.alt)) continue;
+    if (ref === null) { ref = p.alt; continue; }
+    const d = p.alt - ref;
+    if (Math.abs(d) >= minStep) { if (d > 0) up += d; else down -= d; ref = p.alt; }
+  }
+  return { up: Math.round(up), down: Math.round(down) };
+}
+
+/** Douglas–Peucker simplification (tolerance in metres), keeps first/last and extra fields. */
+export function simplify(pts, tolM) {
+  if (pts.length < 3) return pts.slice();
+  const lat0 = pts[0].lat * Math.PI / 180, kx = 111320 * Math.cos(lat0), ky = 110540;
+  const xy = pts.map(p => [p.lng * kx, p.lat * ky]);
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop();
+    const [x1, y1] = xy[a], [x2, y2] = xy[b];
+    const dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy || 1e-9;
+    let best = -1, bi = -1;
+    for (let i = a + 1; i < b; i++) {
+      const [x, y] = xy[i];
+      const tt = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / len2));
+      const d = Math.hypot(x - (x1 + tt * dx), y - (y1 + tt * dy));
+      if (d > best) { best = d; bi = i; }
+    }
+    if (best > tolM) { keep[bi] = 1; stack.push([a, bi], [bi, b]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+
+/** Simplify until at most `max` points (raising the tolerance step by step). */
+export function fitPoints(pts, max = 4000) {
+  let out = pts, tol = 1;
+  while (out.length > max && tol < 1000) { out = simplify(pts, tol); tol *= 2; }
+  return out;
+}
+
+/** Recording step: add a fix when it moved at least max(minM, accuracy) from the last kept point. */
+export function recordStep(last, fix, minM = 5) {
+  if (!last) return true;
+  return distance(last, fix) >= Math.max(minM, fix.acc || 0);
+}

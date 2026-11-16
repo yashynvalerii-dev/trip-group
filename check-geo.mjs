@@ -47,3 +47,19 @@ assert.equal(displayName({ nick: '  Лиса ' }), 'Лиса');
 assert.equal(deviceLabel('Mozilla/5.0 (Linux; Android 14) Chrome/130', 'S88Pro'), 'S88Pro · Android · Chrome');
 assert.equal(deviceLabel('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Safari/604', ''), 'iOS · Safari');
 console.log('check-geo OK');
+{
+  const { pathLength, climb, simplify, fitPoints, recordStep } = await import('./public/js/geo.js');
+  const line = Array.from({ length: 101 }, (_, i) => ({ lat: 50 + i * 0.0001, lng: 11 }));
+  assert.ok(Math.abs(pathLength(line) - 1112) < 5, 'about 1.1 km');
+  assert.equal(simplify(line, 1).length, 2, 'straight line → 2 points');
+  const zig = Array.from({ length: 50 }, (_, i) => ({ lat: 50 + i * 0.001, lng: 11 + (i % 2) * 0.001 }));
+  assert.equal(simplify(zig, 5).length, 50, 'zigzag kept');
+  assert.ok(fitPoints(zig, 10).length <= 10);
+  assert.deepEqual(climb([{ alt: 100 }, { alt: 101 }, { alt: 110 }, { alt: 105 }, { alt: 104 }]), { up: 10, down: 5 });
+  assert.deepEqual(climb([{ lat: 1 }]), { up: 0, down: 0 });
+  assert.equal(recordStep(null, { lat: 50, lng: 11 }), true);
+  assert.equal(recordStep({ lat: 50, lng: 11 }, { lat: 50.00003, lng: 11, acc: 4 }), false, '3 m < 5 m');
+  assert.equal(recordStep({ lat: 50, lng: 11 }, { lat: 50.0001, lng: 11, acc: 4 }), true, '11 m');
+  assert.equal(recordStep({ lat: 50, lng: 11 }, { lat: 50.0001, lng: 11, acc: 20 }), false, '11 m < accuracy');
+  console.log('check-geo routes OK');
+}

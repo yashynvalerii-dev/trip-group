@@ -193,6 +193,39 @@ export function watchPoints(code, cb) {
     s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => warn('points', e));
 }
 
+// ---------- routes (drawn) & recorded tracks ----------
+const cleanPts = pts => pts.map(p => {
+  const o = { lat: round(p.lat), lng: round(p.lng) };
+  if (Number.isFinite(p.t)) o.t = Math.round(p.t);
+  if (Number.isFinite(p.alt)) o.alt = Math.round(p.alt * 10) / 10;
+  return o;
+});
+export async function addRoute(code, user, r) {
+  const { collection, addDoc, fsServerTimestamp } = fb.m;
+  const ref = await addDoc(collection(fb.db, 'groups', code, 'routes'), {
+    kind: r.kind, authorUid: user.uid, authorName: r.authorName.slice(0, 24), name: (r.name || '').slice(0, 60), color: r.color,
+    pts: cleanPts(r.pts), t: Math.round(r.t || Date.now()), dist: Math.round(r.dist || 0), dur: Math.round(r.dur || 0), createdAt: fsServerTimestamp(),
+  });
+  return ref.id;
+}
+export async function updateRoute(code, user, id, patch) {
+  const { doc, updateDoc, fsServerTimestamp } = fb.m;
+  const o = { editedBy: user.uid, editedAt: fsServerTimestamp() };
+  if ('name' in patch) o.name = (patch.name || '').slice(0, 60);
+  if ('color' in patch) o.color = patch.color;
+  if ('pts' in patch) { o.pts = cleanPts(patch.pts); o.dist = Math.round(patch.dist || 0); }
+  return updateDoc(doc(fb.db, 'groups', code, 'routes', id), o);
+}
+export function deleteRoute(code, id) {
+  const { doc, deleteDoc } = fb.m;
+  return deleteDoc(doc(fb.db, 'groups', code, 'routes', id));
+}
+export function watchRoutes(code, cb) {
+  const { collection, onSnapshot } = fb.m;
+  return onSnapshot(collection(fb.db, 'groups', code, 'routes'),
+    s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => warn('routes', e));
+}
+
 // ---------- positions & tracks ----------
 export function sendPosition(code, uid, fix) {
   const { rtRef, rtSet, push } = fb.m;

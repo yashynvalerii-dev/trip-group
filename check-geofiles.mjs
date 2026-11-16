@@ -33,3 +33,24 @@ const gx = parseGpx(`<gpx><wpt lon="11.5" lat="50.5"><name>Gipfel</name><cmt>vie
 assert.equal(gx.length, 1); assert.equal(gx[0].desc, 'view');
 assert.ok(pointTitle(pts[1]).startsWith('💧 owl · '));
 console.log('check-geofiles OK');
+{
+  const { routesToKml, routesToGpx, parseLines } = await import('./public/js/geofiles.js');
+  const R = [
+    { kind: 'drawn', name: 'Круг', authorName: 'fox', t: Date.UTC(2026, 10, 16), color: '#e53935', pts: [{ lat: 50, lng: 11 }, { lat: 50.01, lng: 11.01 }, { lat: 50.02, lng: 11 }] },
+    { kind: 'rec', name: 'Трек 1', authorName: 'owl', t: Date.UTC(2026, 10, 16), color: '#1e88e5', pts: [{ lat: 51, lng: 10, alt: 300, t: 1000 }, { lat: 51.001, lng: 10.001, alt: 305, t: 2000 }] },
+  ];
+  const k = parseLines(routesToKml(R));
+  assert.equal(k.length, 2); assert.equal(k[0].name, 'Круг'); assert.equal(k[0].kind, 'drawn'); assert.equal(k[0].pts.length, 3); assert.equal(k[1].pts[0].alt, 300);
+  assert.ok(routesToKml(R).includes('<color>ff3539e5</color>'), 'KML colour is aabbggrr');
+  const g = parseLines(routesToGpx(R));
+  assert.equal(g.length, 2);
+  const rec = g.find(x => x.kind === 'rec'), drawn = g.find(x => x.kind === 'drawn');
+  assert.equal(rec.name, 'Трек 1'); assert.equal(rec.pts[1].alt, 305); assert.equal(rec.pts[1].t, 2000);
+  assert.equal(drawn.name, 'Круг'); assert.equal(drawn.pts.length, 3);
+  // points parsers ignore lines and vice versa
+  assert.equal(parseKml(routesToKml(R)).length, 0);
+  assert.equal(parseLines(toKml(pts)).length, 0);
+  const komoot = `<gpx><trk><name>Tour</name><trkseg><trkpt lat="50.1" lon="11.1"><ele>200</ele></trkpt><trkpt lat="50.2" lon="11.2"/></trkseg><trkseg><trkpt lat="50.3" lon="11.3"></trkpt></trkseg></trk></gpx>`;
+  const kk = parseLines(komoot); assert.equal(kk.length, 1); assert.equal(kk[0].pts.length, 3); assert.equal(kk[0].name, 'Tour');
+  console.log('check-geofiles routes OK');
+}

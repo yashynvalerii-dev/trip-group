@@ -5,14 +5,15 @@ import { createReporter } from './diag.js';
 import { compressPhoto } from './photo.js';
 import { parseCoordinateText } from './coords.js';
 import * as pm from './points-manager.js';
+import * as routes from './routes.js';
 
-export const VERSION = '0.6.2';
+export const VERSION = '0.7.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 // ---------- settings (per device) ----------
 const settings = (() => {
-  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true };
+  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true, recAlt: false };
   try { return { ...d, ...JSON.parse(localStorage.getItem('tg.settings') || '{}') }; } catch { return d; }
 })();
 function saveSettings() { try { localStorage.setItem('tg.settings', JSON.stringify(settings)); } catch {} }
@@ -54,7 +55,8 @@ function applyI18n() {
     o.textContent = o.value === 'Infinity' ? t('tailAll')
       : (+o.value >= 3600000 ? `${+o.value / 3600000} ${t('hours')}` : `${+o.value / 60000} ${t('min')}`);
   });
-  $('#btn-me').title = t('centerMe'); $('#btn-point').title = t('pointHint'); $('#btn-fit').title = t('fitAll');
+  $('#btn-me').title = t('centerMe'); $('#btn-point').title = t('pointHint');
+  $('#btn-draw').title = t('drawRoute'); $('#btn-rec').title = t('recordTrack'); $('#btn-fit').title = t('fitAll');
   $('#loading-text').textContent = t('loading');
   $('#build').textContent = `Trip Group v${VERSION}`;
   $$('.ver').forEach(el => { el.textContent = `v${VERSION}`; });
@@ -174,7 +176,7 @@ function openMap() {
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map);
-    map.on('contextmenu', e => { if (!pickReturn) openPointDialog({ lat: e.latlng.lat, lng: e.latlng.lng, src: 'map' }); });
+    map.on('contextmenu', e => { if (!pickReturn && !routes.isDrawing()) openPointDialog({ lat: e.latlng.lat, lng: e.latlng.lng, src: 'map' }); });
     map.on('popupopen', e => {
       e.popup.getElement()?.querySelectorAll('[data-photo]').forEach(img => { img.onclick = () => showPhoto(img.dataset.photo, img.src); });
       const cp = e.popup.getElement()?.querySelector('[data-copy]');
@@ -209,6 +211,9 @@ function openMap() {
     points = Object.fromEntries(list.map(p => [p.id, p])); renderPoints(); pm.refresh();
     $('#pm-n').textContent = list.length ? ` ${list.length}` : '';
   }));
+  if (!routesReady) { routes.init(routesCtx()); routesReady = true; }
+  unsub.push(cloud.watchRoutes(group.id, list => { routes.setRoutes(list); pm.refresh(); }));
+  setTimeout(() => routes.resumeIfAny(), 800);
   unsub.push(cloud.watchPositions(group.id, p => { positions = p; renderAll(); if (!fittedOnce) fitAll(); }));
   unsub.push(cloud.watchConnection(c => { connected = c; dlog('conn', { on: c }); renderStatus(); }));
   startGps();
@@ -225,6 +230,7 @@ function closeGroup(reason = 'close') {
   if (map) { Object.values(markers).forEach(m => m.remove()); Object.values(trackLayers).forEach(l => l.remove()); }
   markers = {}; trackLayers = {};
   if (map) Object.values(pointMarkers).forEach(m => m.remove());
+  routes.clear();
   points = {}; pointMarkers = {}; $('#pm').classList.add('hidden'); $('#pick').classList.add('hidden'); pickReturn = null;
   group = null; lastSent = null;
 }
@@ -441,6 +447,17 @@ async function addDraftPhotos(files) {
 
 // ---------- pick a location on the map ----------
 let pickReturn = null;
+let routesReady = false;
+function routesCtx() {
+  return {
+    map, get group() { return group; }, get user() { return user; }, settings, t, esc, toast, errText, dlog, cloud, PALETTE, dateTime,
+    canManage: r => r.authorUid === user.uid || group?.organizerUid === user.uid,
+    myName: () => members[user.uid]?.name || displayName({ email: user.email, nick: localStorage.getItem('tg.nick') || '' }),
+    myColor: () => { const mc = members[user.uid]?.color; if (validColor(mc)) return mc;
+      let h = 0; for (const ch of user.uid) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; },
+    closeOverlays: () => { $('#pm').classList.add('hidden'); togglePanel(null); map.closePopup(); },
+  };
+}
 function startPick(onDone) {
   pickReturn = onDone;
   $('#dlg-point').classList.add('hidden'); $('#pm').classList.add('hidden');
@@ -490,6 +507,7 @@ function startGps() {
       move: lastSent ? Math.round(distance(lastSent, fix)) : null, sent: send,
       spd: pos.coords.speed == null ? null : Math.round(pos.coords.speed * 10) / 10 });
     lastFixT = fix.t;
+    if (fix.acc <= settings.maxAccM) routes.onFix(fix, pos.coords.altitude);
     if (send) { cloud.sendPosition(group.id, user.uid, fix); lastSent = fix; }
     renderStatus();
     if (!fittedOnce) fitAll();
@@ -518,8 +536,9 @@ function setupMap() {
   $('#btn-pm').onclick = () => { togglePanel(null); pm.open(); };
   pm.init({
     get points() { return points; }, get user() { return user; }, get group() { return group; }, get myFix() { return myFix?.acc <= settings.maxAccM ? myFix : null; },
-    t, esc, toast, errText, dlog, cloud, PRESET, dateTime, canManage, openPointDialog, showPhoto,
+    t, esc, toast, errText, dlog, cloud, PRESET, PALETTE, dateTime, canManage, openPointDialog, showPhoto,
     myName: () => members[user.uid]?.name || displayName({ email: user.email, nick: localStorage.getItem('tg.nick') || '' }),
+    routes, // routes module (list, stats, focus, toggleHidden, isHidden, editMeta, startDraw, del)
     focusPoint: id => { const p = points[id]; if (!p) return; map.setView([p.lat, p.lng], Math.max(map.getZoom(), 16)); pointMarkers[id]?.openPopup(); },
   });
   $('#pt-gps').onclick = () => {
@@ -612,6 +631,8 @@ function setupMap() {
   jg.onchange = () => { settings.joinGaps = jg.checked; saveSettings(); renderAll(); };
   const fd = $('#chk-fade'); fd.checked = settings.trackFade;
   fd.onchange = () => { settings.trackFade = fd.checked; saveSettings(); renderAll(); };
+  const al = $('#chk-alt'); al.checked = settings.recAlt;
+  al.onchange = () => { settings.recAlt = al.checked; saveSettings(); };
   const wk = $('#chk-wake'); wk.checked = settings.wake;
   wk.onchange = () => { settings.wake = wk.checked; saveSettings(); if (settings.wake) requestWake(); else releaseWake(); renderStatus(); };
   const dg = $('#chk-diag'); dg.checked = settings.diag;
