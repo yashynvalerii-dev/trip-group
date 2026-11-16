@@ -4,7 +4,7 @@ import * as cloud from './cloud.js';
 import { createReporter } from './diag.js';
 import { compressPhoto } from './photo.js';
 
-export const VERSION = '0.5.0';
+export const VERSION = '0.5.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -175,6 +175,13 @@ function openMap() {
     map.on('contextmenu', e => openPointDialog({ lat: e.latlng.lat, lng: e.latlng.lng, fromMap: true }));
     map.on('popupopen', e => {
       e.popup.getElement()?.querySelectorAll('[data-photo]').forEach(img => { img.onclick = () => showPhoto(img.dataset.photo, img.src); });
+      const cp = e.popup.getElement()?.querySelector('[data-copy]');
+      if (cp) cp.onclick = async () => {
+        const txt = cp.dataset.copy;
+        try { await navigator.clipboard.writeText(txt); toast(`${t('copied')}: ${txt}`); }
+        catch { prompt(t('copyCoords'), txt); }
+        dlog('coordsCopy');
+      };
       const b = e.popup.getElement()?.querySelector('[data-del]');
       if (b) b.onclick = async () => {
         if (!confirm(t('deleteConfirm'))) return;
@@ -327,6 +334,8 @@ function renderPoints() {
     const pop = `<div class="pt-pop"><div class="em">${esc(p.emoji)}</div>${p.text ? `<div class="txt">${esc(p.text)}</div>` : ''}`
       + (p.media?.length ? `<div class="thumbs">${p.media.map(m => `<img src="${esc(m.thumb || '')}" data-photo="${esc(m.id)}" alt="">`).join('')}</div>` : '')
       + `<div class="muted small">${esc(p.authorName)} · ${dateTime(p.t)}</div>`
+      + `<div class="row"><button class="btn small" data-copy="${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}">📋 ${t('copyCoords')}</button>`
+      + `<a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(6)},${p.lng.toFixed(6)}">🗺 Google Maps</a></div>`
       + (canDel ? `<button class="btn small danger" data-del="${esc(p.id)}">${t('deletePoint')}</button>` : '') + '</div>';
     if (!pointMarkers[p.id]) pointMarkers[p.id] = L.marker([p.lat, p.lng], { icon, zIndexOffset: -100 }).addTo(map).bindPopup(pop);
     else { pointMarkers[p.id].setIcon(icon); pointMarkers[p.id].setPopupContent(pop); }
