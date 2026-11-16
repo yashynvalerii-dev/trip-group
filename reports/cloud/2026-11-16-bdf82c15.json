@@ -1,0 +1,39 @@
+{
+  "id": "bdf82c15",
+  "date": "2026-11-16",
+  "build": "0.5.0",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": false,
+  "minutes": 1.2,
+  "events": 55,
+  "gps": {
+    "fixes": 39,
+    "sent": 3,
+    "accMedian": 5,
+    "accP90": 19,
+    "accMax": 61,
+    "dtMedianMs": 504,
+    "dtMaxMs": 39399,
+    "gapsOver60s": 0,
+    "movedKm": 0.04
+  },
+  "hidden": 2,
+  "offline": 1,
+  "membersMax": 2,
+  "stop": "close",
+  "errors": {},
+  "types": {
+    "start": 1,
+    "conn": 3,
+    "wake": 6,
+    "members": 1,
+    "fix": 39,
+    "vis": 4,
+    "stop": 1
+  }
+}
