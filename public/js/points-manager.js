@@ -1,6 +1,6 @@
 // Points manager screen: list, filters, sort, selection, edit/delete, import & export (KML/KMZ/GPX).
 import { distance } from './geo.js';
-import { toKml, toGpx, parseKml, parseGpx, readKmz, makeZip, importText, IMPORT_LIMIT, routesToKml, routesToGpx, parseLines } from './geofiles.js';
+import { toKml, toGpx, parseKml, parseGpx, readKmz, makeZip, importFields, pointLabel, IMPORT_LIMIT, routesToKml, routesToGpx, parseLines } from './geofiles.js';
 import { pathLength, fitPoints } from './geo.js';
 import { fmtDist, fmtDur, stats } from './routes.js';
 import { compressPhoto } from './photo.js';
@@ -64,7 +64,7 @@ function visible() {
   const to = f.period === 'yesterday' ? day0 : Infinity;
   const me = c.myFix;
   let list = Object.values(c.points).filter(p =>
-    (!f.q || (p.text || '').toLowerCase().includes(f.q) || (p.authorName || '').toLowerCase().includes(f.q) || p.emoji === f.q)
+    (!f.q || (p.name || '').toLowerCase().includes(f.q) || (p.text || '').toLowerCase().includes(f.q) || (p.authorName || '').toLowerCase().includes(f.q) || p.emoji === f.q)
     && (!f.author || (f.author === 'me' ? p.authorUid === c.user.uid : p.authorUid === f.author))
     && (!f.emoji || p.emoji === f.emoji)
     && (!f.photos || p.media?.length)
@@ -138,7 +138,8 @@ function render() {
     const first = (p.text || '').split('\n')[0];
     li.innerHTML = (selecting ? `<input type="checkbox" class="pm-chk" ${selected.has(p.id) ? 'checked' : ''}>` : '')
       + pic
-      + `<div class="grow pm-body"><div class="pm-title">${esc(p.emoji)} ${esc(p.authorName)} · ${c.dateTime(p.t)}</div>`
+      + `<div class="grow pm-body"><div class="pm-title">${esc(p.emoji)} ${p.name ? esc(p.name) : `${esc(p.authorName)} · ${c.dateTime(p.t)}`}</div>`
+      + (p.name ? `<div class="muted small">${esc(p.authorName)} · ${c.dateTime(p.t)}</div>` : '')
       + (first ? `<div class="pm-text ellipsis">${esc(first)}</div>` : '')
       + `<div class="muted small">${me ? km(distance(me, p)) : ''}${p.media?.length ? ` · 📎${p.media.length}` : ''}</div></div>`
       + `<div class="pm-acts"><button class="btn small" data-a="map">🗺</button>`
@@ -257,7 +258,7 @@ async function doImport() {
         msg.textContent = `${c.t('working')} 📷 ${i + 1}/${src.length}`;
         try { const blob = await importKmz.file(s); if (blob) photos.push(await compressPhoto(blob)); } catch {}
       }
-      items.push({ lat: it.lat, lng: it.lng, text: importText(it), t: it.t, photos });
+      items.push({ lat: it.lat, lng: it.lng, ...importFields(it), t: it.t, photos });
     }
     if (items.length) await c.cloud.importPoints(c.group.id, c.user, c.myName(), importEmoji, items, n => { msg.textContent = `${c.t('working')} ${n}/${items.length}`; });
     const lines = (importLines || []).slice(0, LINE_LIMIT);

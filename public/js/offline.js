@@ -46,7 +46,7 @@ export function init(ctx) {
   $('#ao-cancel').onclick = () => { order = null; drawCircle(); renderList(); };
   cleanup();
 }
-const defaultName = p => `${p.emoji} ${(p.text || '').split('\n')[0] || p.authorName}`.slice(0, 60);
+const defaultName = p => `${p.emoji} ${p.name || (p.text || '').split('\n')[0] || p.authorName}`.slice(0, 60);
 
 export function setAreas(list) {
   areas = list;

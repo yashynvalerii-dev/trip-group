@@ -41,6 +41,7 @@ service cloud.firestore {
           return d.authorName is string && d.authorName.size() <= 24
             && d.emoji is string && d.emoji.size() > 0 && d.emoji.size() <= 16
             && d.text is string && d.text.size() <= 500
+            && (!('name' in d) || (d.name is string && d.name.size() <= 40))
             && d.lat is number && d.lat >= -90 && d.lat <= 90
             && d.lng is number && d.lng >= -180 && d.lng <= 180
             && d.t is int
@@ -50,12 +51,12 @@ service cloud.firestore {
           return resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid;
         }
         allow create: if signedIn() && isMember(gid)
-          && request.resource.data.keys().hasOnly(['authorUid', 'authorName', 'emoji', 'text', 'lat', 'lng', 't', 'createdAt', 'media'])
+          && request.resource.data.keys().hasOnly(['authorUid', 'authorName', 'emoji', 'name', 'text', 'lat', 'lng', 't', 'createdAt', 'media'])
           && request.resource.data.authorUid == request.auth.uid
           && validPoint(request.resource.data);
-        // Author or organizer edit emoji, text, position and photos; author and time stay.
+        // Author or organizer edit emoji, name, text, position and photos; author and time stay.
         allow update: if signedIn() && isMember(gid) && canManage()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['emoji', 'text', 'lat', 'lng', 'media', 'editedAt', 'editedBy'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['emoji', 'name', 'text', 'lat', 'lng', 'media', 'editedAt', 'editedBy'])
           && request.resource.data.editedBy == request.auth.uid
           && validPoint(request.resource.data);
         allow delete: if signedIn() && canManage();

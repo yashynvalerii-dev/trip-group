@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { toKml, toGpx, parseKml, parseGpx, importText, pointTitle } from './public/js/geofiles.js';
+import { toKml, toGpx, parseKml, parseGpx, importFields, pointTitle, pointLabel } from './public/js/geofiles.js';
 const pts = [
   { id: 'a', emoji: '⛺', authorName: 'fox', t: Date.UTC(2026, 10, 16, 12, 51), text: 'Лагерь <у реки> & "ок"', lat: 50.978123, lng: 11.029456, media: [{ id: 'm1' }] },
   { id: 'b', emoji: '💧', authorName: 'owl', t: Date.UTC(2026, 10, 16, 13, 0), text: '', lat: -33.5, lng: -70.6 },
@@ -27,8 +27,11 @@ const foreign = `<kml><Document><Placemark><name>Родник</name><description
 <Placemark><name>bad</name><Point><coordinates>200,95</coordinates></Point></Placemark></Document></kml>`;
 const f = parseKml(foreign);
 assert.equal(f.length, 1); assert.equal(f[0].name, 'Родник'); assert.equal(f[0].desc, 'Вода\nчистая'); assert.equal(f[0].t, null);
-assert.equal(importText(f[0]), 'Родник\nВода\nчистая');
-assert.equal(importText({ name: 'x'.repeat(600) }).length, 500);
+assert.deepEqual(importFields(f[0]), { name: 'Родник', text: 'Вода\nчистая' });
+assert.equal(importFields({ name: 'x'.repeat(600) }).text.length, 500);
+assert.equal(importFields({ name: 'x'.repeat(600) }).name, '');
+assert.equal(pointLabel({ name: 'Родник', authorName: 'owl', t: 0 }), 'Родник');
+assert.ok(toGpx([{ lat: 1, lng: 2, t: 0, emoji: '💧', name: 'Родник', authorName: 'owl' }]).includes('<name>💧 Родник</name>'));
 const gx = parseGpx(`<gpx><wpt lon="11.5" lat="50.5"><name>Gipfel</name><cmt>view</cmt></wpt><trk><trkseg><trkpt lat="1" lon="1"/></trkseg></trk></gpx>`);
 assert.equal(gx.length, 1); assert.equal(gx[0].desc, 'view');
 assert.ok(pointTitle(pts[1]).startsWith('💧 owl · '));

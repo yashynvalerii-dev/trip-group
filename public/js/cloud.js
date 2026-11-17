@@ -172,13 +172,13 @@ export async function addPoint(code, user, p, photos = []) {
     media.push({ id: mref.id, kind: 'photo', w: ph.w, h: ph.h, thumb: ph.thumb });
   }
   b.set(pref, {
-    authorUid: user.uid, authorName: p.authorName.slice(0, 24), emoji: p.emoji, text: p.text.slice(0, 500),
+    authorUid: user.uid, authorName: p.authorName.slice(0, 24), emoji: p.emoji, name: (p.name || '').slice(0, 40), text: p.text.slice(0, 500),
     lat: round(p.lat), lng: round(p.lng), t: Date.now(), createdAt: fsServerTimestamp(), media,
   });
   return queued(b.commit(), 'pointAdd');
 }
-/** Edit: emoji/text/position, keep some photos, add new ones, delete removed ones — one batch. */
-export async function updatePoint(code, user, point, { emoji, text, lat, lng, keep = [], add = [] }) {
+/** Edit: emoji/name/text/position, keep some photos, add new ones, delete removed ones — one batch. */
+export async function updatePoint(code, user, point, { emoji, name = '', text, lat, lng, keep = [], add = [] }) {
   const { collection, doc, writeBatch, Bytes, fsServerTimestamp } = fb.m;
   const b = writeBatch(fb.db);
   const keepIds = new Set(keep.map(m => m.id));
@@ -191,12 +191,12 @@ export async function updatePoint(code, user, point, { emoji, text, lat, lng, ke
     media.push({ id: mref.id, kind: 'photo', w: ph.w, h: ph.h, thumb: ph.thumb });
   }
   b.update(doc(fb.db, 'groups', code, 'points', point.id), {
-    emoji, text: text.slice(0, 500), lat: round(lat), lng: round(lng), media, editedBy: user.uid, editedAt: fsServerTimestamp(),
+    emoji, name: name.slice(0, 40), text: text.slice(0, 500), lat: round(lat), lng: round(lng), media, editedBy: user.uid, editedAt: fsServerTimestamp(),
   });
   return queued(b.commit(), 'pointEdit');
 }
 
-/** Import many points: items [{lat,lng,text,t,photos:[]}]; batches stay below Firestore's 500 writes. */
+/** Import many points: items [{lat,lng,name,text,t,photos:[]}]; batches stay below Firestore's 500 writes. */
 export async function importPoints(code, user, authorName, emoji, items, onProgress = () => {}) {
   const { collection, doc, writeBatch, Bytes, fsServerTimestamp } = fb.m;
   let b = writeBatch(fb.db), ops = 0, bytes = 0, done = 0;
@@ -212,7 +212,7 @@ export async function importPoints(code, user, authorName, emoji, items, onProgr
         bytes: Bytes.fromUint8Array(ph.full), t: Date.now() });
       media.push({ id: mref.id, kind: 'photo', w: ph.w, h: ph.h, thumb: ph.thumb }); ops++;
     }
-    b.set(pref, { authorUid: user.uid, authorName: authorName.slice(0, 24), emoji, text: it.text.slice(0, 500),
+    b.set(pref, { authorUid: user.uid, authorName: authorName.slice(0, 24), emoji, name: (it.name || '').slice(0, 40), text: it.text.slice(0, 500),
       lat: round(it.lat), lng: round(it.lng), t: Math.round(it.t || Date.now()), createdAt: fsServerTimestamp(), media });
     ops++; bytes += size; done++;
     onProgress(done);

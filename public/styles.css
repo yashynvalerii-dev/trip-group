@@ -127,3 +127,7 @@ textarea { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; border-
 .ar-form { display: grid; gap: 8px; border-top: 1px solid #e3e9e5; padding-top: 8px; }
 .ar-form input[type=range] { width: 100%; padding: 0; }
 #ao-coords.ok { border-color: var(--green); }
+.pt .ln { display: none; }
+.z15 .pt.named .la { display: none; }
+.z15 .pt.named .ln { display: inline; font-weight: 600; }
+.pt-pop .pt-name { font-weight: 700; margin: 2px 0; }

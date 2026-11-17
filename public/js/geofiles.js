@@ -6,8 +6,9 @@ const xmlEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<
 const iso = ms => new Date(ms).toISOString();
 const fmt = ms => { const d = new Date(ms); const p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}.${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 
-/** Display name of a point: "⛺ nick · 16.11 13:51" (the point has no separate title — owner decision). */
-export function pointTitle(p) { return `${p.emoji} ${p.authorName} · ${fmt(p.t)}`; }
+/** Name of a point: its own name, or "nick · 16.11 13:51" when it has none (owner decision 2026-11-17). */
+export function pointLabel(p) { return p.name || `${p.authorName} · ${fmt(p.t)}`; }
+export function pointTitle(p) { return `${p.emoji} ${pointLabel(p)}`; }
 
 /** photoHref(mediaId) → path inside KMZ, or null for plain KML. */
 export function toKml(points, { name = 'Trip Group', photoHref = null } = {}) {
@@ -67,9 +68,11 @@ export function parseGpx(text) {
   return out;
 }
 
-/** Text of an imported point: original name on the first line, then the description (max 500). */
-export function importText(item) {
-  return [item.name, item.desc].filter(Boolean).join('\n').slice(0, 500);
+/** Imported point → { name, text }: a name up to 40 chars becomes the point's name; a longer one stays in the text. */
+export function importFields(item) {
+  const n = (item.name || '').trim();
+  if (n && n.length <= 40) return { name: n, text: (item.desc || '').slice(0, 500) };
+  return { name: '', text: [n, item.desc].filter(Boolean).join('\n').slice(0, 500) };
 }
 
 // ---------- KMZ (zip) ----------

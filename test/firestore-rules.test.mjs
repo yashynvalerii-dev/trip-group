@@ -46,6 +46,11 @@ await assertSucceeds(setDoc(doc(a3, 'groups', G, 'points', 'P1'), pt('U3')));
 await assertSucceeds(setDoc(doc(a3, 'groups', G, 'points', 'P2'), pt('U3')));
 await assertFails(setDoc(doc(a3, 'groups', G, 'points', 'P3'), pt('U2')));                // must be own uid
 await assertFails(setDoc(doc(a3, 'groups', G, 'points', 'P4'), pt('U3', { text: 'x'.repeat(501) })));
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'points', 'PN1'), pt('U3', { name: 'Родник' })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'points', 'PN2'), pt('U3', { name: 'x'.repeat(41) })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'points', 'PN3'), pt('U3', { name: 5 })));
+await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'points', 'PN1'), { name: 'Стоянка', editedBy: 'U3', editedAt: 2 }));
+await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'points', 'PN1')));
 await assertFails(setDoc(doc(a3, 'groups', G, 'points', 'P5'), pt('U3', { emoji: '' })));
 await assertFails(setDoc(doc(a3, 'groups', G, 'points', 'P6'), pt('U3', { lat: 95 })));
 await assertFails(setDoc(doc(org, 'groups', G, 'points', 'P7'), pt('U1')));               // U1 no longer a member

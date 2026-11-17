@@ -9,7 +9,7 @@ import * as routes from './routes.js';
 import { layerDefs, makeCustomLayer, checkCustom, quadkey } from './layers.js';
 import * as offline from './offline.js';
 
-export const VERSION = '0.10.0';
+export const VERSION = '0.11.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -177,6 +177,8 @@ function openMap() {
     map = L.map('map', { zoomControl: false, attributionControl: true }).setView([50.98, 11.03], 13);
     setBaseLayer(settings.layer); applyOverlays();
     cloud.getMapConfig().then(cfg => { mapCfg = cfg; renderLayerList(); if (settings.layer === 'carto') setBaseLayer('carto'); });
+    const zoomClass = () => map.getContainer().classList.toggle('z15', map.getZoom() >= 15);
+    map.on('zoomend', zoomClass); zoomClass();
     map.on('contextmenu', e => { if (!pickReturn && !routes.isDrawing()) openPointDialog({ lat: e.latlng.lat, lng: e.latlng.lng, src: 'map' }); });
     map.on('popupopen', e => {
       e.popup.getElement()?.querySelectorAll('[data-photo]').forEach(img => { img.onclick = () => showPhoto(img.dataset.photo, img.src); });
@@ -359,11 +361,13 @@ function renderPoints() {
   if (!map) return;
   for (const [id, m] of Object.entries(pointMarkers)) if (!points[id]) { m.remove(); delete pointMarkers[id]; }
   for (const p of Object.values(points)) {
-    const label = `${esc(p.authorName)} · ${hhmm(p.t)}${p.media?.length ? ' 📎' : ''}`;
+    // Own name shown from zoom 15 (CSS class on the map), otherwise the usual "nick · time" label.
+    const clip = p.media?.length ? ' 📎' : '';
+    const label = `<span class="la">${esc(p.authorName)} · ${hhmm(p.t)}${clip}</span>` + (p.name ? `<span class="ln">${esc(p.name)}${clip}</span>` : '');
     const icon = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30],
-      html: `<div class="pt"><div class="em">${esc(p.emoji)}</div><div class="lbl">${label}</div></div>` });
+      html: `<div class="pt${p.name ? ' named' : ''}"><div class="em">${esc(p.emoji)}</div><div class="lbl">${label}</div></div>` });
     const canDel = canManage(p);
-    const pop = `<div class="pt-pop"><div class="em">${esc(p.emoji)}</div>${p.text ? `<div class="txt">${esc(p.text)}</div>` : ''}`
+    const pop = `<div class="pt-pop"><div class="em">${esc(p.emoji)}</div>${p.name ? `<div class="pt-name">${esc(p.name)}</div>` : ''}${p.text ? `<div class="txt">${esc(p.text)}</div>` : ''}`
       + (p.media?.length ? `<div class="thumbs">${p.media.map(m => `<img src="${esc(m.thumb || '')}" data-photo="${esc(m.id)}" alt="">`).join('')}</div>` : '')
       + `<div class="muted small">${esc(p.authorName)} · ${dateTime(p.t)}</div>`
       + `<div class="row"><button class="btn small" data-copy="${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}">📋 ${t('copyCoords')}</button>`
@@ -386,7 +390,7 @@ function openPointDialog(where, pointId = null) {
   const p = pointId ? points[pointId] : null;
   if (p) {
     pointDraft = { mode: 'edit', id: p.id, lat: p.lat, lng: p.lng, src: 'point', emoji: p.emoji, keep: [...(p.media || [])] };
-    $('#in-ptext').value = p.text || '';
+    $('#in-ptext').value = p.text || ''; $('#in-pname').value = p.name || '';
     $('#in-emoji').value = PRESET.includes(p.emoji) ? '' : p.emoji;
   } else {
     if (!where) {
@@ -394,7 +398,7 @@ function openPointDialog(where, pointId = null) {
       else where = { lat: myFix.lat, lng: myFix.lng, src: 'gps' };
     }
     pointDraft = { mode: 'new', ...where, emoji: pointDraft?.mode === 'new' ? pointDraft.emoji : PRESET[0], keep: [] };
-    $('#in-ptext').value = ''; $('#in-emoji').value = '';
+    $('#in-ptext').value = ''; $('#in-pname').value = ''; $('#in-emoji').value = '';
   }
   draftPhotos = []; $('#pt-msg').textContent = ''; $('#in-coords').value = ''; $('#in-coords').classList.remove('ok');
   $('#pt-title').textContent = t(p ? 'editPoint' : 'newPoint');
@@ -419,17 +423,18 @@ async function savePoint() {
   if (!emoji) { $('#pt-msg').textContent = t('pickEmoji'); return; }
   if (!Number.isFinite(d.lat)) { $('#pt-msg').textContent = t('noFix'); return; }
   const text = $('#in-ptext').value.trim();
+  const name = $('#in-pname').value.trim().slice(0, 40);
   const btn = $('#btn-pt-save'); btn.disabled = true;
   try {
     if (d.mode === 'edit') {
-      const r = await cloud.updatePoint(group.id, user, points[d.id], { emoji, text, lat: d.lat, lng: d.lng, keep: d.keep, add: draftPhotos });
+      const r = await cloud.updatePoint(group.id, user, points[d.id], { emoji, name, text, lat: d.lat, lng: d.lng, keep: d.keep, add: draftPhotos });
       if (r === 'queued') toast(t('savedQueued'));
       dlog('pointEdit', { src: d.src, photosKept: d.keep.length, photosAdded: draftPhotos.length });
     } else {
       const me = members[user.uid];
-      const r = await cloud.addPoint(group.id, user, { lat: d.lat, lng: d.lng, emoji, text, authorName: me?.name || (await myProfile()).name }, draftPhotos);
+      const r = await cloud.addPoint(group.id, user, { lat: d.lat, lng: d.lng, emoji, name, text, authorName: me?.name || (await myProfile()).name }, draftPhotos);
       if (r === 'queued') toast(t('savedQueued'));
-      dlog('pointAdd', { src: d.src, textLen: text.length, custom: !!custom, photos: draftPhotos.length,
+      dlog('pointAdd', { src: d.src, named: !!name, textLen: text.length, custom: !!custom, photos: draftPhotos.length,
         kb: draftPhotos.map(p => Math.round(p.full.length / 1024)) });
     }
     draftPhotos = []; $('#dlg-point').classList.add('hidden');
