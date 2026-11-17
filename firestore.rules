@@ -174,6 +174,29 @@ service cloud.firestore {
       }
     }
 
+    // ---------- offline area maps (worker: trip-group-maps, service account bypasses rules) ----------
+    match /areas/{aid} {
+      function areaGroup(gid) { return get(/databases/$(database)/documents/groups/$(gid)).data; }
+      allow get, list: if signedIn() && isMember(resource.data.gid);
+      // Only the organizer orders: point + radius 2–25 km.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['gid', 'name', 'lat', 'lng', 'radiusKm', 'status', 'requestedBy', 'requestedAt'])
+        && request.resource.data.gid is string
+        && areaGroup(request.resource.data.gid).organizerUid == request.auth.uid
+        && request.resource.data.requestedBy == request.auth.uid
+        && request.resource.data.status == 'requested'
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.lat is number && request.resource.data.lat >= -85 && request.resource.data.lat <= 85
+        && request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
+        && request.resource.data.radiusKm is number && request.resource.data.radiusKm >= 2 && request.resource.data.radiusKm <= 25
+        && request.resource.data.requestedAt is int;
+      // Members only report use (keeps the server copy alive).
+      allow update: if signedIn() && isMember(resource.data.gid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedAt'])
+        && request.resource.data.usedAt is int;
+      allow delete: if signedIn() && areaGroup(resource.data.gid).organizerUid == request.auth.uid;
+    }
+
     // Per-user list of joined groups ("My groups").
     match /users/{uid}/groups/{gid} {
       allow read, write: if signedIn() && request.auth.uid == uid;

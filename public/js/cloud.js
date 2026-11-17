@@ -48,7 +48,7 @@ export async function initCloud() {
   fb = { app, auth: authM.getAuth(app), db, rtdb: dbM.getDatabase(app),
          // Firestore and Realtime Database export some functions with the same name (serverTimestamp, query,
          // startAt…): the RTDB ones win in `m`; Firestore-only code uses fsServerTimestamp.
-         m: { ...authM, ...fsM, ...dbM, rtRef: dbM.ref, rtSet: dbM.set, rtGet: dbM.get, fsServerTimestamp: fsM.serverTimestamp } };
+         m: { ...authM, ...fsM, ...dbM, rtRef: dbM.ref, rtSet: dbM.set, rtGet: dbM.get, fsServerTimestamp: fsM.serverTimestamp, fsQuery: fsM.query, fsWhere: fsM.where } };
   return fb;
 }
 
@@ -134,6 +134,28 @@ export async function getMapConfig() {
   const { doc, getDoc } = fb.m;
   try { const s = await getDoc(doc(fb.db, 'config', 'maps')); return s.exists() ? s.data() : {}; }
   catch (e) { warn('config', e); return {}; }
+}
+
+// ---------- offline area maps (orders handled by the trip-group-maps worker) ----------
+export function watchAreas(gid, cb) {
+  const { collection, onSnapshot, fsQuery, fsWhere } = fb.m;
+  return onSnapshot(fsQuery(collection(fb.db, 'areas'), fsWhere('gid', '==', gid)),
+    s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => warn('areas', e));
+}
+export async function orderArea(gid, user, a) {
+  const { collection, doc, setDoc } = fb.m;
+  const ref = doc(collection(fb.db, 'areas'));
+  await queued(setDoc(ref, { gid, name: a.name.slice(0, 60), lat: round(a.lat), lng: round(a.lng), radiusKm: Math.round(a.radiusKm * 10) / 10,
+    status: 'requested', requestedBy: user.uid, requestedAt: Date.now() }), 'areaOrder');
+  return ref.id;
+}
+export function reportAreaUse(id) {
+  const { doc, updateDoc } = fb.m;
+  return queued(updateDoc(doc(fb.db, 'areas', id), { usedAt: Date.now() }), 'areaUse');
+}
+export function deleteArea(id) {
+  const { doc, deleteDoc } = fb.m;
+  return queued(deleteDoc(doc(fb.db, 'areas', id)), 'areaDel');
 }
 
 // ---------- points ----------

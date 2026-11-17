@@ -7,8 +7,9 @@ import { parseCoordinateText } from './coords.js';
 import * as pm from './points-manager.js';
 import * as routes from './routes.js';
 import { layerDefs, makeCustomLayer, checkCustom, quadkey } from './layers.js';
+import * as offline from './offline.js';
 
-export const VERSION = '0.9.1';
+export const VERSION = '0.10.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -186,6 +187,8 @@ function openMap() {
         catch { prompt(t('copyCoords'), txt); }
         dlog('coordsCopy');
       };
+      const ab = e.popup.getElement()?.querySelector('[data-area]');
+      if (ab) ab.onclick = () => { map.closePopup(); offline.startOrder(points[ab.dataset.area]); };
       const ed = e.popup.getElement()?.querySelector('[data-edit]');
       if (ed) ed.onclick = () => { map.closePopup(); openPointDialog(null, ed.dataset.edit); };
       const b = e.popup.getElement()?.querySelector('[data-del]');
@@ -212,7 +215,18 @@ function openMap() {
     points = Object.fromEntries(list.map(p => [p.id, p])); renderPoints(); pm.refresh();
     $('#pm-n').textContent = list.length ? ` ${list.length}` : '';
   }));
-  if (!routesReady) { routes.init(routesCtx()); routesReady = true; }
+  if (!routesReady) {
+    routes.init(routesCtx());
+    const oc = routesCtx();   // keeps live getters for group/user
+    Object.defineProperties(oc, {
+      points: { get: () => points }, myFix: { get: () => (myFix?.acc <= settings.maxAccM ? myFix : null) },
+    });
+    offline.init(Object.assign(oc, {
+      isOrganizer: () => group?.organizerUid === user.uid, startPick, parseCoords: parseCoordinateText, lang: getLang,
+      refreshLayers: () => { renderLayerList(); if (settings.layer === 'offline') setBaseLayer('offline'); } }));
+    routesReady = true;
+  }
+  unsub.push(cloud.watchAreas(group.id, list => offline.setAreas(list)));
   unsub.push(cloud.watchRoutes(group.id, (list, pending) => { pendRoutes = pending; renderStatus(); routes.setRoutes(list); pm.refresh(); }));
   cloud.replayTrackQueue(user.uid);
   setTimeout(() => routes.resumeIfAny(), 800);
@@ -354,6 +368,7 @@ function renderPoints() {
       + `<div class="muted small">${esc(p.authorName)} · ${dateTime(p.t)}</div>`
       + `<div class="row"><button class="btn small" data-copy="${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}">📋 ${t('copyCoords')}</button>`
       + `<a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(6)},${p.lng.toFixed(6)}">🗺 Google Maps</a></div>`
+      + (group.organizerUid === user.uid ? `<button class="btn small" data-area="${esc(p.id)}">📥 ${t('areaAround')}</button>` : '')
       + (canDel ? `<div class="row"><button class="btn small" data-edit="${esc(p.id)}">✏️ ${t('edit')}</button>`
         + `<button class="btn small danger" data-del="${esc(p.id)}">🗑 ${t('deletePoint')}</button></div>` : '') + '</div>';
     if (!pointMarkers[p.id]) pointMarkers[p.id] = L.marker([p.lat, p.lng], { icon, zIndexOffset: -100 }).addTo(map).bindPopup(pop);
@@ -459,6 +474,7 @@ let pendPoints = 0, pendRoutes = 0;
 let mapCfg = {}, baseLayer = null;
 function allBaseDefs() {
   const defs = layerDefs(mapCfg);
+  if (offline.hasLocal()) defs.push({ id: 'offline', label: 'Protomaps', make: () => offline.makeOfflineLayer(getLang()) });
   for (const c of settings.customLayers || []) if (!c.overlay) defs.push({ id: 'c:' + c.id, label: '🔧', name: c.name, make: () => makeCustomLayer(c) });
   return defs;
 }
@@ -635,7 +651,7 @@ function startGps() {
       move: lastSent ? Math.round(distance(lastSent, fix)) : null, sent: send,
       spd: pos.coords.speed == null ? null : Math.round(pos.coords.speed * 10) / 10 });
     lastFixT = fix.t;
-    if (fix.acc <= settings.maxAccM) routes.onFix(fix, pos.coords.altitude);
+    if (fix.acc <= settings.maxAccM) { routes.onFix(fix, pos.coords.altitude); offline.onFix(fix); }
     if (send) { cloud.sendPosition(group.id, user.uid, fix); lastSent = fix; }
     renderStatus();
     if (!fittedOnce) fitAll();

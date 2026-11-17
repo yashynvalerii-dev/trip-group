@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.9.1">
+<link rel="stylesheet" href="/styles.css?v=0.10.0">
 </head>
 <body>
 <!-- Loading -->
@@ -93,6 +93,7 @@
     <div id="layers-list" class="layers"></div>
     <div id="overlays-box" class="hidden"><strong class="small" data-t="overlays"></strong><div id="overlays-list" class="layers"></div></div>
     <p class="muted small" data-t="layersNote"></p>
+    <button id="btn-areas" class="btn small" data-t="offlineAreas"></button>
     <button id="btn-custom" class="btn small" data-t="customSources"></button>
   </div>
 
@@ -252,6 +253,33 @@
     </div>
   </div>
 
+  <div id="dlg-areas" class="modal hidden">
+    <div class="card custom-card">
+      <h2 data-t="offlineAreas"></h2>
+      <p id="ar-storage" class="muted small"></p>
+      <ul id="ar-list" class="list"></ul>
+      <p id="ar-progress" class="small"></p>
+      <button id="ar-order" class="btn primary" data-t="orderArea"></button>
+      <div id="ar-form" class="hidden ar-form">
+        <strong data-t="orderArea"></strong>
+        <p id="ao-center" class="small"></p>
+        <div class="row wrap">
+          <button id="ao-gps" class="btn small" data-t="useGps"></button>
+          <button id="ao-pick" class="btn small" data-t="pickOnMap"></button>
+        </div>
+        <select id="ao-point"></select>
+        <input id="ao-coords" data-tp="coordsPlaceholder" autocomplete="off">
+        <label><span class="small"><span data-t="radius"></span>: <strong id="ao-km"></strong></span>
+          <input id="ao-radius" type="range" min="2" max="25" step="1" value="10"></label>
+        <input id="ao-name" maxlength="60" data-tp="areaName">
+        <p id="ao-est" class="small"></p>
+        <p id="ao-msg" class="msg"></p>
+        <div class="row"><button id="ao-cancel" class="btn" data-t="cancel"></button><button id="ao-send" class="btn primary grow" data-t="orderBtn"></button></div>
+      </div>
+      <button class="btn small" data-close data-t="close"></button>
+    </div>
+  </div>
+
   <div id="dlg-custom" class="modal hidden">
     <div class="card custom-card">
       <h2 data-t="customSources"></h2>
@@ -304,6 +332,6 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.9.1"></script>
+<script type="module" src="/js/app.js?v=0.10.0"></script>
 </body>
 </html>

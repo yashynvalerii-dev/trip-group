@@ -124,3 +124,6 @@ textarea { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; border-
 .custom-card input[type=number] { width: 80px; }
 .warn { background: #fff4e5; border: 1px solid #f0b37e; border-radius: 8px; padding: 8px 10px; color: #7a3e00; margin: 0; }
 .cs-preview { width: 64px; height: 64px; border: 1px solid #c9d3cd; border-radius: 6px; }
+.ar-form { display: grid; gap: 8px; border-top: 1px solid #e3e9e5; padding-top: 8px; }
+.ar-form input[type=range] { width: 100%; padding: 0; }
+#ao-coords.ok { border-color: var(--green); }

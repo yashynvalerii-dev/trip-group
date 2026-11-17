@@ -2,7 +2,7 @@
 // Run: npx firebase emulators:exec --only firestore --project demo-test "node test/firestore-rules.test.mjs"
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, deleteDoc, writeBatch, collection, getDocs, updateDoc, Bytes } from 'firebase/firestore';
+import { doc, getDoc, setDoc, deleteDoc, writeBatch, collection, getDocs, updateDoc, Bytes, query, where } from 'firebase/firestore';
 
 const OWNER = 'owner@example.test', RID = '11111111-2222-4333-8444-555555555555', G = 'ABCDEFGH';
 const env = await initializeTestEnvironment({ projectId: 'demo-test', firestore: { rules: readFileSync('firestore.rules', 'utf8') } });
@@ -93,6 +93,20 @@ await assertFails(updateDoc(doc(a3, 'groups', G, 'routes', 'R1'), { kind: 'rec',
 await assertFails(updateDoc(doc(a3, 'groups', G, 'routes', 'R1'), { name: 'x' }));                           // editedBy missing
 await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'routes', 'R1')));
 await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'routes', 'R2')));
+
+// ---- offline areas (G organizer U2; members U2, U3) ----
+const ar = (o = {}) => ({ gid: G, name: 'Озеро', lat: 50.9, lng: 11.0, radiusKm: 10, status: 'requested', requestedBy: 'U2', requestedAt: 1, ...o });
+await assertSucceeds(setDoc(doc(a2, 'areas', 'A1'), ar()));
+await assertFails(setDoc(doc(a3, 'areas', 'A2'), ar({ requestedBy: 'U3' })));                 // member, not organizer
+await assertFails(setDoc(doc(a2, 'areas', 'A3'), ar({ radiusKm: 30 })));
+await assertFails(setDoc(doc(a2, 'areas', 'A4'), ar({ status: 'ready' })));
+await assertSucceeds(getDoc(doc(a3, 'areas', 'A1')));
+await assertFails(getDoc(doc(org, 'areas', 'A1')));                                           // not a member
+await assertSucceeds(getDocs(query(collection(a3, 'areas'), where('gid', '==', G))));
+await assertSucceeds(updateDoc(doc(a3, 'areas', 'A1'), { usedAt: 5 }));
+await assertFails(updateDoc(doc(a3, 'areas', 'A1'), { status: 'ready' }));
+await assertFails(deleteDoc(doc(a3, 'areas', 'A1')));
+await assertSucceeds(deleteDoc(doc(a2, 'areas', 'A1')));
 
 // ---- my groups ----
 await assertSucceeds(setDoc(doc(a2, 'users', 'U2', 'groups', G), { name: 'Trip', joinedAt: 1 }));

@@ -3,18 +3,21 @@
 // - Libraries from CDNs (Leaflet, Firebase SDK, QR, JSZip): pinned versions → cache-first, so the app starts offline.
 // - OSM tiles the user has already viewed: network-first with offline fallback (no pre-download — OSM policy).
 // - Firebase reserved URLs (/__/*) are never touched (dev-hub guide).
-const VERSION = '0.9.1';
+const VERSION = '0.10.0';
 const SHELL = 'tg-shell-' + VERSION, LIBS = 'tg-libs-1', TILES = 'tg-tiles-1';
 const SHELL_FILES = ['/', '/index.html', '/styles.css?v=' + VERSION, '/js/app.js?v=' + VERSION, '/js/geo.js', '/js/i18n.js', '/js/cloud.js',
-  '/js/diag.js', '/js/photo.js', '/js/coords.js', '/js/geofiles.js', '/js/points-manager.js', '/js/routes.js', '/js/layers.js',
+  '/js/diag.js', '/js/photo.js', '/js/coords.js', '/js/geofiles.js', '/js/points-manager.js', '/js/routes.js', '/js/layers.js', '/js/offline.js',
   '/manifest.json', '/icon.svg'];
 const FB = 'https://www.gstatic.com/firebasejs/10.14.1/';
 const LIB_FILES = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
   'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js', 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+  'https://unpkg.com/protomaps-leaflet@5.1.0/dist/protomaps-leaflet.js',
   FB + 'firebase-app.js', FB + 'firebase-auth.js', FB + 'firebase-firestore.js', FB + 'firebase-database.js'];
-const LIB_PREFIXES = ['https://unpkg.com/leaflet@1.9.4/', 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/',
+const LIB_PREFIXES = ['https://unpkg.com/leaflet@1.9.4/', 'https://unpkg.com/protomaps-leaflet@5.1.0/', 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/',
   'https://cdn.jsdelivr.net/npm/jszip@3.10.1/', FB];
 const TILE_HOSTS = ['tile.openstreetmap.org'];
+const AREAS = 'https://yashynvalerii-dev.github.io/trip-group-maps/areas/';
+const areaBlobs = new Map();   // url → Blob (slicing a Blob is cheap; avoids re-reading the cache per range)
 const TILE_MAX = 5000;   // ≈ 100–150 MB
 
 self.addEventListener('install', e => {
@@ -53,6 +56,26 @@ self.addEventListener('fetch', e => {
       return r;
     }).catch(() => caches.match(req, { ignoreSearch: false }).then(r => r || caches.match(req, { ignoreSearch: true }))
       .then(r => r || caches.match('/index.html'))));
+    return;
+  }
+  // Downloaded offline area maps: served from the device, including HTTP Range requests (PMTiles reads by ranges).
+  if (req.url.startsWith(AREAS)) {
+    e.respondWith((async () => {
+      let blob = areaBlobs.get(req.url);
+      if (!blob) {
+        const hit = await (await caches.open('tg-areas')).match(req.url);
+        if (!hit) return fetch(req);
+        blob = await hit.blob();
+        areaBlobs.set(req.url, blob); if (areaBlobs.size > 3) areaBlobs.delete(areaBlobs.keys().next().value);
+      }
+      const range = req.headers.get('range');
+      if (!range) return new Response(blob, { headers: { 'Content-Type': 'application/octet-stream', 'Accept-Ranges': 'bytes' } });
+      const m = /bytes=(\d+)-(\d*)/.exec(range);
+      const start = m ? +m[1] : 0, end = m && m[2] ? Math.min(+m[2], blob.size - 1) : blob.size - 1;
+      return new Response(blob.slice(start, end + 1), { status: 206, headers: {
+        'Content-Type': 'application/octet-stream', 'Content-Range': `bytes ${start}-${end}/${blob.size}`,
+        'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' } });
+    })());
     return;
   }
   if (req.mode === 'cors' && Date.now() - customHostsAt > 30000) refreshCustomHosts();
