@@ -16,6 +16,7 @@
           ".write": "auth != null && auth.uid === $uid && root.child('mem').child($gid).child(auth.uid).exists()",
           ".validate": "newData.hasChildren(['lat', 'lng', 't']) && newData.child('lat').isNumber() && newData.child('lat').val() >= -90 && newData.child('lat').val() <= 90 && newData.child('lng').isNumber() && newData.child('lng').val() >= -180 && newData.child('lng').val() <= 180 && newData.child('t').isNumber() && newData.child('t').val() <= now + 60000",
           "acc": { ".validate": "newData.isNumber()" },
+          "hb": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
           "lat": { ".validate": true }, "lng": { ".validate": true }, "t": { ".validate": true },
           "$other": { ".validate": false }
         }

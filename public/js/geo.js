@@ -62,6 +62,17 @@ export function isStale(pos, now, staleMs = 5 * 60000) {
 }
 
 /** "3 мин назад" style age in whole minutes. */
+/** Presence of a member (owner decision 2026-11-19): 'live' (moved recently), 'still' (standing but the
+ * app keeps sending "I'm here" every 2 min → hb), 'lost' (nothing for staleMs), 'none'. min = minutes for the label. */
+export const HEARTBEAT_MS = 2 * 60000;
+export function presence(pos, now, staleMs = 5 * 60000) {
+  if (!pos) return { state: 'none', min: null };
+  const seen = Math.max(pos.t, Number.isFinite(pos.hb) ? pos.hb : 0);
+  if (now - pos.t <= staleMs) return { state: 'live', min: 0 };
+  if (now - seen <= staleMs) return { state: 'still', min: Math.floor((now - pos.t) / 60000) };
+  return { state: 'lost', min: Math.floor((now - seen) / 60000) };
+}
+
 export function ageMinutes(pos, now) {
   return pos ? Math.max(0, Math.floor((now - pos.t) / 60000)) : null;
 }

@@ -63,3 +63,13 @@ console.log('check-geo OK');
   assert.equal(recordStep({ lat: 50, lng: 11 }, { lat: 50.0001, lng: 11, acc: 20 }), false, '11 m < accuracy');
   console.log('check-geo routes OK');
 }
+{
+  const { presence } = await import('./public/js/geo.js');
+  const M = 60000, now = 100 * M;
+  assert.equal(presence(null, now).state, 'none');
+  assert.deepEqual(presence({ t: now - 2 * M }, now), { state: 'live', min: 0 });
+  assert.deepEqual(presence({ t: now - 12 * M, hb: now - 1 * M }, now), { state: 'still', min: 12 });
+  assert.deepEqual(presence({ t: now - 12 * M, hb: now - 7 * M }, now), { state: 'lost', min: 7 });
+  assert.deepEqual(presence({ t: now - 9 * M }, now), { state: 'lost', min: 9 });   // old client without hb
+  console.log('check-geo presence OK');
+}

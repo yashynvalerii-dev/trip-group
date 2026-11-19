@@ -309,6 +309,11 @@ export function sendPosition(code, uid, fix) {
   trkQ = [...q(), item]; saveQ(trkQ);
   writeTrack(item);
 }
+/** "I'm here" while standing still: only the hb time, no new track point. */
+export function heartbeat(code, uid) {
+  const { rtRef, update } = fb.m;
+  update(rtRef(fb.rtdb, `pos/${code}/${uid}`), { hb: Date.now() }).catch(e => warn('hb', e));
+}
 const round = x => Math.round(x * 1e6) / 1e6;
 
 export function watchPositions(code, cb) {

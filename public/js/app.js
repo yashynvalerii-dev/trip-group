@@ -1,5 +1,5 @@
 import { t, getLang, setLang, LANGS } from './i18n.js';
-import { distance, shouldSend, makeCode, isCode, trackSegments, isStale, ageMinutes, displayName, colorFor, deviceLabel } from './geo.js';
+import { distance, shouldSend, makeCode, isCode, trackSegments, isStale, ageMinutes, presence, HEARTBEAT_MS, displayName, colorFor, deviceLabel } from './geo.js';
 import * as cloud from './cloud.js';
 import { createReporter } from './diag.js';
 import { compressPhoto } from './photo.js';
@@ -9,7 +9,7 @@ import * as routes from './routes.js';
 import { layerDefs, makeCustomLayer, checkCustom, quadkey } from './layers.js';
 import * as offline from './offline.js';
 
-export const VERSION = '0.11.0';
+export const VERSION = '0.12.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -238,6 +238,7 @@ function openMap() {
   requestWake();
   unsub.push((() => { const i = setInterval(renderAll, 15000); return () => clearInterval(i); })());
   unsub.push((() => { const i = setInterval(renderStatus, 5000); return () => clearInterval(i); })());
+  unsub.push((() => { const i = setInterval(beat, 30000); return () => clearInterval(i); })());
 }
 
 function closeGroup(reason = 'close') {
@@ -285,9 +286,8 @@ function renderAll() {
     const m = members[uid]; const p = positions[uid];
     // marker
     if (m && p) {
-      const stale = isStale(p, now, staleMs);
-      const age = ageMinutes(p, now);
-      const label = esc(m.name) + (stale ? ` · ${age} ${t('minAgo')}` : '');
+      const pr = presence(p, now, staleMs), stale = pr.state === 'lost';
+      const label = esc(m.name) + presenceText(pr, ' · ');
       const inner = m.photo ? `<img src="${encodeURI(m.photo)}" alt="" referrerpolicy="no-referrer">` : esc((m.name || '?')[0].toUpperCase());
       const html = `<div class="mk${uid === user.uid ? ' me' : ''}${stale ? ' stale' : ''}"><div class="pin" style="background:${memberColor(uid)}">${inner}</div><div class="lbl">${label}</div></div>`;
       const icon = L.divIcon({ html, className: '', iconSize: [36, 36], iconAnchor: [18, 18] });
@@ -315,13 +315,27 @@ function renderAll() {
   renderStatus();
 }
 
+function presenceText(pr, sep = '') {
+  if (pr.state === 'still') return `${sep}${t('standing')} ${pr.min} ${t('minShort')}`;
+  if (pr.state === 'lost') return `${sep}${t('noLink')} ${pr.min} ${t('minShort')}`;
+  return '';
+}
+// Standing still sends no positions; every 2 min tell the group "I'm here" (only while the app is open).
+let lastBeat = 0;
+function beat() {
+  const now = Date.now();
+  if (!group || !lastSent || document.visibilityState !== 'visible') return;
+  if (now - lastSent.t < HEARTBEAT_MS || now - lastBeat < HEARTBEAT_MS) return;
+  cloud.heartbeat(group.id, user.uid); lastBeat = now;
+}
+
 function renderMembers(now, staleMs) {
   const ul = $('#members'); ul.innerHTML = '';
   const list = Object.values(members).sort((a, b) => (a.uid === user.uid ? -1 : b.uid === user.uid ? 1 : a.name.localeCompare(b.name)));
   for (const m of list) {
     const p = positions[m.uid];
-    const stale = isStale(p, now, staleMs);
-    const when = !p ? t('noPosition') : stale ? `${ageMinutes(p, now)} ${t('minAgo')}` : t('now');
+    const pr = presence(p, now, staleMs), stale = pr.state === 'lost';
+    const when = !p ? t('noPosition') : presenceText(pr) || t('now');
     const tags = [m.uid === group.organizerUid ? t('organizer') : '', m.uid === user.uid ? t('you') : ''].filter(Boolean).join(', ');
     const li = document.createElement('li');
     if (stale) li.className = 'li-stale';
