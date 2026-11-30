@@ -30,7 +30,7 @@ console.log('check-shapes OK');
   assert.match(labelText(shp), /^Зона Б · /);
   assert.equal(labelText({ kind: 'line', geo: '{"type":"LineString","coordinates":[[11,50],[11,50.001]]}' }), '', 'no label, sizes off');
   assert.equal(measureText({ kind: 'circle', c: [50, 11], r: 100 }), 'r 100 m · 3.14 ha');
-  assert.deepEqual(normLabel({ size: 99, rot: 400, side: 'x' }), { text: '', size: 14, color: '#212121', side: 'above', repeat: false, flip: false, pos: 'center', rot: 180 });
+  assert.deepEqual(normLabel({ size: 99, rot: 400, side: 'x', pos: 'left', look: 'box' }), { text: '', size: 14, color: '#212121', side: 'above', repeat: false, flip: false, pos: 'left', look: 'box', rot: 180 });
   const ring = circleRing(50, 11, 1000);
   assert.equal(ring.length, 65); assert.deepEqual(ring[0], ring[64]);
   const kml = shapesToKml([shp, { kind: 'circle', c: [50, 11], r: 100, style: { color: '#1e88e5', weight: 3, fill: 0 } },

@@ -10,7 +10,7 @@ import { layerDefs, makeCustomLayer, checkCustom, quadkey } from './layers.js';
 import * as offline from './offline.js';
 import * as shapes from './shapes.js';
 
-export const VERSION = '0.14.0';
+export const VERSION = '0.14.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 

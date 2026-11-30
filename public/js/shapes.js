@@ -70,7 +70,8 @@ export function normLabel(l = {}, color = '#212121') {
   return { text: String(l.text || '').slice(0, 60), size: SIZES.includes(l.size) ? l.size : 14,
     color: /^#[0-9a-f]{6}$/.test(l.color || '') ? l.color : color,
     side: ['above', 'on', 'below'].includes(l.side) ? l.side : 'above', repeat: !!l.repeat, flip: !!l.flip,
-    pos: ['center', 'above', 'below'].includes(l.pos) ? l.pos : 'center',
+    pos: ['center', 'above', 'below', 'right', 'left'].includes(l.pos) ? l.pos : 'center',
+    look: ['halo', 'box'].includes(l.look) ? l.look : null,   // null → default of the shape kind
     rot: Number.isFinite(l.rot) ? Math.max(-180, Math.min(180, Math.round(l.rot))) : 0 };
 }
 /** Visible label text: own label and/or the size (when the author switched sizes on). */
@@ -150,7 +151,7 @@ function makeLayer(s, manage) {
     if (s.kind === 'text') {
       const st = normStyle(s.style), lb = normLabel(s.label, st.color);
       return L.marker(s.c, { ...ign, icon: L.divIcon({ className: 'shp-text-ic', iconSize: null,
-        html: `<div class="shp-text" style="color:${lb.color};font-size:${lb.size}px;transform:translate(-50%,-50%) rotate(${lb.rot}deg)">${c.esc(s.text || '')}</div>` }) });
+        html: `<div class="shp-text ${lb.look || 'halo'}" style="color:${lb.color};font-size:${lb.size}px;transform:translate(-50%,-50%) rotate(${lb.rot}deg)">${c.esc(s.text || '')}</div>` }) });
     }
     const g = JSON.parse(s.geo);
     const ll = toLatLngs(g.coordinates);
@@ -190,15 +191,21 @@ export function render() {
 function applyLabel(l, s) {
   const txt = labelText(s); if (!txt || s.kind === 'text') return;
   const st = normStyle(s.style), lb = normLabel(s.label);
+  const look = lb.look || (s.kind === 'line' ? 'halo' : 'box');
   if (s.kind === 'line' && l.setText) {
     const dy = { above: -Math.round(st.weight / 2 + 4), on: Math.round(lb.size * 0.35), below: Math.round(st.weight / 2 + lb.size) }[lb.side];
     l.setText(lb.repeat ? txt + '\u00a0'.repeat(8) : txt, { repeat: lb.repeat, center: !lb.repeat, offset: dy, orientation: lb.flip ? 'flip' : 0,
-      attributes: { fill: lb.color, 'font-size': lb.size, 'font-weight': 700, stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke', 'pointer-events': 'none' } });
+      attributes: { fill: lb.color, 'font-size': lb.size, 'font-weight': 700, stroke: '#fff', 'stroke-width': look === 'box' ? lb.size * 0.7 : 3,
+        'stroke-linejoin': 'round', 'paint-order': 'stroke', 'pointer-events': 'none' } });
     return;
   }
-  const off = { center: 0, above: -lb.size * 1.6, below: lb.size * 1.6 }[lb.pos];
+  let direction = 'center', offset = [0, { center: 0, above: -lb.size * 1.6, below: lb.size * 1.6 }[lb.pos] || 0];
+  if (s.kind === 'marker') {
+    // Default Leaflet pin: 25×41, tip at the point, tooltip anchor (16, −28) — offsets put the text right next to the pin.
+    [direction, offset] = { above: ['top', [-16, -15]], below: ['bottom', [-16, 30]], right: ['right', [-1, 0]], left: ['left', [-30, 0]] }[lb.pos === 'center' ? 'above' : lb.pos] || ['top', [-16, -15]];
+  }
   l.bindTooltip(`<span style="color:${lb.color};font-size:${lb.size}px">${c.esc(txt)}</span>`,
-    { permanent: true, direction: s.kind === 'marker' ? 'top' : 'center', offset: [0, off + (s.kind === 'marker' ? -30 : 0)], className: 'shp-lbl', interactive: false });
+    { permanent: true, direction, offset, className: `shp-lbl ${look}`, interactive: false });
 }
 function popupHtml(s) {
   const t = c.t, esc = c.esc;
@@ -408,7 +415,10 @@ function openLabel(id) {
   $('#sl-rotrow').classList.toggle('hidden', !isText);
   $('#sl-mrow').classList.toggle('hidden', !['line', 'polygon', 'rect', 'circle'].includes(s.kind));
   $('#sl-side').value = labelDraft.side; $('#sl-repeat').checked = labelDraft.repeat; $('#sl-flip').checked = labelDraft.flip;
-  $('#sl-pos').value = labelDraft.pos; $('#sl-rot').value = String(labelDraft.rot); $('#sl-rotv').textContent = `${labelDraft.rot}°`;
+  const posOpts = s.kind === 'marker' ? ['above', 'below', 'right', 'left'] : ['center', 'above', 'below'];
+  $('#sl-pos').innerHTML = posOpts.map(v => `<option value="${v}">${t({ center: 'lblCenter', above: 'lblAbove', below: 'lblBelow', right: 'lblRight', left: 'lblLeft' }[v])}</option>`).join('');
+  $('#sl-pos').value = posOpts.includes(labelDraft.pos) ? labelDraft.pos : posOpts[0];
+  $('#sl-look').value = labelDraft.look || (isLine || isText ? 'halo' : 'box'); $('#sl-rot').value = String(labelDraft.rot); $('#sl-rotv').textContent = `${labelDraft.rot}°`;
   $('#sl-measure').checked = !!s.measure; $('#sl-mval').textContent = measureText(s);
   const sw = $('#sl-colors'); sw.innerHTML = '';
   for (const col of ['#212121', '#ffffff', ...c.PALETTE.filter(x => x !== '#212121')]) {
@@ -424,7 +434,7 @@ async function saveLabel() {
   const s = shapes[labelId]; if (!s) return;
   const text = $('#sl-text').value.trim();
   const label = normLabel({ ...labelDraft, text: s.kind === 'text' ? '' : text, size: +$('#sl-size').value, side: $('#sl-side').value,
-    repeat: $('#sl-repeat').checked, flip: $('#sl-flip').checked, pos: $('#sl-pos').value, rot: +$('#sl-rot').value });
+    repeat: $('#sl-repeat').checked, flip: $('#sl-flip').checked, pos: $('#sl-pos').value, rot: +$('#sl-rot').value, look: $('#sl-look').value });
   delete label.text; if (s.kind !== 'text') label.text = text.slice(0, 60);
   const patch = { label, measure: $('#sl-measure').checked };
   if (s.kind === 'text') { if (!text) { $('#sl-msg').textContent = c.t('shpTextAsk'); return; } patch.text = text.slice(0, 200); }

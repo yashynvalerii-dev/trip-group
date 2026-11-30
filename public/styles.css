@@ -142,6 +142,9 @@ textarea { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; border-
 .shp-text-ic { background: none; border: none; }
 .shp-text { font-weight: 700; font-size: 15px; white-space: nowrap; transform: translate(-50%, -50%); display: inline-block;
   text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; }
-.shp-lbl { background: #ffffffcc; border: none; box-shadow: none; padding: 0 4px; font-weight: 700; white-space: nowrap; }
+.shp-text.box { text-shadow: none; background: #fffffff0; padding: 1px 6px; border-radius: 6px; box-shadow: 0 1px 3px #0004; }
+.shp-lbl { border: none; box-shadow: none; font-weight: 700; white-space: nowrap; }
+.shp-lbl.box { background: #fffffff0; padding: 1px 6px; border-radius: 6px; box-shadow: 0 1px 3px #0004; }
+.shp-lbl.halo { background: transparent; padding: 0; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff, 0 0 2px #fff; }
 .shp-lbl::before { display: none; }
 #sl-rot { width: 100%; padding: 0; }
