@@ -10,7 +10,7 @@ import { layerDefs, makeCustomLayer, checkCustom, quadkey } from './layers.js';
 import * as offline from './offline.js';
 import * as shapes from './shapes.js';
 
-export const VERSION = '0.13.0';
+export const VERSION = '0.13.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -233,7 +233,7 @@ function openMap() {
     routesReady = true;
   }
   unsub.push(cloud.watchAreas(group.id, list => offline.setAreas(list)));
-  unsub.push(cloud.watchShapes(group.id, (list, pending) => { pendShapes = pending; renderStatus(); shapes.setShapes(list); }));
+  unsub.push(cloud.watchShapes(group.id, (list, pending) => { pendShapes = pending; renderStatus(); shapes.setShapes(list); pm.refresh(); }));
   unsub.push(cloud.watchRoutes(group.id, (list, pending) => { pendRoutes = pending; renderStatus(); routes.setRoutes(list); pm.refresh(); }));
   cloud.replayTrackQueue(user.uid);
   setTimeout(() => routes.resumeIfAny(), 800);
@@ -711,7 +711,7 @@ function setupMap() {
     get points() { return points; }, get user() { return user; }, get group() { return group; }, get myFix() { return myFix?.acc <= settings.maxAccM ? myFix : null; },
     t, esc, toast, errText, dlog, cloud, PRESET, PALETTE, dateTime, canManage, openPointDialog, showPhoto,
     myName: () => members[user.uid]?.name || displayName({ email: user.email, nick: localStorage.getItem('tg.nick') || '' }),
-    routes, // routes module (list, stats, focus, toggleHidden, isHidden, editMeta, startDraw, del)
+    routes, shapes, // routes module (list, stats, focus, toggleHidden, isHidden, editMeta, startDraw, del)
     focusPoint: id => { const p = points[id]; if (!p) return; map.setView([p.lat, p.lng], Math.max(map.getZoom(), 16)); pointMarkers[id]?.openPopup(); },
   });
   $('#pt-gps').onclick = () => {

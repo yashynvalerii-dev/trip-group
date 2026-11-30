@@ -9,7 +9,7 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.13.0">
+<link rel="stylesheet" href="/styles.css?v=0.13.1">
 </head>
 <body>
 <!-- Loading -->
@@ -220,7 +220,7 @@
   <section id="pm" class="pm hidden">
     <header class="bar">
       <button id="pm-close" class="btn small">←</button>
-      <div class="tabs grow"><button id="pm-tab-p" class="btn small active" data-t="points"></button><button id="pm-tab-r" class="btn small" data-t="routes"></button>
+      <div class="tabs grow"><button id="pm-tab-p" class="btn small active" data-t="points"></button><button id="pm-tab-r" class="btn small" data-t="routes"></button><button id="pm-tab-s" class="btn small" data-t="shapesTab"></button>
         <span id="pm-count" class="muted small"></span></div>
       <button id="pm-add" class="btn small primary">＋</button>
     </header>
@@ -252,6 +252,7 @@
     </div>
     <ul id="pm-list" class="list pm-list"></ul>
     <ul id="pm-rlist" class="list pm-list hidden"></ul>
+    <ul id="pm-slist" class="list pm-list hidden"></ul>
   </section>
 
   <div id="dlg-export" class="modal hidden">
@@ -361,6 +362,6 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.13.0"></script>
+<script type="module" src="/js/app.js?v=0.13.1"></script>
 </body>
 </html>
