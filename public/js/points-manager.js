@@ -1,6 +1,6 @@
 // Points manager screen: list, filters, sort, selection, edit/delete, import & export (KML/KMZ/GPX).
 import { distance } from './geo.js';
-import { toKml, toGpx, parseKml, parseGpx, readKmz, makeZip, importFields, pointLabel, IMPORT_LIMIT, routesToKml, routesToGpx, parseLines } from './geofiles.js';
+import { toKml, toGpx, parseKml, parseGpx, readKmz, makeZip, importFields, pointLabel, IMPORT_LIMIT, routesToKml, routesToGpx, parseLines, shapesToKml } from './geofiles.js';
 import { pathLength, fitPoints } from './geo.js';
 import { fmtDist, fmtDur, stats } from './routes.js';
 import { compressPhoto } from './photo.js';
@@ -43,7 +43,7 @@ function setTab(x) {
   tab = x; selecting = false; selected.clear();
   $('#pm-tab-p').classList.toggle('active', x === 'p'); $('#pm-tab-r').classList.toggle('active', x === 'r'); $('#pm-tab-s').classList.toggle('active', x === 's');
   $('#pm-list').classList.toggle('hidden', x !== 'p'); $('#pm-rlist').classList.toggle('hidden', x !== 'r'); $('#pm-slist').classList.toggle('hidden', x !== 's');
-  for (const id of ['#pm-import', '#pm-export']) $(id).classList.toggle('hidden', x === 's');   // shapes: export comes with step 2
+  $('#pm-import').classList.toggle('hidden', x === 's');
   for (const id of ['#pm-emoji', '#pm-photos']) $(id).closest('label, select').classList.toggle('hidden', x !== 'p');
   fillSelects(); render();
 }
@@ -97,7 +97,7 @@ function visibleShapes() {
   const from = { all: 0, today: day0, yesterday: day0 - 86400000, week: day0 - 6 * 86400000 }[f.period] || 0;
   const to = f.period === 'yesterday' ? day0 : Infinity;
   const list = c.shapes.list().filter(s =>
-    (!f.q || (s.text || '').toLowerCase().includes(f.q) || (s.authorName || '').toLowerCase().includes(f.q) || c.t('shape_' + s.kind).toLowerCase().includes(f.q))
+    (!f.q || (s.text || '').toLowerCase().includes(f.q) || (s.label?.text || '').toLowerCase().includes(f.q) || (s.authorName || '').toLowerCase().includes(f.q) || c.t('shape_' + s.kind).toLowerCase().includes(f.q))
     && (!f.author || (f.author === 'me' ? s.authorUid === c.user.uid : s.authorUid === f.author))
     && s.t >= from && s.t < to);
   const cmp = { old: (a, b) => a.t - b.t, author: (a, b) => a.authorName.localeCompare(b.authorName) || b.t - a.t }[f.sort] || ((a, b) => b.t - a.t);
@@ -119,8 +119,9 @@ function renderShapes() {
     const li = document.createElement('li'); li.className = 'pm-item' + (hidden ? ' dim' : '');
     li.innerHTML = (selecting ? `<input type="checkbox" class="pm-chk" ${selected.has(s.id) ? 'checked' : ''}>` : '')
       + `<span class="pm-kind" style="color:${esc(col)}">${c.shapes.icon(s.kind)}</span>`
-      + `<div class="grow pm-body"><div class="pm-title ellipsis">${esc(s.kind === 'text' && s.text ? s.text : t('shape_' + s.kind))}</div>`
-      + `<div class="muted small">${esc(s.authorName)} · ${c.dateTime(s.t)}${hidden ? ` · ${t('hidden')}` : ''}</div></div>`
+      + `<div class="grow pm-body"><div class="pm-title ellipsis">${esc((s.kind === 'text' ? s.text : s.label?.text) || t('shape_' + s.kind))}</div>`
+      + `<div class="muted small">${esc(s.authorName)} · ${c.dateTime(s.t)}${hidden ? ` · ${t('hidden')}` : ''}</div>`
+      + (c.shapes.measureText(s) ? `<div class="small">📏 ${esc(c.shapes.measureText(s))}</div>` : '') + `</div>`
       + `<div class="pm-acts"><button class="btn small" data-a="map">🗺</button><button class="btn small" data-a="vis">${hidden ? '👁' : '🙈'}</button>`
       + (c.canManage(s) ? `<button class="btn small" data-a="del">🗑</button>` : '') + `</div>`;
     li.querySelector('.pm-chk')?.addEventListener('change', e => { e.target.checked ? selected.add(s.id) : selected.delete(s.id); render(); });
@@ -220,12 +221,14 @@ async function bulkDelete() {
 
 // ---------- export ----------
 function exportList() {
+  if (tab === 's') { const sel = [...selected].map(id => c.shapes.get(id)).filter(Boolean); return selecting && sel.length ? sel : visibleShapes(); }
   if (tab === 'r') { const sel = [...selected].map(id => c.routes.get(id)).filter(Boolean); return selecting && sel.length ? sel : visibleRoutes(); }
   const sel = [...selected].map(id => c.points[id]).filter(Boolean); return selecting && sel.length ? sel : visible();
 }
 function openExport() {
-  $('#ex-count').textContent = `${c.t(tab === 'r' ? 'routes' : 'points')}: ${exportList().length}`;
-  $('#ex-kmz').classList.toggle('hidden', tab === 'r');
+  $('#ex-count').textContent = `${c.t(tab === 'r' ? 'routes' : tab === 's' ? 'shapesTab' : 'points')}: ${exportList().length}`;
+  $('#ex-kmz').classList.toggle('hidden', tab !== 'p');
+  $('#ex-gpx').classList.toggle('hidden', tab === 's');
   $('#ex-msg').textContent = '';
   $('#dlg-export').classList.remove('hidden');
 }
@@ -242,6 +245,15 @@ async function doExport(fmt) {
   const name = c.group.name || 'Trip Group';
   const msg = $('#ex-msg'); msg.textContent = c.t('working');
   try {
+    if (tab === 's') {
+      const names = s => {
+        const own = s.kind === 'text' ? s.text : (s.label?.text || '');
+        const ms = c.shapes.measureText(s);
+        return { name: own || c.t('shape_' + s.kind), desc: [ms, `${s.authorName} · ${c.dateTime(s.t)}`].filter(Boolean).join('\n') };
+      };
+      download(new Blob([shapesToKml(pts, { name, names })], { type: 'application/vnd.google-earth.kml+xml' }), fileBase() + '-shapes.kml');
+      c.dlog('export', { fmt: 'kml', n: pts.length, shapes: true }); msg.textContent = c.t('done'); return;
+    }
     if (tab === 'r') {
       if (fmt === 'gpx') download(new Blob([routesToGpx(pts, { name })], { type: 'application/gpx+xml' }), fileBase() + '-routes.gpx');
       else download(new Blob([routesToKml(pts, { name })], { type: 'application/vnd.google-earth.kml+xml' }), fileBase() + '-routes.kml');

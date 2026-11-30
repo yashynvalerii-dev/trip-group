@@ -100,6 +100,8 @@ await assertSucceeds(getDocs(collection(a2, 'groups', G, 'shapes')));
 await assertFails(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { kind: 'polygon', editedBy: 'U3', editedAt: 2 }));     // kind fixed
 await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { style: { color: '#1e88e5' }, editedBy: 'U3', editedAt: 2 }));
 await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'shapes', 'S2')));
+await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { label: { text: 'Тропа', size: 14 }, measure: true, editedBy: 'U3', editedAt: 3 }));
+await assertFails(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { measure: 'yes', editedBy: 'U3', editedAt: 4 }));
 await assertSucceeds(setDoc(doc(a3, 'groups', G, 'routes', 'R2'), rt('U3', { kind: 'rec', dur: 60000 })));
 await assertFails(setDoc(doc(a3, 'groups', G, 'routes', 'R3'), rt('U3', { pts: [{ lat: 1, lng: 1 }] })));     // ≥ 2 points
 await assertFails(setDoc(doc(a3, 'groups', G, 'routes', 'R4'), rt('U3', { color: 'red' })));

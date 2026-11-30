@@ -283,7 +283,7 @@ export function watchRoutes(code, cb) {
 }
 
 // ---------- shapes (Leaflet-Geoman) ----------
-const SHAPE_FIELDS = ['geo', 'c', 'r', 'text', 'style'];
+const SHAPE_FIELDS = ['geo', 'c', 'r', 'text', 'style', 'label', 'measure'];
 function shapeFields(o) {
   const out = {};
   for (const k of SHAPE_FIELDS) if (k in o && o[k] != null) out[k] = k === 'text' ? String(o[k]).slice(0, 200) : o[k];

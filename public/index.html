@@ -9,7 +9,7 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.13.1">
+<link rel="stylesheet" href="/styles.css?v=0.14.0">
 </head>
 <body>
 <!-- Loading -->
@@ -193,6 +193,28 @@
     </div>
   </div>
 
+  <div id="dlg-shape" class="modal hidden">
+    <div class="card">
+      <h2 id="sl-title"></h2>
+      <input id="sl-text" maxlength="60" data-tp="shpLabelText" autocomplete="off">
+      <div class="row wrap"><span class="small" data-t="fontSize"></span><select id="sl-size"></select></div>
+      <div id="sl-colors" class="swatches"></div>
+      <div id="sl-line" class="ar-form">
+        <div class="row wrap"><span class="small" data-t="lblSide"></span>
+          <select id="sl-side"><option value="above" data-t="lblAbove"></option><option value="on" data-t="lblOn"></option><option value="below" data-t="lblBelow"></option></select></div>
+        <label class="check"><input type="checkbox" id="sl-repeat"> <span data-t="lblRepeat"></span></label>
+        <label class="check"><input type="checkbox" id="sl-flip"> <span data-t="lblFlip"></span></label>
+      </div>
+      <div id="sl-area" class="row wrap"><span class="small" data-t="lblPos"></span>
+        <select id="sl-pos"><option value="center" data-t="lblCenter"></option><option value="above" data-t="lblAbove"></option><option value="below" data-t="lblBelow"></option></select></div>
+      <label id="sl-rotrow"><span class="small"><span data-t="lblRotate"></span>: <strong id="sl-rotv"></strong></span>
+        <input id="sl-rot" type="range" min="-180" max="180" step="5" value="0"></label>
+      <label id="sl-mrow" class="check"><input type="checkbox" id="sl-measure"> <span data-t="lblMeasure"></span> <span id="sl-mval" class="muted small"></span></label>
+      <p id="sl-msg" class="msg"></p>
+      <div class="row"><button id="sl-cancel" class="btn" data-t="cancel"></button><button id="sl-save" class="btn primary grow" data-t="save"></button></div>
+    </div>
+  </div>
+
   <div id="route-bar" class="route-bar hidden">
     <span id="rb-info" class="grow"></span>
     <button id="rb-undo" class="btn small">↶</button>
@@ -360,8 +382,9 @@
 <div id="toast" class="toast hidden"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet-textpath@1.3.2/leaflet.textpath.js" crossorigin=""></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.13.1"></script>
+<script type="module" src="/js/app.js?v=0.14.0"></script>
 </body>
 </html>

@@ -29,6 +29,56 @@ export function normStyle(s = {}) {
     dash: ['solid', 'dashed', 'dotted'].includes(s.dash) ? s.dash : 'solid',
     fill: [0, 0.1, 0.2, 0.35, 0.5].includes(s.fill) ? s.fill : 0.2 };
 }
+// ---------- measurements & labels ----------
+const R = 6371008.8, rad = d => d * Math.PI / 180;
+function hav(a, b) {   // [lng, lat] pairs → metres
+  const dφ = rad(b[1] - a[1]), dλ = rad(b[0] - a[0]);
+  const h = Math.sin(dφ / 2) ** 2 + Math.cos(rad(a[1])) * Math.cos(rad(b[1])) * Math.sin(dλ / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+export function lineLength(coords) {   // LineString or MultiLineString coordinates
+  if (typeof coords[0][0] !== 'number') return coords.reduce((n, l) => n + lineLength(l), 0);
+  let m = 0; for (let i = 1; i < coords.length; i++) m += hav(coords[i - 1], coords[i]); return m;
+}
+function ringArea(ring) {   // spherical excess, m²
+  let s = 0;
+  for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; s += rad(b[0] - a[0]) * (2 + Math.sin(rad(a[1])) + Math.sin(rad(b[1]))); }
+  return Math.abs(s * R * R / 2);
+}
+export function polygonArea(g) {   // Polygon / MultiPolygon geometry; holes subtract
+  const poly = rings => rings.reduce((n, r, i) => n + (i ? -1 : 1) * ringArea(r), 0);
+  return g.type === 'MultiPolygon' ? g.coordinates.reduce((n, p) => n + poly(p), 0) : poly(g.coordinates);
+}
+export const fmtLen = m => m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(m < 10000 ? 2 : 1)} km`;
+export const fmtArea = a => a < 10000 ? `${Math.round(a)} m²` : a < 1e6 ? `${(a / 10000).toFixed(2)} ha` : `${(a / 1e6).toFixed(2)} km²`;
+/** Size text of a stored shape: length / area + perimeter / radius + area. */
+export function measureText(s) {
+  try {
+    if (s.kind === 'circle') return `r ${fmtLen(s.r)} · ${fmtArea(Math.PI * s.r * s.r)}`;
+    if (s.kind === 'line') return fmtLen(lineLength(JSON.parse(s.geo).coordinates));
+    if (s.kind === 'polygon' || s.kind === 'rect') {
+      const g = JSON.parse(s.geo);
+      const per = lineLength(g.type === 'MultiPolygon' ? g.coordinates.map(p => p[0]) : [g.coordinates[0]]);
+      return `${fmtArea(polygonArea(g))} · ${fmtLen(per)}`;
+    }
+  } catch {}
+  return '';
+}
+export const SIZES = [10, 12, 14, 16, 20, 24, 28];
+export function normLabel(l = {}, color = '#212121') {
+  l = l || {};
+  return { text: String(l.text || '').slice(0, 60), size: SIZES.includes(l.size) ? l.size : 14,
+    color: /^#[0-9a-f]{6}$/.test(l.color || '') ? l.color : color,
+    side: ['above', 'on', 'below'].includes(l.side) ? l.side : 'above', repeat: !!l.repeat, flip: !!l.flip,
+    pos: ['center', 'above', 'below'].includes(l.pos) ? l.pos : 'center',
+    rot: Number.isFinite(l.rot) ? Math.max(-180, Math.min(180, Math.round(l.rot))) : 0 };
+}
+/** Visible label text: own label and/or the size (when the author switched sizes on). */
+export function labelText(s) {
+  const own = s.kind === 'text' ? '' : normLabel(s.label).text;
+  return [own, s.measure ? measureText(s) : ''].filter(Boolean).join(' · ');
+}
+
 export function pathOptions(st) {
   const s = normStyle(st);
   return { color: s.color, weight: s.weight, dashArray: DASH[s.dash] ? DASH[s.dash](s.weight) : null,
@@ -58,7 +108,7 @@ export function init(ctx) {
   c.map.on('pm:create', onCreate);
   c.map.on('pm:cut', onCut);
   c.map.on('popupopen', onPopup);
-  bindBar();
+  bindBar(); bindLabelDialog();
 }
 export const available = () => !!c?.map?.pm;
 
@@ -98,9 +148,9 @@ function makeLayer(s, manage) {
     if (s.kind === 'cmarker') return L.circleMarker(s.c, { ...po, radius: s.r || 10 });
     if (s.kind === 'marker') return L.marker(s.c, ign);
     if (s.kind === 'text') {
-      const st = normStyle(s.style);
+      const st = normStyle(s.style), lb = normLabel(s.label, st.color);
       return L.marker(s.c, { ...ign, icon: L.divIcon({ className: 'shp-text-ic', iconSize: null,
-        html: `<div class="shp-text" style="color:${st.color}">${c.esc(s.text || '')}</div>` }) });
+        html: `<div class="shp-text" style="color:${lb.color};font-size:${lb.size}px;transform:translate(-50%,-50%) rotate(${lb.rot}deg)">${c.esc(s.text || '')}</div>` }) });
     }
     const g = JSON.parse(s.geo);
     const ll = toLatLngs(g.coordinates);
@@ -115,12 +165,13 @@ export function render() {
   for (const id of Object.keys(layers)) if ((!shapes[id] || hidden.has(id)) && editing?.id !== id) dropLayer(id);
   for (const s of Object.values(shapes)) {
     if (editing?.id === s.id || hidden.has(s.id)) continue;   // keep the layer the user is editing
-    const key = JSON.stringify([s.geo, s.c, s.r, s.text, s.style, c.canManage(s)]);
+    const key = JSON.stringify([s.geo, s.c, s.r, s.text, s.style, s.label, s.measure, c.canManage(s)]);
     if (layers[s.id]?._tgKey === key) continue;
     dropLayer(s.id);
     const l = makeLayer(s, c.canManage(s));
     if (!l) continue;
     l._tgId = s.id; l._tgKey = key;
+    applyLabel(l, s);
     const pop = () => popupHtml(shapes[s.id] || s);
     l.bindPopup(pop);
     l.addTo(group);
@@ -136,11 +187,27 @@ export function render() {
   // Safety net: any shape layer that is not the one we hold (left behind by an edit) goes away.
   group.eachLayer(l => { if (l._tgId && layers[l._tgId] !== l && editing?.id !== l._tgId) { l._tgHit?.remove(); l.remove(); } });
 }
+function applyLabel(l, s) {
+  const txt = labelText(s); if (!txt || s.kind === 'text') return;
+  const st = normStyle(s.style), lb = normLabel(s.label);
+  if (s.kind === 'line' && l.setText) {
+    const dy = { above: -Math.round(st.weight / 2 + 4), on: Math.round(lb.size * 0.35), below: Math.round(st.weight / 2 + lb.size) }[lb.side];
+    l.setText(lb.repeat ? txt + '\u00a0'.repeat(8) : txt, { repeat: lb.repeat, center: !lb.repeat, offset: dy, orientation: lb.flip ? 'flip' : 0,
+      attributes: { fill: lb.color, 'font-size': lb.size, 'font-weight': 700, stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke', 'pointer-events': 'none' } });
+    return;
+  }
+  const off = { center: 0, above: -lb.size * 1.6, below: lb.size * 1.6 }[lb.pos];
+  l.bindTooltip(`<span style="color:${lb.color};font-size:${lb.size}px">${c.esc(txt)}</span>`,
+    { permanent: true, direction: s.kind === 'marker' ? 'top' : 'center', offset: [0, off + (s.kind === 'marker' ? -30 : 0)], className: 'shp-lbl', interactive: false });
+}
 function popupHtml(s) {
   const t = c.t, esc = c.esc;
   const can = c.canManage(s) && available();
   let h = `<div class="pt-pop"><div><strong>${icon(s.kind)} ${t('shape_' + s.kind)}</strong></div>`;
   if (s.kind === 'text' && s.text) h += `<div class="txt">${esc(s.text)}</div>`;
+  const own = normLabel(s.label).text;
+  if (own && s.kind !== 'text') h += `<div class="txt"><b>${esc(own)}</b></div>`;
+  const ms = measureText(s); if (ms) h += `<div class="small">📏 ${esc(ms)}</div>`;
   h += `<div class="muted small">${esc(s.authorName)} · ${c.dateTime(s.t)}</div>`;
   if (can) {
     const b = (a, label) => `<button class="btn small" data-sa="${a}" data-sid="${esc(s.id)}">${label}</button>`;
@@ -148,7 +215,7 @@ function popupHtml(s) {
     if (['line', 'polygon', 'rect', 'circle', 'cmarker'].includes(s.kind)) h += b('vertex', `✏️ ${t('shpEdit')}`);
     h += b('drag', `✋ ${t('shpMove')}`);
     if (['line', 'polygon', 'rect'].includes(s.kind)) h += b('rotate', `⟳ ${t('shpRotate')}`);
-    if (s.kind === 'text') h += b('text', `📝 ${t('shpText')}`);
+    h += b('label', `🏷 ${t(s.kind === 'text' ? 'shpText' : 'shpLabel')}`);
     if (s.kind !== 'marker') h += b('style', `🎨 ${t('shpStyle')}`);
     h += `<button class="btn small danger" data-sa="del" data-sid="${esc(s.id)}">🗑 ${t('deletePoint')}</button></div>`;
   }
@@ -231,12 +298,7 @@ async function onCut(e) {
 async function action(a, id) {
   const s = shapes[id]; if (!s || !c.canManage(s)) return;
   if (a === 'del') { await del(id); return; }
-  if (a === 'text') {
-    const text = (prompt(c.t('shpTextAsk'), s.text || '') || '').trim().slice(0, 200);
-    if (!text || text === s.text) return;
-    try { await c.cloud.updateShape(c.group.id, c.user, id, { text }); } catch (e) { c.toast(c.errText(e)); }
-    return;
-  }
+  if (a === 'label') { openLabel(id); return; }
   if (a === 'style') { stopAll(); editing = { id, mode: 'style', style: normStyle(s.style) }; showBar(); paintBar(); return; }
   stopAll();
   const l = layers[id]; if (!l?.pm) return;
@@ -328,4 +390,52 @@ function paintBar() {
   $('#sb-style').classList.toggle('hidden', !!editing && editing.mode !== 'style');
   [...$('#sb-colors').children].forEach(b => b.classList.toggle('active', b.dataset.c === s.color));
   $('#sb-weight').value = String(s.weight); $('#sb-dash').value = s.dash; $('#sb-fill').value = String(s.fill);
+}
+
+// ---------- label dialog ----------
+let labelId = null, labelDraft = null;
+function openLabel(id) {
+  const s = shapes[id]; if (!s) return;
+  labelId = id; labelDraft = normLabel(s.label, s.kind === 'text' ? normStyle(s.style).color : '#212121');
+  const t = c.t, isLine = s.kind === 'line', isText = s.kind === 'text';
+  $('#sl-title').textContent = t(isText ? 'shpText' : 'shpLabel');
+  $('#sl-text').value = isText ? (s.text || '') : labelDraft.text;
+  $('#sl-text').maxLength = isText ? 200 : 60;
+  $('#sl-size').innerHTML = SIZES.map(v => `<option value="${v}">${v} px</option>`).join('');
+  $('#sl-size').value = String(labelDraft.size);
+  $('#sl-line').classList.toggle('hidden', !isLine);
+  $('#sl-area').classList.toggle('hidden', isLine || isText);
+  $('#sl-rotrow').classList.toggle('hidden', !isText);
+  $('#sl-mrow').classList.toggle('hidden', !['line', 'polygon', 'rect', 'circle'].includes(s.kind));
+  $('#sl-side').value = labelDraft.side; $('#sl-repeat').checked = labelDraft.repeat; $('#sl-flip').checked = labelDraft.flip;
+  $('#sl-pos').value = labelDraft.pos; $('#sl-rot').value = String(labelDraft.rot); $('#sl-rotv').textContent = `${labelDraft.rot}°`;
+  $('#sl-measure').checked = !!s.measure; $('#sl-mval').textContent = measureText(s);
+  const sw = $('#sl-colors'); sw.innerHTML = '';
+  for (const col of ['#212121', '#ffffff', ...c.PALETTE.filter(x => x !== '#212121')]) {
+    const b = document.createElement('button'); b.className = 'sw'; b.style.background = col; b.dataset.c = col;
+    b.onclick = () => { labelDraft.color = col; paintLabelColors(); }; sw.append(b);
+  }
+  paintLabelColors();
+  $('#sl-msg').textContent = '';
+  $('#dlg-shape').classList.remove('hidden');
+}
+function paintLabelColors() { [...$('#sl-colors').children].forEach(b => b.classList.toggle('active', b.dataset.c === labelDraft.color)); }
+async function saveLabel() {
+  const s = shapes[labelId]; if (!s) return;
+  const text = $('#sl-text').value.trim();
+  const label = normLabel({ ...labelDraft, text: s.kind === 'text' ? '' : text, size: +$('#sl-size').value, side: $('#sl-side').value,
+    repeat: $('#sl-repeat').checked, flip: $('#sl-flip').checked, pos: $('#sl-pos').value, rot: +$('#sl-rot').value });
+  delete label.text; if (s.kind !== 'text') label.text = text.slice(0, 60);
+  const patch = { label, measure: $('#sl-measure').checked };
+  if (s.kind === 'text') { if (!text) { $('#sl-msg').textContent = c.t('shpTextAsk'); return; } patch.text = text.slice(0, 200); }
+  try {
+    await c.cloud.updateShape(c.group.id, c.user, labelId, patch);
+    c.dlog('shapeLabel', { kind: s.kind, len: text.length, measure: patch.measure, repeat: label.repeat });
+    $('#dlg-shape').classList.add('hidden');
+  } catch (e) { $('#sl-msg').textContent = c.errText(e); }
+}
+export function bindLabelDialog() {
+  $('#sl-save').onclick = saveLabel;
+  $('#sl-cancel').onclick = () => $('#dlg-shape').classList.add('hidden');
+  $('#sl-rot').oninput = e => { $('#sl-rotv').textContent = `${e.target.value}°`; };
 }

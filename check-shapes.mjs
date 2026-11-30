@@ -13,3 +13,29 @@ assert.deepEqual(roundCoords([[1.00000049, 2]]), [[1, 2]]);
 assert.deepEqual(normStyle({ color: 'red', weight: 99, dash: 'x', fill: 3 }), { color: '#e53935', weight: 4, dash: 'solid', fill: 0.2 });
 assert.equal(pathOptions({ color: '#1e88e5', weight: 4, dash: 'dashed', fill: 0 }).dashArray, '12 8');
 console.log('check-shapes OK');
+{
+  const { lineLength, polygonArea, measureText, normLabel, labelText, fmtArea } = await import('./public/js/shapes.js');
+  const { shapesToKml, circleRing } = await import('./public/js/geofiles.js');
+  // 1° of latitude ≈ 111.2 km
+  assert.ok(Math.abs(lineLength([[11, 50], [11, 51]]) - 111195) < 50);
+  // 0.01° × 0.01° square at 50°N ≈ 1112 m × 715 m ≈ 79.5 ha; a hole of a quarter of it subtracts
+  const sq = [[11, 50], [11.01, 50], [11.01, 50.01], [11, 50.01], [11, 50]];
+  const a = polygonArea({ type: 'Polygon', coordinates: [sq] });
+  assert.ok(Math.abs(a - 795000) < 8000, String(a));
+  const hole = [[11, 50], [11.005, 50], [11.005, 50.005], [11, 50.005], [11, 50]];
+  assert.ok(Math.abs(polygonArea({ type: 'Polygon', coordinates: [sq, hole] }) - a * 0.75) < 3000);
+  assert.equal(fmtArea(795000), '79.50 ha');
+  const shp = { kind: 'polygon', geo: JSON.stringify({ type: 'Polygon', coordinates: [sq] }), label: { text: 'Зона Б' }, measure: true };
+  assert.match(measureText(shp), /ha · \d\.\d\d km/);
+  assert.match(labelText(shp), /^Зона Б · /);
+  assert.equal(labelText({ kind: 'line', geo: '{"type":"LineString","coordinates":[[11,50],[11,50.001]]}' }), '', 'no label, sizes off');
+  assert.equal(measureText({ kind: 'circle', c: [50, 11], r: 100 }), 'r 100 m · 3.14 ha');
+  assert.deepEqual(normLabel({ size: 99, rot: 400, side: 'x' }), { text: '', size: 14, color: '#212121', side: 'above', repeat: false, flip: false, pos: 'center', rot: 180 });
+  const ring = circleRing(50, 11, 1000);
+  assert.equal(ring.length, 65); assert.deepEqual(ring[0], ring[64]);
+  const kml = shapesToKml([shp, { kind: 'circle', c: [50, 11], r: 100, style: { color: '#1e88e5', weight: 3, fill: 0 } },
+    { kind: 'text', c: [50, 11], text: 'Т' }, { kind: 'line', geo: 'broken' }], { names: s => ({ name: s.label?.text || s.kind, desc: '' }) });
+  assert.equal((kml.match(/<Placemark>/g) || []).length, 3, 'broken geometry skipped');
+  assert.ok(kml.includes('<name>Зона Б</name>') && kml.includes('<color>ffe5881e</color>') && kml.includes('<fill>0</fill>'));
+  console.log('check-shapes labels/KML OK');
+}

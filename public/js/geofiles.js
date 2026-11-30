@@ -110,6 +110,46 @@ export async function readKmz(blob) {
 }
 
 // ---------- routes (drawn) and recorded tracks ----------
+// ---------- shapes → KML ----------
+const kmlColor = (hex, a = 1) => { const h = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex.slice(1) : 'e53935';
+  return Math.round(a * 255).toString(16).padStart(2, '0') + h.slice(4, 6) + h.slice(2, 4) + h.slice(0, 2); };
+const kc = c => c.map(([lng, lat]) => `${lng},${lat}`).join(' ');
+const kmlPoly = rings => `<Polygon><outerBoundaryIs><LinearRing><coordinates>${kc(rings[0])}</coordinates></LinearRing></outerBoundaryIs>`
+  + rings.slice(1).map(r => `<innerBoundaryIs><LinearRing><coordinates>${kc(r)}</coordinates></LinearRing></innerBoundaryIs>`).join('') + `</Polygon>`;
+/** Circle as a 64-gon ([lng, lat] ring). */
+export function circleRing(lat, lng, r, n = 64) {
+  const R = 6371008.8, d = r / R, φ1 = lat * Math.PI / 180, λ1 = lng * Math.PI / 180, out = [];
+  for (let i = 0; i <= n; i++) {
+    const b = 2 * Math.PI * i / n;
+    const φ2 = Math.asin(Math.sin(φ1) * Math.cos(d) + Math.cos(φ1) * Math.sin(d) * Math.cos(b));
+    const λ2 = λ1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(φ1), Math.cos(d) - Math.sin(φ1) * Math.sin(φ2));
+    out.push([Math.round(λ2 * 180 / Math.PI * 1e6) / 1e6, Math.round(φ2 * 180 / Math.PI * 1e6) / 1e6]);
+  }
+  return out;
+}
+function shapeGeom(s) {
+  if (s.c && ['text', 'marker', 'cmarker'].includes(s.kind)) return `<Point><coordinates>${s.c[1]},${s.c[0]}</coordinates></Point>`;
+  if (s.kind === 'circle') return kmlPoly([circleRing(s.c[0], s.c[1], s.r)]);
+  const g = JSON.parse(s.geo);
+  if (g.type === 'LineString') return `<LineString><tessellate>1</tessellate><coordinates>${kc(g.coordinates)}</coordinates></LineString>`;
+  if (g.type === 'MultiLineString') return `<MultiGeometry>${g.coordinates.map(l => `<LineString><tessellate>1</tessellate><coordinates>${kc(l)}</coordinates></LineString>`).join('')}</MultiGeometry>`;
+  if (g.type === 'Polygon') return kmlPoly(g.coordinates);
+  if (g.type === 'MultiPolygon') return `<MultiGeometry>${g.coordinates.map(kmlPoly).join('')}</MultiGeometry>`;
+  return '';
+}
+/** names(s) → { name, desc } supplied by the caller (labels, sizes, author/time are app-side). */
+export function shapesToKml(shapes, { name = 'Trip Group', names = s => ({ name: s.kind, desc: '' }) } = {}) {
+  const marks = shapes.map(s => {
+    let geom; try { geom = shapeGeom(s); } catch { geom = ''; }
+    if (!geom) return '';
+    const st = s.style || {}, n = names(s);
+    const style = `<Style><LineStyle><color>${kmlColor(st.color)}</color><width>${st.weight || 4}</width></LineStyle>`
+      + `<PolyStyle><color>${kmlColor(st.color, st.fill ?? 0.2)}</color>${(st.fill ?? 0.2) ? '' : '<fill>0</fill>'}</PolyStyle></Style>`;
+    return `<Placemark><name>${xmlEsc(n.name)}</name><description>${xmlEsc(n.desc)}</description>${style}${geom}</Placemark>`;
+  }).filter(Boolean).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xmlEsc(name)}</name>\n${marks}\n</Document></kml>\n`;
+}
+
 const routeName = r => r.name || (r.kind === 'rec' ? 'Track' : 'Route');
 
 export function routesToKml(routes, { name = 'Trip Group' } = {}) {
