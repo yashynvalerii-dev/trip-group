@@ -84,6 +84,22 @@ await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'media', 'M5')));           
 const rt = (uid, o = {}) => ({ kind: 'drawn', authorUid: uid, authorName: 'n', name: 'r', color: '#1e88e5',
   pts: [{ lat: 50, lng: 11 }, { lat: 50.1, lng: 11.1 }], t: 1, dist: 100, dur: 0, createdAt: 1, ...o });
 await assertSucceeds(setDoc(doc(a3, 'groups', G, 'routes', 'R1'), rt('U3')));
+// shapes
+const sh = (uid, o = {}) => ({ kind: 'line', authorUid: uid, authorName: 'n', geo: '{"type":"LineString","coordinates":[[1,2],[3,4]]}', style: { color: '#e53935' }, t: 1, createdAt: 1, ...o });
+const sh0 = sh; const shc = (uid, o) => Object.fromEntries(Object.entries(sh0(uid, o)).filter(([, v]) => v !== null));
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'shapes', 'S1'), sh('U3')));
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'shapes', 'S2'), shc('U3', { kind: 'circle', geo: null, c: [50, 11], r: 120 })));
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'shapes', 'S3'), shc('U3', { kind: 'text', geo: null, c: [50, 11], text: 'Зона Б' })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'shapes', 'S4'), sh('U2')));                                  // own uid only
+await assertFails(setDoc(doc(a3, 'groups', G, 'shapes', 'S5'), sh('U3', { kind: 'blob' })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'shapes', 'S6'), sh('U3', { kind: 'circle', c: [1], r: 5 })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'shapes', 'S7'), sh('U3', { geo: 'x'.repeat(900001) })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'shapes', 'S8'), sh('U3', { kind: 'circle', c: [1, 2], r: 0 })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'shapes', 'S9'), shc('U3', { kind: 'polygon', geo: null, c: [1, 2] })));   // polygon needs geo
+await assertSucceeds(getDocs(collection(a2, 'groups', G, 'shapes')));
+await assertFails(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { kind: 'polygon', editedBy: 'U3', editedAt: 2 }));     // kind fixed
+await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { style: { color: '#1e88e5' }, editedBy: 'U3', editedAt: 2 }));
+await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'shapes', 'S2')));
 await assertSucceeds(setDoc(doc(a3, 'groups', G, 'routes', 'R2'), rt('U3', { kind: 'rec', dur: 60000 })));
 await assertFails(setDoc(doc(a3, 'groups', G, 'routes', 'R3'), rt('U3', { pts: [{ lat: 1, lng: 1 }] })));     // ≥ 2 points
 await assertFails(setDoc(doc(a3, 'groups', G, 'routes', 'R4'), rt('U3', { color: 'red' })));

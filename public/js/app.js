@@ -8,8 +8,9 @@ import * as pm from './points-manager.js';
 import * as routes from './routes.js';
 import { layerDefs, makeCustomLayer, checkCustom, quadkey } from './layers.js';
 import * as offline from './offline.js';
+import * as shapes from './shapes.js';
 
-export const VERSION = '0.12.0';
+export const VERSION = '0.13.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -58,7 +59,7 @@ function applyI18n() {
       : (+o.value >= 3600000 ? `${+o.value / 3600000} ${t('hours')}` : `${+o.value / 60000} ${t('min')}`);
   });
   $('#btn-me').title = t('centerMe'); $('#btn-point').title = t('pointHint');
-  $('#btn-draw').title = t('drawRoute'); $('#btn-rec').title = t('recordTrack'); $('#btn-fit').title = t('fitAll');
+  $('#btn-shapes').title = t('shapes'); $('#btn-draw').title = t('drawRoute'); $('#btn-rec').title = t('recordTrack'); $('#btn-fit').title = t('fitAll');
   $('#loading-text').textContent = t('loading');
   $('#build').textContent = `Trip Group v${VERSION}`;
   $$('.ver').forEach(el => { el.textContent = `v${VERSION}`; });
@@ -174,12 +175,13 @@ function openMap() {
   show('scr-map');
   $('#g-name').textContent = group.name;
   if (!map) {
-    map = L.map('map', { zoomControl: false, attributionControl: true }).setView([50.98, 11.03], 13);
+    if (L.PM) L.PM.setOptIn(true);   // Geoman edits only our own shapes (pmIgnore: false)
+    map = L.map('map', { zoomControl: false, attributionControl: true, pmIgnore: false }).setView([50.98, 11.03], 13);
     setBaseLayer(settings.layer); applyOverlays();
     cloud.getMapConfig().then(cfg => { mapCfg = cfg; renderLayerList(); if (settings.layer === 'carto') setBaseLayer('carto'); });
     const zoomClass = () => map.getContainer().classList.toggle('z15', map.getZoom() >= 15);
     map.on('zoomend', zoomClass); zoomClass();
-    map.on('contextmenu', e => { if (!pickReturn && !routes.isDrawing()) openPointDialog({ lat: e.latlng.lat, lng: e.latlng.lng, src: 'map' }); });
+    map.on('contextmenu', e => { if (!pickReturn && !routes.isDrawing() && !shapes.isBusy()) openPointDialog({ lat: e.latlng.lat, lng: e.latlng.lng, src: 'map' }); });
     map.on('popupopen', e => {
       e.popup.getElement()?.querySelectorAll('[data-photo]').forEach(img => { img.onclick = () => showPhoto(img.dataset.photo, img.src); });
       const cp = e.popup.getElement()?.querySelector('[data-copy]');
@@ -219,6 +221,8 @@ function openMap() {
   }));
   if (!routesReady) {
     routes.init(routesCtx());
+    shapes.init(Object.assign(routesCtx(), { lang: getLang, isBusy: () => routes.isDrawing() }));
+    $('#btn-shapes').onclick = () => shapes.open();
     const oc = routesCtx();   // keeps live getters for group/user
     Object.defineProperties(oc, {
       points: { get: () => points }, myFix: { get: () => (myFix?.acc <= settings.maxAccM ? myFix : null) },
@@ -229,6 +233,7 @@ function openMap() {
     routesReady = true;
   }
   unsub.push(cloud.watchAreas(group.id, list => offline.setAreas(list)));
+  unsub.push(cloud.watchShapes(group.id, (list, pending) => { pendShapes = pending; renderStatus(); shapes.setShapes(list); }));
   unsub.push(cloud.watchRoutes(group.id, (list, pending) => { pendRoutes = pending; renderStatus(); routes.setRoutes(list); pm.refresh(); }));
   cloud.replayTrackQueue(user.uid);
   setTimeout(() => routes.resumeIfAny(), 800);
@@ -250,7 +255,7 @@ function closeGroup(reason = 'close') {
   if (map) { Object.values(markers).forEach(m => m.remove()); Object.values(trackLayers).forEach(l => l.remove()); }
   markers = {}; trackLayers = {};
   if (map) Object.values(pointMarkers).forEach(m => m.remove());
-  routes.clear();
+  routes.clear(); shapes.clear(); $('#shape-bar').classList.add('hidden');
   points = {}; pointMarkers = {}; $('#pm').classList.add('hidden'); $('#pick').classList.add('hidden'); pickReturn = null;
   group = null; lastSent = null;
 }
@@ -353,7 +358,7 @@ function renderStatus() {
   else if (gpsState === 'coarse') msg = `${t('gpsCoarse')} · ±${Math.round(myFix?.acc || 0)} m`;
   else if (gpsState === 'ok') msg = `${t('sending')} · ±${Math.round(myFix?.acc || 0)} m${wakeLock && !wakeLock.released ? ' · ☀' : ''}`;
   if (!connected) { msg = t('offline'); bad = true; }
-  const pend = pendPoints + pendRoutes + (cloud.pendingTrack?.() || 0);
+  const pend = pendPoints + pendRoutes + pendShapes + (cloud.pendingTrack?.() || 0);
   if (pend) msg += ` · ⏳ ${pend} ${t('pending')}`;
   el.textContent = msg; el.classList.toggle('bad', bad);
 }
@@ -489,7 +494,7 @@ async function addDraftPhotos(files) {
 // ---------- pick a location on the map ----------
 let pickReturn = null;
 let routesReady = false;
-let pendPoints = 0, pendRoutes = 0;
+let pendPoints = 0, pendRoutes = 0, pendShapes = 0;
 let mapCfg = {}, baseLayer = null;
 function allBaseDefs() {
   const defs = layerDefs(mapCfg);

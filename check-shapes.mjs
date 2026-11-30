@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+const { packGeometry, toLatLngs, countVertices, roundCoords, normStyle, pathOptions, MAX_VERTICES } = await import('./public/js/shapes.js');
+const line = { type: 'LineString', coordinates: [[11.1234567, 50.9876543], [11.2, 50.9]] };
+assert.equal(packGeometry(line), '{"type":"LineString","coordinates":[[11.123457,50.987654],[11.2,50.9]]}');
+assert.deepEqual(toLatLngs(line.coordinates), [[50.9876543, 11.1234567], [50.9, 11.2]]);
+const poly = { type: 'MultiPolygon', coordinates: [[[[0, 0], [1, 0], [1, 1], [0, 0]]], [[[5, 5], [6, 5], [6, 6], [5, 5]]]] };
+assert.equal(countVertices(poly.coordinates), 8);
+assert.deepEqual(toLatLngs(poly.coordinates)[1][0][1], [5, 6]);
+assert.equal(packGeometry({ type: 'LineString', coordinates: [[1, 2]] }), null, 'one vertex is not a shape');
+assert.equal(packGeometry({ type: 'LineString', coordinates: Array.from({ length: MAX_VERTICES + 1 }, (_, i) => [i / 1e5, 0]) }), null);
+assert.ok(packGeometry({ type: 'LineString', coordinates: Array.from({ length: MAX_VERTICES }, (_, i) => [i / 1e5, 50]) }).length < 900000, 'max fits the rule');
+assert.deepEqual(roundCoords([[1.00000049, 2]]), [[1, 2]]);
+assert.deepEqual(normStyle({ color: 'red', weight: 99, dash: 'x', fill: 3 }), { color: '#e53935', weight: 4, dash: 'solid', fill: 0.2 });
+assert.equal(pathOptions({ color: '#1e88e5', weight: 4, dash: 'dashed', fill: 0 }).dashArray, '12 8');
+console.log('check-shapes OK');

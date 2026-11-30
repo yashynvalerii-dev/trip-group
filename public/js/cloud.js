@@ -282,6 +282,33 @@ export function watchRoutes(code, cb) {
     s => cb(s.docs.map(d => ({ id: d.id, ...d.data() })), s.docs.filter(d => d.metadata.hasPendingWrites).length), e => warn('routes', e));
 }
 
+// ---------- shapes (Leaflet-Geoman) ----------
+const SHAPE_FIELDS = ['geo', 'c', 'r', 'text', 'style'];
+function shapeFields(o) {
+  const out = {};
+  for (const k of SHAPE_FIELDS) if (k in o && o[k] != null) out[k] = k === 'text' ? String(o[k]).slice(0, 200) : o[k];
+  return out;
+}
+export async function addShape(code, user, s) {
+  const { collection, doc, setDoc, fsServerTimestamp } = fb.m;
+  const ref = doc(collection(fb.db, 'groups', code, 'shapes'));
+  return queued(setDoc(ref, { kind: s.kind, authorUid: user.uid, authorName: s.authorName.slice(0, 24), ...shapeFields(s),
+    t: Date.now(), createdAt: fsServerTimestamp() }), 'shapeAdd');
+}
+export async function updateShape(code, user, id, patch) {
+  const { doc, updateDoc, fsServerTimestamp } = fb.m;
+  return queued(updateDoc(doc(fb.db, 'groups', code, 'shapes', id), { ...shapeFields(patch), editedBy: user.uid, editedAt: fsServerTimestamp() }), 'shapeEdit');
+}
+export function deleteShape(code, id) {
+  const { doc, deleteDoc } = fb.m;
+  return queued(deleteDoc(doc(fb.db, 'groups', code, 'shapes', id)), 'shapeDel');
+}
+export function watchShapes(code, cb) {
+  const { collection, onSnapshot } = fb.m;
+  return onSnapshot(collection(fb.db, 'groups', code, 'shapes'), { includeMetadataChanges: true },
+    s => cb(s.docs.map(d => ({ id: d.id, ...d.data() })), s.docs.filter(d => d.metadata.hasPendingWrites).length), e => warn('shapes', e));
+}
+
 // ---------- positions & tracks ----------
 // Track points go through a queue kept on the device: a point written while offline survives a reload.
 const QKEY = 'tg.trkq', QMAX = 5000;

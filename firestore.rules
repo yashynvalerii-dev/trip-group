@@ -85,6 +85,34 @@ service cloud.firestore {
         allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid);
       }
 
+      // Shapes drawn with Leaflet-Geoman: everyone draws; author or organizer edits and deletes.
+      match /shapes/{sid} {
+        function validShape(d) {
+          return d.kind in ['line', 'polygon', 'rect', 'circle', 'cmarker', 'text', 'marker']
+            && d.authorName is string && d.authorName.size() <= 24
+            && d.t is int
+            && (!('geo' in d) || (d.geo is string && d.geo.size() <= 900000))
+            && (!('c' in d) || (d.c is list && d.c.size() == 2))
+            && (!('r' in d) || (d.r is number && d.r > 0 && d.r <= 1000000))
+            && (!('text' in d) || (d.text is string && d.text.size() <= 200))
+            && (!('style' in d) || d.style is map)
+            && (!('label' in d) || d.label is map)
+            && (!('measure' in d) || d.measure is bool)
+            && (d.kind in ['line', 'polygon', 'rect'] ? 'geo' in d : 'c' in d);
+        }
+        allow read: if signedIn() && isMember(gid);
+        allow create: if signedIn() && isMember(gid)
+          && request.resource.data.keys().hasOnly(['kind', 'authorUid', 'authorName', 'geo', 'c', 'r', 'text', 'style', 'label', 'measure', 't', 'createdAt'])
+          && request.resource.data.authorUid == request.auth.uid
+          && validShape(request.resource.data);
+        allow update: if signedIn() && isMember(gid)
+          && (resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['geo', 'c', 'r', 'text', 'style', 'label', 'measure', 'editedBy', 'editedAt'])
+          && request.resource.data.editedBy == request.auth.uid
+          && validShape(request.resource.data);
+        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid);
+      }
+
       // Photos of points (free mode: compressed JPEG bytes in Firestore).
       match /media/{mid} {
         allow read: if signedIn() && isMember(gid);
