@@ -12,7 +12,7 @@ import * as shapes from './shapes.js';
 import * as images from './images.js';
 import { makeZip } from './geofiles.js';
 
-export const VERSION = '0.15.1';
+export const VERSION = '0.15.2';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 

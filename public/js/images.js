@@ -125,7 +125,9 @@ export async function refresh() {
   }
 }
 export function renderList(box) {
+  if (!box) return;
   box.innerHTML = '';
+  if (!c) return;   // called before the map (and this module) is initialised
   for (const it of list()) {
     const row = document.createElement('div'); row.className = 'row img-row';
     row.innerHTML = `<label class="check grow"><input type="checkbox" ${it.on ? 'checked' : ''}> <span>🖼 ${c.esc(it.name)} <span class="muted small">${c.t(it.role === 'base' ? 'imgBase' : 'imgOver')}</span></span></label>`
