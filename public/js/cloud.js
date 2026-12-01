@@ -136,6 +136,21 @@ export async function getMapConfig() {
   catch (e) { warn('config', e); return {}; }
 }
 
+/** Wake the trip-group-maps worker right away (owner decision 2026-12-01). The token (config/maps.dispatchToken)
+ * can only start that repository's workflow; without it the hourly schedule picks the order up. */
+let dispatchToken;
+export async function wakeMapsWorker() {
+  try {
+    dispatchToken ??= (await getMapConfig()).dispatchToken || '';
+    if (!dispatchToken) return false;
+    const r = await fetch('https://api.github.com/repos/yashynvalerii-dev/trip-group-maps/actions/workflows/areas.yml/dispatches', {
+      method: 'POST', headers: { Authorization: `Bearer ${dispatchToken}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref: 'main' }) });
+    if (!r.ok) warn('wake', new Error(`HTTP ${r.status}`));
+    return r.ok;
+  } catch (e) { warn('wake', e); return false; }
+}
+
 // ---------- offline area maps (orders handled by the trip-group-maps worker) ----------
 export function watchAreas(gid, cb) {
   const { collection, onSnapshot, fsQuery, fsWhere } = fb.m;
@@ -147,6 +162,7 @@ export async function orderArea(gid, user, a) {
   const ref = doc(collection(fb.db, 'areas'));
   await queued(setDoc(ref, { gid, name: a.name.slice(0, 60), lat: round(a.lat), lng: round(a.lng), radiusKm: Math.round(a.radiusKm * 10) / 10,
     status: 'requested', requestedBy: user.uid, requestedAt: Date.now() }), 'areaOrder');
+  wakeMapsWorker();
   return ref.id;
 }
 export function reportAreaUse(id) {
@@ -177,6 +193,7 @@ export async function shareMap(gid, user, meta, bytes, onProgress = () => {}) {
     onProgress(i + 1, parts);
   }
   await updateDoc(ref, { status: 'requested', editedBy: user.uid, editedAt: Date.now() });
+  wakeMapsWorker();
   return ref.id;
 }
 export function updateMap(id, user, patch) {
