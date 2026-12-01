@@ -12,7 +12,7 @@ import * as shapes from './shapes.js';
 import * as images from './images.js';
 import { makeZip } from './geofiles.js';
 
-export const VERSION = '0.15.2';
+export const VERSION = '0.16.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -236,6 +236,8 @@ function openMap() {
     routesReady = true;
   }
   unsub.push(cloud.watchAreas(group.id, list => offline.setAreas(list)));
+  images.refresh();
+  unsub.push(cloud.watchMaps(group.id, list => images.setGroupMaps(list)));
   unsub.push(cloud.watchShapes(group.id, (list, pending) => { pendShapes = pending; renderStatus(); shapes.setShapes(list); pm.refresh(); }));
   unsub.push(cloud.watchRoutes(group.id, (list, pending) => { pendRoutes = pending; renderStatus(); routes.setRoutes(list); pm.refresh(); }));
   cloud.replayTrackQueue(user.uid);

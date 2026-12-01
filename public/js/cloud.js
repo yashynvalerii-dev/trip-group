@@ -158,6 +158,39 @@ export function deleteArea(id) {
   return queued(deleteDoc(doc(fb.db, 'areas', id)), 'areaDel');
 }
 
+// ---------- shared picture maps (published by the trip-group-maps worker) ----------
+export const MAP_PART = 900000;
+export function watchMaps(gid, cb) {
+  const { collection, onSnapshot, fsQuery, fsWhere } = fb.m;
+  return onSnapshot(fsQuery(collection(fb.db, 'maps'), fsWhere('gid', '==', gid)),
+    s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => warn('maps', e));
+}
+/** Upload a picture in parts; the worker publishes it. onProgress(done, total). → map id */
+export async function shareMap(gid, user, meta, bytes, onProgress = () => {}) {
+  const { collection, doc, setDoc, updateDoc, Bytes } = fb.m;
+  const ref = doc(collection(fb.db, 'maps'));
+  const parts = Math.ceil(bytes.length / MAP_PART);
+  await setDoc(ref, { gid, name: meta.name.slice(0, 60), corners: meta.corners.flat().map(x => Math.round(x * 1e6) / 1e6), w: meta.w, h: meta.h,
+    mime: meta.mime, size: bytes.length, parts, status: 'uploading', authorUid: user.uid, authorName: meta.authorName.slice(0, 24), t: Date.now() });
+  for (let i = 0; i < parts; i++) {
+    await setDoc(doc(fb.db, 'maps', ref.id, 'parts', String(i)), { b: Bytes.fromUint8Array(bytes.subarray(i * MAP_PART, (i + 1) * MAP_PART)) });
+    onProgress(i + 1, parts);
+  }
+  await updateDoc(ref, { status: 'requested', editedBy: user.uid, editedAt: Date.now() });
+  return ref.id;
+}
+export function updateMap(id, user, patch) {
+  const { doc, updateDoc } = fb.m;
+  const o = { editedBy: user.uid, editedAt: Date.now() };
+  if (patch.name != null) o.name = patch.name.slice(0, 60);
+  if (patch.corners) o.corners = patch.corners.flat().map(x => Math.round(x * 1e6) / 1e6);
+  return queued(updateDoc(doc(fb.db, 'maps', id), o), 'mapEdit');
+}
+export function deleteMap(id) {
+  const { doc, deleteDoc } = fb.m;
+  return queued(deleteDoc(doc(fb.db, 'maps', id)), 'mapDel');
+}
+
 // ---------- points ----------
 /** Point + its photos in one atomic batch. photos: [{ full: Uint8Array, thumb: dataURL, w, h }] */
 export async function addPoint(code, user, p, photos = []) {

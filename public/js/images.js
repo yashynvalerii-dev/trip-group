@@ -1,7 +1,8 @@
 // Own map pictures with georeference ("JHQ Rheindahlen" scheme etc.). Owner decision 2026-12-01.
 // Step 1: on this phone — load a picture, align it (by eye with Leaflet.DistortableImage, by 3+ control points,
 // or by typed corner coordinates), show it as a base or overlay layer, offline, export KMZ.
-// Step 2 (later): share with the group through trip-group-maps like offline areas.
+// Step 2: share with the group — parts go to Firestore, the trip-group-maps worker publishes the file on its site,
+// every member is asked to download it; re-alignment by the author or organizer reaches everyone (corners only).
 
 const CACHE = 'tg-images';
 const REG = 'tg.images';
@@ -74,6 +75,8 @@ const shown = {};          // id → layer on the map
 const urls = {};           // id → object URL of the picture
 let edit = null;           // { id, layer, pairs, ... } while aligning
 export function list() { try { return JSON.parse(localStorage.getItem(REG) || '[]'); } catch { return []; } }
+/** Pictures shown in this group: own unshared ones, and shared ones of this group only. */
+const here = () => list().filter(x => !x.gid || x.gid === c?.group?.id);
 function save(l) { try { localStorage.setItem(REG, JSON.stringify(l)); } catch {} }
 const get = id => list().find(x => x.id === id);
 function put(item) { const l = list().filter(x => x.id !== item.id); l.push(item); save(l); }
@@ -114,7 +117,7 @@ function forceOpacity(l, op) {
 }
 export async function refresh() {
   if (!c?.map || !available()) return;
-  const items = list();
+  const items = here();
   for (const id of Object.keys(shown)) if (!items.some(x => x.id === id && x.on) || edit?.id === id) { shown[id].remove(); delete shown[id]; }
   for (const it of items) {
     if (!it.on || shown[it.id] || edit?.id === it.id) continue;
@@ -128,7 +131,7 @@ export function renderList(box) {
   if (!box) return;
   box.innerHTML = '';
   if (!c) return;   // called before the map (and this module) is initialised
-  for (const it of list()) {
+  for (const it of here()) {
     const row = document.createElement('div'); row.className = 'row img-row';
     row.innerHTML = `<label class="check grow"><input type="checkbox" ${it.on ? 'checked' : ''}> <span>🖼 ${c.esc(it.name)} <span class="muted small">${c.t(it.role === 'base' ? 'imgBase' : 'imgOver')}</span></span></label>`
       + `<button class="btn small" data-a="set">⚙</button>`;
@@ -171,11 +174,18 @@ function openDialog(id) {
   $('#im-name').value = it.name; $('#im-role').value = it.role; $('#im-op').value = String(it.opacity ?? 1);
   $('#im-opv').textContent = `${Math.round((it.opacity ?? 1) * 100)}%`;
   $('#im-info').textContent = `${it.w}×${it.h} px · ${Math.round(it.size / 1024)} KB`;
+  const doc = it.mid ? groupMaps[it.mid] : null, can = canManageMap(it);
+  $('#im-share').classList.toggle('hidden', !!it.mid);
+  $('#im-gstate').textContent = it.mid ? `👥 ${c.t('imgShared')}: ${c.t('imgSt_' + (doc?.status || 'gone'))}${doc?.authorName ? ` · ${doc.authorName}` : ''}` : '';
+  $('#im-align').classList.toggle('hidden', !!it.mid && !can);
+  $('#im-name').disabled = !!it.mid && !can;
   $('#dlg-img').classList.remove('hidden');
 }
 function saveDialog() {
   const it = get(dlgId); if (!it) return;
-  it.name = $('#im-name').value.trim().slice(0, 60) || it.name; it.role = $('#im-role').value; it.opacity = +$('#im-op').value;
+  const newName = $('#im-name').value.trim().slice(0, 60) || it.name;
+  if (it.mid && canManageMap(it) && newName !== it.name) c.cloud.updateMap(it.mid, c.user, { name: newName }).catch(e => c.toast(c.errText(e)));
+  it.name = newName; it.role = $('#im-role').value; it.opacity = +$('#im-op').value;
   put(it); shown[it.id]?.remove(); delete shown[it.id]; refresh(); c.refreshLayers();
 }
 function bindDialog() {
@@ -184,8 +194,14 @@ function bindDialog() {
   $('#im-align').onclick = () => { saveDialog(); $('#dlg-img').classList.add('hidden'); startAlign(dlgId); };
   $('#im-show').onclick = () => { saveDialog(); $('#dlg-img').classList.add('hidden'); focus(dlgId); };
   $('#im-kmz').onclick = () => exportKmz(dlgId);
+  $('#im-share').onclick = () => shareToGroup(dlgId);
   $('#im-del').onclick = async () => {
-    if (!confirm(c.t('imgDelConfirm'))) return;
+    const it = get(dlgId);
+    if (it?.mid && canManageMap(it) && groupMaps[it.mid]) {
+      if (!confirm(c.t('imgDelGroupConfirm'))) return;
+      try { await c.cloud.deleteMap(it.mid); } catch (e) { c.toast(c.errText(e)); return; }
+    } else if (!confirm(c.t('imgDelConfirm'))) return;
+    if (it?.mid) dismiss(it.mid);
     shown[dlgId]?.remove(); delete shown[dlgId];
     save(list().filter(x => x.id !== dlgId));
     try { await (await caches.open(CACHE)).delete(`/tg-img/${dlgId}`); } catch {}
@@ -235,7 +251,10 @@ function stopAlign(saveIt) {
   if (!edit) return;
   if (saveIt) {
     const it = get(edit.id);
-    if (it) { it.corners = edit.layer.getCorners().map(p => [r6(p.lat), r6(p.lng)]); it.on = true; put(it); c.dlog('imgAligned', { pairs: edit.pairs.length }); }
+    if (it) {
+      it.corners = edit.layer.getCorners().map(p => [r6(p.lat), r6(p.lng)]); it.on = true; put(it); c.dlog('imgAligned', { pairs: edit.pairs.length });
+      if (it.mid && canManageMap(it)) c.cloud.updateMap(it.mid, c.user, { corners: it.corners }).catch(e => c.toast(c.errText(e)));
+    }
   }
   try { edit.layer.editing?.disable(); } catch {}
   edit.layer.remove(); edit = null;
@@ -328,3 +347,87 @@ function calcPairs() {
   c.dlog('imgFit', { n: P.length, persp: edit.persp, rms: Math.round(rms) });
 }
 export const isBusy = () => !!edit;
+
+// ---------- sharing with the group (step 2) ----------
+let groupMaps = {};            // map id → Firestore doc of the current group
+const DISMISS = 'tg.maps.dismissed';
+const dismissed = () => { try { return new Set(JSON.parse(localStorage.getItem(DISMISS) || '[]')); } catch { return new Set(); } };
+function dismiss(mid) { const d = dismissed(); d.add(mid); try { localStorage.setItem(DISMISS, JSON.stringify([...d])); } catch {} }
+function canManageMap(it) {
+  const d = it.mid ? groupMaps[it.mid] : null;
+  if (!it.mid) return true;
+  if (!d) return !!it.mine;
+  return d.authorUid === c.user.uid || c.group?.organizerUid === c.user.uid;
+}
+const unflat = a => [[a[0], a[1]], [a[2], a[3]], [a[4], a[5]], [a[6], a[7]]];
+let asking = false;
+/** Called with the group's map documents (live). */
+export async function setGroupMaps(listDocs) {
+  groupMaps = Object.fromEntries(listDocs.map(d => [d.id, d]));
+  if (!c) return;
+  let dirty = false;
+  const items = list();
+  for (const it of items.filter(x => x.mid && x.gid === c.group?.id)) {
+    const d = groupMaps[it.mid];
+    if (!d) {   // removed from the group
+      if (it.mine) { delete it.mid; delete it.gid; put(it); }
+      else { await removeLocal(it.id); }
+      dirty = true; continue;
+    }
+    const corners = unflat(d.corners || []);
+    if (d.status === 'ready' && (JSON.stringify(corners) !== JSON.stringify(it.corners) || d.name !== it.name) && edit?.id !== it.id) {
+      it.corners = corners; it.name = d.name; put(it); shown[it.id]?.remove(); delete shown[it.id]; dirty = true;
+    }
+  }
+  if (dirty) { refresh(); c.refreshLayers(); }
+  // ready maps this phone does not have yet → ask once each
+  const have = new Set(list().map(x => x.mid).filter(Boolean)), skip = dismissed();
+  const fresh = listDocs.filter(d => d.status === 'ready' && d.url && !have.has(d.id) && !skip.has(d.id));
+  if (asking || !fresh.length) return;
+  asking = true;
+  try {
+    for (const d of fresh) {
+      const mb = (d.size / 1048576).toFixed(1);
+      if (confirm(c.t('imgAsk').replace('{name}', d.name).replace('{size}', `${mb} MB`).replace('{who}', d.authorName || ''))) await download(d);
+      else dismiss(d.id);
+    }
+  } finally { asking = false; }
+}
+async function download(d) {
+  try {
+    c.toast(`${c.t('downloading')}: ${d.name}`);
+    const r = await fetch(d.url, { cache: 'no-store' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const blob = await r.blob();
+    const id = 'g' + d.id;
+    await (await caches.open(CACHE)).put(`/tg-img/${id}`, new Response(blob, { headers: { 'Content-Type': d.mime } }));
+    put({ id, mid: d.id, gid: d.gid, name: d.name, w: d.w, h: d.h, size: blob.size, mime: d.mime, corners: unflat(d.corners),
+      role: 'overlay', opacity: 0.7, on: true, t: Date.now(), mine: d.authorUid === c.user.uid });
+    try { await navigator.storage?.persist?.(); } catch {}
+    c.dlog('mapGet', { kb: Math.round(blob.size / 1024) });
+    refresh(); c.refreshLayers(); c.toast(`✓ ${d.name}`);
+  } catch (e) { c.toast(`${c.t('downloadFailed')}: ${c.errText(e)}`); c.dlog('mapGetErr', { msg: String(e?.message || e).slice(0, 200) }); }
+}
+async function removeLocal(id) {
+  shown[id]?.remove(); delete shown[id];
+  save(list().filter(x => x.id !== id));
+  try { await (await caches.open(CACHE)).delete(`/tg-img/${id}`); } catch {}
+  if (urls[id]) { URL.revokeObjectURL(urls[id]); delete urls[id]; }
+}
+async function shareToGroup(id) {
+  const it = get(id); if (!it || it.mid || !c.group) return;
+  if (!confirm(c.t('imgShareConfirm').replace('{size}', `${(it.size / 1048576).toFixed(1)} MB`))) return;
+  const btn = $('#im-share'); btn.disabled = true;
+  try {
+    const r = await (await caches.open(CACHE)).match(`/tg-img/${id}`); if (!r) throw new Error('no picture');
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    const mid = await c.cloud.shareMap(c.group.id, c.user, { name: it.name, corners: it.corners, w: it.w, h: it.h, mime: it.mime, authorName: c.myName() }, bytes,
+      (n, total) => { $('#im-gstate').textContent = `👥 ${c.t('imgUploading')} ${n}/${total}`; });
+    it.mid = mid; it.gid = c.group.id; it.mine = true; put(it);
+    $('#im-share').classList.add('hidden');
+    $('#im-gstate').textContent = `👥 ${c.t('imgShared')}: ${c.t('imgSt_requested')}`;
+    c.dlog('mapShare', { kb: Math.round(bytes.length / 1024) });
+    c.toast(c.t('imgSharedToast'));
+  } catch (e) { c.toast(c.errText(e)); $('#im-gstate').textContent = ''; c.dlog('cloudErr', { where: 'mapShare', code: e?.code || null }); }
+  finally { btn.disabled = false; }
+}

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/vendor.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/leaflet.distortableimage.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.15.2">
+<link rel="stylesheet" href="/styles.css?v=0.16.0">
 </head>
 <body>
 <!-- Loading -->
@@ -255,6 +255,7 @@
       <h2 data-t="myMap"></h2>
       <input id="im-name" maxlength="60">
       <p id="im-info" class="muted small"></p>
+      <p id="im-gstate" class="small"></p>
       <div class="row wrap"><span class="small" data-t="imgRole"></span>
         <select id="im-role"><option value="overlay" data-t="imgOver"></option><option value="base" data-t="imgBase"></option></select></div>
       <label><span class="small"><span data-t="imgOpacity"></span>: <strong id="im-opv"></strong></span>
@@ -263,6 +264,7 @@
         <button id="im-align" class="btn small" data-t="imgAlign"></button>
         <button id="im-show" class="btn small" data-t="imgShow"></button>
         <button id="im-kmz" class="btn small">KMZ ⬇</button>
+        <button id="im-share" class="btn small" data-t="imgShare"></button>
         <button id="im-del" class="btn small danger" data-t="deleteBtn"></button>
       </div>
       <div class="row"><button class="btn" data-close data-t="close"></button><button id="im-save" class="btn primary grow" data-t="save"></button></div>
@@ -454,6 +456,6 @@
 <script src="https://unpkg.com/leaflet-textpath@1.3.2/leaflet.textpath.js" crossorigin=""></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.15.2"></script>
+<script type="module" src="/js/app.js?v=0.16.0"></script>
 </body>
 </html>

@@ -16,6 +16,7 @@ const pmSrc = readFileSync('public/js/points-manager.js', 'utf8') + readFileSync
 for (const src of [app, pmSrc]) for (const m of src.matchAll(/\$\('#([a-z0-9-]+)/g)) assert.ok(html.includes(`id="${m[1]}"`), `missing #${m[1]}`);
 for (const k of pmSrc.matchAll(/c\.t\('([a-zA-Z]+)'\)/g)) assert.ok(k[1] in d.ru, `missing i18n key: ${k[1]}`);
 for (const k of ['line', 'polygon', 'rect', 'circle', 'cmarker', 'text', 'marker']) for (const p of ['shape_', 'shpHint_']) assert.ok(p + k in d.ru && p + k in d.en, `missing ${p}${k}`);
+for (const k of ['uploading', 'requested', 'ready', 'error', 'gone']) assert.ok('imgSt_' + k in d.ru && 'imgSt_' + k in d.en, `missing imgSt_${k}`);
 for (const k of ['drag', 'scale', 'freeRotate', 'distort']) assert.ok('imgMode_' + k in d.ru && 'imgMode_' + k in d.en, `missing imgMode_${k}`);
 for (const k of ['vertex', 'drag', 'rotate', 'cut', 'style']) assert.ok('shpMode_' + k in d.ru && 'shpMode_' + k in d.en, `missing shpMode_${k}`);
 // Service worker must not intercept Firebase reserved URLs.

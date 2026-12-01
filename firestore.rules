@@ -226,6 +226,44 @@ service cloud.firestore {
       allow delete: if signedIn() && areaGroup(resource.data.gid).organizerUid == request.auth.uid;
     }
 
+    // ---------- shared picture maps (worker: trip-group-maps joins the parts and publishes the file) ----------
+    match /maps/{mid} {
+      function mapGroup(gid) { return get(/databases/$(database)/documents/groups/$(gid)).data; }
+      function okMeta(d) {
+        return d.name is string && d.name.size() <= 60
+          && d.corners is list && d.corners.size() == 8;
+      }
+      allow get, list: if signedIn() && isMember(resource.data.gid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['gid', 'name', 'corners', 'w', 'h', 'mime', 'size', 'parts', 'status', 'authorUid', 'authorName', 't'])
+        && request.resource.data.gid is string && isMember(request.resource.data.gid)
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.authorName is string && request.resource.data.authorName.size() <= 24
+        && request.resource.data.status == 'uploading'
+        && okMeta(request.resource.data)
+        && request.resource.data.w is int && request.resource.data.h is int
+        && request.resource.data.mime in ['image/webp', 'image/jpeg', 'image/png']
+        && request.resource.data.size is int && request.resource.data.size > 0 && request.resource.data.size <= 20971520
+        && request.resource.data.parts is int && request.resource.data.parts >= 1 && request.resource.data.parts <= 30
+        && request.resource.data.t is int;
+      // Author or organizer: rename, re-align, and switch "uploading" → "requested" once all parts are up.
+      allow update: if signedIn() && isMember(resource.data.gid)
+        && (resource.data.authorUid == request.auth.uid || mapGroup(resource.data.gid).organizerUid == request.auth.uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'corners', 'status', 'editedBy', 'editedAt'])
+        && (request.resource.data.status == resource.data.status || (resource.data.status == 'uploading' && request.resource.data.status == 'requested'))
+        && request.resource.data.editedBy == request.auth.uid
+        && okMeta(request.resource.data);
+      allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || mapGroup(resource.data.gid).organizerUid == request.auth.uid);
+      // Temporary parts of the picture (≤ 950 KB each); only the worker reads them.
+      match /parts/{pid} {
+        function owner() { return get(/databases/$(database)/documents/maps/$(mid)).data; }
+        allow create: if signedIn() && pid.matches('^[0-9]{1,2}$')
+          && owner().authorUid == request.auth.uid && owner().status == 'uploading'
+          && request.resource.data.keys().hasOnly(['b']) && request.resource.data.b is bytes && request.resource.data.b.size() <= 950000;
+        allow delete: if signedIn() && owner().authorUid == request.auth.uid;
+      }
+    }
+
     // Per-user list of joined groups ("My groups").
     match /users/{uid}/groups/{gid} {
       allow read, write: if signedIn() && request.auth.uid == uid;

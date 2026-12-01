@@ -131,6 +131,27 @@ await assertFails(updateDoc(doc(a3, 'areas', 'A1'), { status: 'ready' }));
 await assertFails(deleteDoc(doc(a3, 'areas', 'A1')));
 await assertSucceeds(deleteDoc(doc(a2, 'areas', 'A1')));
 
+// ---- shared picture maps (organizer U2; members U2, U3) ----
+const mp = (o = {}) => ({ gid: G, name: 'JHQ', corners: [51.2, 6.3, 51.2, 6.35, 51.18, 6.3, 51.18, 6.35], w: 4096, h: 2201, mime: 'image/webp',
+  size: 1500000, parts: 2, status: 'uploading', authorUid: 'U3', authorName: 'n', t: 1, ...o });
+await assertSucceeds(setDoc(doc(a3, 'maps', 'M1'), mp()));
+await assertFails(setDoc(doc(a3, 'maps', 'M2'), mp({ authorUid: 'U2' })));                      // own uid only
+await assertFails(setDoc(doc(a3, 'maps', 'M3'), mp({ status: 'ready' })));
+await assertFails(setDoc(doc(a3, 'maps', 'M4'), mp({ size: 30000000 })));
+await assertFails(setDoc(doc(org, 'maps', 'M5'), mp({ authorUid: 'U1' })));                     // not a member
+await assertSucceeds(setDoc(doc(a3, 'maps', 'M1', 'parts', '0'), { b: Bytes.fromUint8Array(new Uint8Array(1000)) }));
+await assertFails(setDoc(doc(a2, 'maps', 'M1', 'parts', '1'), { b: Bytes.fromUint8Array(new Uint8Array(10)) }));      // not the author
+await assertFails(setDoc(doc(a3, 'maps', 'M1', 'parts', 'x'), { b: Bytes.fromUint8Array(new Uint8Array(10)) }));
+await assertFails(getDoc(doc(a3, 'maps', 'M1', 'parts', '0')));                                  // worker only
+await assertFails(updateDoc(doc(a3, 'maps', 'M1'), { status: 'ready', editedBy: 'U3', editedAt: 2 }));
+await assertSucceeds(updateDoc(doc(a3, 'maps', 'M1'), { status: 'requested', editedBy: 'U3', editedAt: 2 }));
+await assertFails(setDoc(doc(a3, 'maps', 'M1', 'parts', '1'), { b: Bytes.fromUint8Array(new Uint8Array(10)) }));      // no longer uploading
+await assertSucceeds(getDocs(query(collection(a2, 'maps'), where('gid', '==', G))));
+await assertSucceeds(updateDoc(doc(a2, 'maps', 'M1'), { corners: [1, 2, 3, 4, 5, 6, 7, 8], editedBy: 'U2', editedAt: 3 }));   // organizer re-aligns
+await assertFails(updateDoc(doc(a2, 'maps', 'M1'), { corners: [1, 2], editedBy: 'U2', editedAt: 4 }));
+await assertSucceeds(deleteDoc(doc(a3, 'maps', 'M1', 'parts', '0')));
+await assertSucceeds(deleteDoc(doc(a2, 'maps', 'M1')));
+
 // ---- my groups ----
 await assertSucceeds(setDoc(doc(a2, 'users', 'U2', 'groups', G), { name: 'Trip', joinedAt: 1 }));
 await assertFails(getDocs(collection(a3, 'users', 'U2', 'groups')));
