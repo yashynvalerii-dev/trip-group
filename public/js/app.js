@@ -9,8 +9,10 @@ import * as routes from './routes.js';
 import { layerDefs, makeCustomLayer, checkCustom, quadkey } from './layers.js';
 import * as offline from './offline.js';
 import * as shapes from './shapes.js';
+import * as images from './images.js';
+import { makeZip } from './geofiles.js';
 
-export const VERSION = '0.14.1';
+export const VERSION = '0.15.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -176,12 +178,12 @@ function openMap() {
   $('#g-name').textContent = group.name;
   if (!map) {
     if (L.PM) L.PM.setOptIn(true);   // Geoman edits only our own shapes (pmIgnore: false)
-    map = L.map('map', { zoomControl: false, attributionControl: true, pmIgnore: false }).setView([50.98, 11.03], 13);
+    map = L.map('map', { zoomControl: false, attributionControl: true, pmIgnore: false, boxCollector: false }).setView([50.98, 11.03], 13);
     setBaseLayer(settings.layer); applyOverlays();
     cloud.getMapConfig().then(cfg => { mapCfg = cfg; renderLayerList(); if (settings.layer === 'carto') setBaseLayer('carto'); });
     const zoomClass = () => map.getContainer().classList.toggle('z15', map.getZoom() >= 15);
     map.on('zoomend', zoomClass); zoomClass();
-    map.on('contextmenu', e => { if (!pickReturn && !routes.isDrawing() && !shapes.isBusy()) openPointDialog({ lat: e.latlng.lat, lng: e.latlng.lng, src: 'map' }); });
+    map.on('contextmenu', e => { if (!pickReturn && !routes.isDrawing() && !shapes.isBusy() && !images.isBusy()) openPointDialog({ lat: e.latlng.lat, lng: e.latlng.lng, src: 'map' }); });
     map.on('popupopen', e => {
       e.popup.getElement()?.querySelectorAll('[data-photo]').forEach(img => { img.onclick = () => showPhoto(img.dataset.photo, img.src); });
       const cp = e.popup.getElement()?.querySelector('[data-copy]');
@@ -223,6 +225,7 @@ function openMap() {
     routes.init(routesCtx());
     shapes.init(Object.assign(routesCtx(), { lang: getLang, isBusy: () => routes.isDrawing() }));
     $('#btn-shapes').onclick = () => shapes.open();
+    images.init(Object.assign(routesCtx(), { startPick, parseCoords: parseCoordinateText, makeZip, refreshLayers: () => renderLayerList() }));
     const oc = routesCtx();   // keeps live getters for group/user
     Object.defineProperties(oc, {
       points: { get: () => points }, myFix: { get: () => (myFix?.acc <= settings.maxAccM ? myFix : null) },
@@ -526,6 +529,7 @@ function renderLayerList() {
     b.onclick = () => { setBaseLayer(d.id); $('#panel-layers').classList.add('hidden'); };
     box.append(b);
   }
+  images.renderList($('#img-list'));
   const ov = (settings.customLayers || []).filter(c => c.overlay);
   $('#overlays-box').classList.toggle('hidden', !ov.length);
   const ob = $('#overlays-list'); ob.innerHTML = '';
