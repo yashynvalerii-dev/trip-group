@@ -10,9 +10,10 @@ import { layerDefs, makeCustomLayer, checkCustom, quadkey } from './layers.js';
 import * as offline from './offline.js';
 import * as shapes from './shapes.js';
 import * as images from './images.js';
+import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.18.0';
+export const VERSION = '0.19.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -180,7 +181,7 @@ function openMap() {
     if (L.PM) L.PM.setOptIn(true);   // Geoman edits only our own shapes (pmIgnore: false)
     map = L.map('map', { zoomControl: false, attributionControl: true, pmIgnore: false, boxCollector: false }).setView([50.98, 11.03], 13);
     setBaseLayer(settings.layer); applyOverlays();
-    cloud.getMapConfig().then(cfg => { mapCfg = cfg; renderLayerList(); if (settings.layer === 'carto') setBaseLayer('carto'); });
+    cloud.getMapConfig().then(cfg => { mapCfg = cfg; renderLayerList(); if (settings.layer === 'carto') setBaseLayer('carto'); if (wmReady) wikimapia.setConfigKey(cfg.wikimapiaKey); });
     const zoomClass = () => map.getContainer().classList.toggle('z15', map.getZoom() >= 15);
     map.on('zoomend', zoomClass); zoomClass();
     map.on('contextmenu', e => { if (!pickReturn && !routes.isDrawing() && !shapes.isBusy() && !images.isBusy()) openPointDialog({ lat: e.latlng.lat, lng: e.latlng.lng, src: 'map' }); });
@@ -229,6 +230,8 @@ function openMap() {
       checkCustom, addCustomLayer, removeCustomLayer, hasCustomLayer: id => settings.customLayers.some(x => x.id === id),
       setLayersBadge: n => { const b = $('#layers-badge'); b.textContent = n > 9 ? '9+' : String(n); b.classList.toggle('hidden', !n); },
       openAreas: () => offline.open() }));
+    wikimapia.init(Object.assign(routesCtx(), { lang: getLang }));
+    wmReady = true; wikimapia.setConfigKey(mapCfg?.wikimapiaKey);
     const oc = routesCtx();   // keeps live getters for group/user
     Object.defineProperties(oc, {
       points: { get: () => points }, myFix: { get: () => (myFix?.acc <= settings.maxAccM ? myFix : null) },
@@ -504,7 +507,7 @@ async function addDraftPhotos(files) {
 // ---------- pick a location on the map ----------
 let pickReturn = null;
 let routesReady = false;
-let pendPoints = 0, pendRoutes = 0, pendShapes = 0;
+let pendPoints = 0, pendRoutes = 0, pendShapes = 0, wmReady = false;
 let mapCfg = {}, baseLayer = null;
 function allBaseDefs() {
   const defs = layerDefs(mapCfg);
@@ -538,8 +541,15 @@ function renderLayerList() {
   }
   images.renderList($('#img-list'));
   const ov = (settings.customLayers || []).filter(c => c.overlay);
-  $('#overlays-box').classList.toggle('hidden', !ov.length);
+  $('#overlays-box').classList.remove('hidden');
   const ob = $('#overlays-list'); ob.innerHTML = '';
+  if (wmReady) {   // Wikimapia overlay: switch + its settings
+    const r = document.createElement('div'); r.className = 'row img-row';
+    r.innerHTML = `<label class="check grow"><input type="checkbox" ${wikimapia.isOn() ? 'checked' : ''}> <span>🟨 ${t('wmLayer')}</span></label><button class="btn small">⚙</button>`;
+    r.querySelector('input').onchange = e => wikimapia.setOn(e.target.checked);
+    r.querySelector('button').onclick = () => wikimapia.openSettings();
+    ob.append(r);
+  }
   for (const c of ov) {
     const l = document.createElement('label'); l.className = 'check';
     l.innerHTML = `<input type="checkbox" ${settings.overlays.includes(c.id) ? 'checked' : ''}> <span>🔧 ${esc(c.name)}</span>`;
