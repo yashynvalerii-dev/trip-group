@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/vendor.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/leaflet.distortableimage.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.19.0">
+<link rel="stylesheet" href="/styles.css?v=0.19.1">
 </head>
 <body>
 <!-- Loading -->
@@ -517,11 +517,29 @@
 <div id="toast" class="toast hidden"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+// leaflet-distortableimage 0.21.9 was published with the webpack dev-server client inside: on every page load it tried to
+// open ws://localhost:8081, and new Chrome asks "access other apps and services on this device" (Local Network Access).
+// Give it a silent client, and never let any script open a socket to this device.
+window.__webpack_dev_server_client__ = class { constructor() {} onOpen() {} onClose() {} onMessage() {} };
+(() => {
+  const W = window.WebSocket;
+  function Guarded(url, protocols) {
+    if (/^wss?:\/\/(localhost|127\.|\[::1\]|0\.0\.0\.0)/i.test(String(url))) {
+      const fake = new EventTarget(); Object.assign(fake, { url: String(url), readyState: 3, send() {}, close() {} }); return fake;
+    }
+    return protocols === undefined ? new W(url) : new W(url, protocols);
+  }
+  Guarded.prototype = W.prototype;
+  Object.assign(Guarded, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3 });
+  window.WebSocket = Guarded;
+})();
+</script>
 <script src="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/vendor.js" crossorigin=""></script>
 <script src="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/leaflet.distortableimage.js" crossorigin=""></script>
 <script src="https://unpkg.com/leaflet-textpath@1.3.2/leaflet.textpath.js" crossorigin=""></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.19.0"></script>
+<script type="module" src="/js/app.js?v=0.19.1"></script>
 </body>
 </html>
