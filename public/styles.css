@@ -154,3 +154,10 @@ textarea { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; border-
 #img-viewer .cross, #img-viewer .pick-bar { z-index: 1000; }
 .img-row { align-items: center; }
 #img-pairs { max-height: 60vh; overflow: auto; }
+#btn-layers { position: relative; }
+.badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: #e53935; color: #fff; font-size: 11px; line-height: 18px; text-align: center; padding: 0 4px; }
+.badge.hidden { display: none; }
+.cat-card { max-height: 85vh; overflow: auto; }
+.cat-item { display: flex; gap: 8px; align-items: center; border-bottom: 1px solid #e3e9e5; padding: 6px 0; }
+.cat-item.dim { opacity: .5; }
+.cat-acts { justify-content: flex-end; gap: 4px; }

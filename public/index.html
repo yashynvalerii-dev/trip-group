@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/vendor.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/leaflet.distortableimage.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.17.1">
+<link rel="stylesheet" href="/styles.css?v=0.18.0">
 </head>
 <body>
 <!-- Loading -->
@@ -81,7 +81,7 @@
     <button id="btn-draw" class="btn round" title="">〰️</button>
     <button id="btn-shapes" class="btn round" title="">🔷</button>
     <button id="btn-point" class="btn round primary" title="">📍</button>
-    <button id="btn-layers" class="btn round" title="">🗺</button>
+    <button id="btn-layers" class="btn round" title="">🗺<span id="layers-badge" class="badge hidden"></span></button>
     <button id="btn-me" class="btn round" title="">◎</button>
     <button id="btn-fit" class="btn round" title="">⤢</button>
   </div>
@@ -97,6 +97,7 @@
     <div id="layers-list" class="layers"></div>
     <div id="overlays-box" class="hidden"><strong class="small" data-t="overlays"></strong><div id="overlays-list" class="layers"></div></div>
     <p class="muted small" data-t="layersNote"></p>
+    <button id="btn-catalog" class="btn small primary" data-t="catalog"></button>
     <div id="img-box"><strong class="small" data-t="myMaps"></strong><div id="img-list" class="layers"></div>
       <button id="btn-img-add" class="btn small" data-t="imgAdd"></button><input id="img-file" type="file" accept="image/*,.kmz,.kml,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml" class="hidden"></div>
     <button id="btn-areas" class="btn small" data-t="offlineAreas"></button>
@@ -268,6 +269,44 @@
         <button id="im-del" class="btn small danger" data-t="deleteBtn"></button>
       </div>
       <div class="row"><button class="btn" data-close data-t="close"></button><button id="im-save" class="btn primary grow" data-t="save"></button></div>
+    </div>
+  </div>
+
+  <div id="dlg-cat" class="modal hidden">
+    <div class="card cat-card">
+      <h2 data-t="catalog"></h2>
+      <p id="cat-quota" class="small muted"></p>
+      <div class="row wrap">
+        <button id="cat-add-file" class="btn small" data-t="catAddFileBtn"></button>
+        <button id="cat-add-tiles" class="btn small" data-t="catAddTilesBtn"></button>
+        <button id="cat-areas" class="btn small" data-t="offlineAreas"></button>
+      </div>
+      <ul id="cat-list" class="list"></ul>
+      <button class="btn" data-close data-t="close"></button>
+    </div>
+  </div>
+
+  <div id="dlg-catp" class="modal hidden">
+    <div class="card">
+      <h2 id="cp-title"></h2>
+      <select id="cp-from"></select>
+      <input id="cp-name" maxlength="60" data-tp="catName">
+      <p id="cp-size" class="muted small"></p>
+      <div id="cp-tiles" class="ar-form">
+        <input id="cp-url" placeholder="https://…/{z}/{x}/{y}.png" autocomplete="off">
+        <div class="row"><input id="cp-sub" data-tp="csSub" class="grow"><input id="cp-min" type="number" min="0" max="22" style="width:4em"><input id="cp-max" type="number" min="0" max="22" style="width:4em"></div>
+        <input id="cp-attr" data-tp="csAttr">
+        <label class="check"><input type="checkbox" id="cp-tms"> TMS</label>
+        <label class="check"><input type="checkbox" id="cp-ov"> <span data-t="csOverlay"></span></label>
+      </div>
+      <p id="cp-warn" class="small bad" data-t="catTilesWarnLong"></p>
+      <strong class="small" data-t="catVisibility"></strong>
+      <label class="check"><input type="radio" name="cp-vis" id="cp-vis-all"> <span data-t="catVisAllLong"></span></label>
+      <label class="check"><input type="radio" name="cp-vis" id="cp-vis-groups"> <span data-t="catVisGroupsLong"></span></label>
+      <div id="cp-groups" class="ar-form"></div>
+      <p id="cp-msg" class="msg"></p>
+      <div class="row wrap"><button id="cp-del" class="btn small danger" data-t="catDelete"></button></div>
+      <div class="row"><button id="cp-cancel" class="btn" data-t="cancel"></button><button id="cp-save" class="btn primary grow" data-t="save"></button></div>
     </div>
   </div>
 
@@ -456,6 +495,6 @@
 <script src="https://unpkg.com/leaflet-textpath@1.3.2/leaflet.textpath.js" crossorigin=""></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.17.1"></script>
+<script type="module" src="/js/app.js?v=0.18.0"></script>
 </body>
 </html>

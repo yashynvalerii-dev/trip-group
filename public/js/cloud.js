@@ -174,20 +174,39 @@ export function deleteArea(id) {
   return queued(deleteDoc(doc(fb.db, 'areas', id)), 'areaDel');
 }
 
-// ---------- shared picture maps (published by the trip-group-maps worker) ----------
+// ---------- map catalogue (files published by the trip-group-maps worker; tile sources as URL templates) ----------
 export const MAP_PART = 900000;
-export function watchMaps(gid, cb) {
+/** Entries visible in group gid: everyone's, those listing gid, and older entries added in gid. cb(list) */
+export function watchCatalog(gid, cb) {
   const { collection, onSnapshot, fsQuery, fsWhere } = fb.m;
-  return onSnapshot(fsQuery(collection(fb.db, 'maps'), fsWhere('gid', '==', gid)),
-    s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => warn('maps', e));
+  const parts = [{}, {}, {}];
+  const emit = () => { const all = {}; for (const p of parts) Object.assign(all, p); cb(Object.values(all)); };
+  const qs = [fsWhere('vis', '==', 'all'), fsWhere('gids', 'array-contains', gid), fsWhere('gid', '==', gid)];
+  const uns = qs.map((w, i) => onSnapshot(fsQuery(collection(fb.db, 'maps'), w),
+    s => { parts[i] = Object.fromEntries(s.docs.map(d => [d.id, { id: d.id, ...d.data() }])); emit(); }, e => warn('catalog', e)));
+  return () => uns.forEach(u => u());
 }
-/** Upload a picture in parts; the worker publishes it. onProgress(done, total). → map id */
-export async function shareMap(gid, user, meta, bytes, onProgress = () => {}) {
+export function watchHiddenMaps(gid, cb) {
+  const { collection, onSnapshot } = fb.m;
+  return onSnapshot(collection(fb.db, 'groups', gid, 'mapsHidden'), s => cb(new Set(s.docs.map(d => d.id))), e => warn('mapsHidden', e));
+}
+export function hideMap(gid, mid, uid, hide = true) {
+  const { doc, setDoc, deleteDoc } = fb.m;
+  const ref = doc(fb.db, 'groups', gid, 'mapsHidden', mid);
+  return queued(hide ? setDoc(ref, { by: uid, t: Date.now() }) : deleteDoc(ref), 'mapHide');
+}
+export function watchMapsUsage(cb) {
+  const { doc, onSnapshot } = fb.m;
+  return onSnapshot(doc(fb.db, 'config', 'mapsUsage'), s => cb(s.exists() ? s.data() : null), e => warn('mapsUsage', e));
+}
+const vis = o => ({ vis: o.vis === 'all' ? 'all' : 'groups', gids: (o.gids || []).slice(0, 10) });
+/** Upload a picture / KMZ / KML in parts; the worker publishes it. onProgress(done, total). → entry id */
+export async function shareMap(gid, user, meta, bytes, onProgress = () => {}, visibility = {}) {
   const { collection, doc, setDoc, updateDoc, Bytes } = fb.m;
   const ref = doc(collection(fb.db, 'maps'));
   const parts = Math.ceil(bytes.length / MAP_PART);
-  await setDoc(ref, { gid, name: meta.name.slice(0, 60), corners: meta.corners.flat().map(x => Math.round(x * 1e6) / 1e6), w: meta.w, h: meta.h,
-    mime: meta.mime, size: bytes.length, parts, status: 'uploading', authorUid: user.uid, authorName: meta.authorName.slice(0, 24), t: Date.now() });
+  await setDoc(ref, { kind: 'file', gid, ...vis({ gids: [gid], ...visibility }), name: meta.name.slice(0, 60), corners: meta.corners.flat().map(x => Math.round(x * 1e6) / 1e6),
+    w: meta.w, h: meta.h, mime: meta.mime, size: bytes.length, parts, status: 'uploading', authorUid: user.uid, authorName: meta.authorName.slice(0, 24), t: Date.now() });
   for (let i = 0; i < parts; i++) {
     await setDoc(doc(fb.db, 'maps', ref.id, 'parts', String(i)), { b: Bytes.fromUint8Array(bytes.subarray(i * MAP_PART, (i + 1) * MAP_PART)) });
     onProgress(i + 1, parts);
@@ -196,11 +215,23 @@ export async function shareMap(gid, user, meta, bytes, onProgress = () => {}) {
   wakeMapsWorker();
   return ref.id;
 }
+const tileFields = t => ({ url: t.url, subdomains: t.subdomains || '', minZoom: Math.round(+t.minZoom || 0), maxZoom: Math.round(+t.maxZoom || 19),
+  tms: !!t.tms, overlay: !!t.overlay, attribution: (t.attribution || '').slice(0, 200) });
+export async function addTileSource(gid, user, t, authorName, visibility = {}) {
+  const { collection, doc, setDoc } = fb.m;
+  const ref = doc(collection(fb.db, 'maps'));
+  await queued(setDoc(ref, { kind: 'tiles', gid, ...vis({ gids: [gid], ...visibility }), name: t.name.slice(0, 60), corners: [0, 0, 0, 0, 0, 0, 0, 0],
+    ...tileFields(t), status: 'ready', authorUid: user.uid, authorName: authorName.slice(0, 24), t: Date.now() }), 'tilesAdd');
+  return ref.id;
+}
+/** Author edits: name, corners, visibility, tile source fields. */
 export function updateMap(id, user, patch) {
   const { doc, updateDoc } = fb.m;
   const o = { editedBy: user.uid, editedAt: Date.now() };
   if (patch.name != null) o.name = patch.name.slice(0, 60);
   if (patch.corners) o.corners = patch.corners.flat().map(x => Math.round(x * 1e6) / 1e6);
+  if (patch.vis) Object.assign(o, vis(patch));
+  if (patch.tiles) Object.assign(o, tileFields(patch.tiles));
   return queued(updateDoc(doc(fb.db, 'maps', id), o), 'mapEdit');
 }
 export function deleteMap(id) {

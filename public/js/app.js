@@ -12,7 +12,7 @@ import * as shapes from './shapes.js';
 import * as images from './images.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.17.1';
+export const VERSION = '0.18.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -225,7 +225,10 @@ function openMap() {
     routes.init(routesCtx());
     shapes.init(Object.assign(routesCtx(), { lang: getLang, isBusy: () => routes.isDrawing() }));
     $('#btn-shapes').onclick = () => shapes.open();
-    images.init(Object.assign(routesCtx(), { startPick, parseCoords: parseCoordinateText, makeZip, loadZip: loadJSZip, refreshLayers: () => renderLayerList() }));
+    images.init(Object.assign(routesCtx(), { startPick, parseCoords: parseCoordinateText, makeZip, loadZip: loadJSZip, refreshLayers: () => renderLayerList(),
+      checkCustom, addCustomLayer, removeCustomLayer, hasCustomLayer: id => settings.customLayers.some(x => x.id === id),
+      setLayersBadge: n => { const b = $('#layers-badge'); b.textContent = n > 9 ? '9+' : String(n); b.classList.toggle('hidden', !n); },
+      openAreas: () => offline.open() }));
     const oc = routesCtx();   // keeps live getters for group/user
     Object.defineProperties(oc, {
       points: { get: () => points }, myFix: { get: () => (myFix?.acc <= settings.maxAccM ? myFix : null) },
@@ -237,7 +240,9 @@ function openMap() {
   }
   unsub.push(cloud.watchAreas(group.id, list => offline.setAreas(list)));
   images.refresh();
-  unsub.push(cloud.watchMaps(group.id, list => images.setGroupMaps(list)));
+  unsub.push(cloud.watchCatalog(group.id, list => images.setCatalog(list)));
+  unsub.push(cloud.watchHiddenMaps(group.id, set => images.setHidden(set)));
+  unsub.push(cloud.watchMapsUsage(u => images.setUsage(u)));
   unsub.push(cloud.watchShapes(group.id, (list, pending) => { pendShapes = pending; renderStatus(); shapes.setShapes(list); pm.refresh(); }));
   unsub.push(cloud.watchRoutes(group.id, (list, pending) => { pendRoutes = pending; renderStatus(); routes.setRoutes(list); pm.refresh(); }));
   cloud.replayTrackQueue(user.uid);
@@ -586,6 +591,22 @@ function fillCustomForm(c) {
   $('#cs-min').value = c?.minZoom ?? 0; $('#cs-max').value = c?.maxZoom ?? 19; $('#cs-attr').value = c?.attribution || '';
   $('#cs-tms').checked = !!c?.tms; $('#cs-overlay').checked = !!c?.overlay; $('#cs-cache').checked = !!c?.cache;
   $('#cs-msg').textContent = ''; $('#cs-preview').classList.add('hidden');
+}
+/** A tile source connected from the map catalogue (or updated from it when quiet). */
+function addCustomLayer(def, quiet = false) {
+  const i = settings.customLayers.findIndex(x => x.id === def.id);
+  if (i >= 0) { if (JSON.stringify(settings.customLayers[i]) === JSON.stringify(def)) return; settings.customLayers[i] = def; }
+  else if (quiet) return; else settings.customLayers.push(def);
+  if (def.overlay && !settings.overlays.includes(def.id) && !quiet) settings.overlays.push(def.id);
+  saveSettings(); syncCustomHosts();
+  if (map) { overlayLayers[def.id]?.remove(); delete overlayLayers[def.id]; applyOverlays(); if (settings.layer === 'c:' + def.id) setBaseLayer(settings.layer); }
+  renderLayerList();
+}
+function removeCustomLayer(id) {
+  settings.customLayers = settings.customLayers.filter(x => x.id !== id);
+  settings.overlays = settings.overlays.filter(x => x !== id);
+  if (settings.layer === 'c:' + id) setBaseLayer('osm');
+  saveSettings(); applyOverlays(); renderLayerList(); syncCustomHosts();
 }
 function readCustomForm() {
   return { id: csEdit || Math.random().toString(36).slice(2, 10), name: $('#cs-name').value.trim() || 'Custom', url: $('#cs-url').value.trim(),

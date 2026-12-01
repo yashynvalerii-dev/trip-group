@@ -131,17 +131,26 @@ await assertFails(updateDoc(doc(a3, 'areas', 'A1'), { status: 'ready' }));
 await assertFails(deleteDoc(doc(a3, 'areas', 'A1')));
 await assertSucceeds(deleteDoc(doc(a2, 'areas', 'A1')));
 
-// ---- shared picture maps (organizer U2; members U2, U3) ----
-const mp = (o = {}) => ({ gid: G, name: 'JHQ', corners: [51.2, 6.3, 51.2, 6.35, 51.18, 6.3, 51.18, 6.35], w: 4096, h: 2201, mime: 'image/webp',
-  size: 1500000, parts: 2, status: 'uploading', authorUid: 'U3', authorName: 'n', t: 1, ...o });
+// ---- map catalogue (organizer U2; members U2, U3; U1 outside) ----
+const mp = (o = {}) => ({ kind: 'file', gid: G, gids: [G], vis: 'groups', name: 'JHQ', corners: [51.2, 6.3, 51.2, 6.35, 51.18, 6.3, 51.18, 6.35], w: 4096, h: 2201,
+  mime: 'image/webp', size: 1500000, parts: 2, status: 'uploading', authorUid: 'U3', authorName: 'n', t: 1, ...o });
 await assertSucceeds(setDoc(doc(a3, 'maps', 'M1'), mp()));
 await assertFails(setDoc(doc(a3, 'maps', 'M2'), mp({ authorUid: 'U2' })));                      // own uid only
 await assertFails(setDoc(doc(a3, 'maps', 'M3'), mp({ status: 'ready' })));
 await assertFails(setDoc(doc(a3, 'maps', 'M4'), mp({ size: 30000000 })));
+await assertFails(setDoc(doc(org, 'maps', 'M5'), mp({ authorUid: 'U1' })));                     // origin group: must be a member
+await assertFails(setDoc(doc(a3, 'maps', 'M6'), mp({ vis: 'groups', gids: [] })));
+await assertSucceeds(setDoc(doc(a3, 'maps', 'MA'), mp({ vis: 'all', gids: [] })));
 await assertSucceeds(setDoc(doc(a3, 'maps', 'MK'), mp({ mime: 'application/vnd.google-earth.kmz', w: 0, h: 0 })));
 await assertFails(setDoc(doc(a3, 'maps', 'MX'), mp({ mime: 'application/zip' })));
-await assertSucceeds(deleteDoc(doc(a3, 'maps', 'MK')));
-await assertFails(setDoc(doc(org, 'maps', 'M5'), mp({ authorUid: 'U1' })));                     // not a member
+const tl = (o = {}) => ({ kind: 'tiles', gid: G, gids: [G], vis: 'groups', name: 'Topo', corners: [0, 0, 0, 0, 0, 0, 0, 0], url: 'https://t.example/{z}/{x}/{y}.png',
+  subdomains: '', minZoom: 0, maxZoom: 19, tms: false, overlay: false, attribution: '', status: 'ready', authorUid: 'U3', authorName: 'n', t: 1, ...o });
+await assertSucceeds(setDoc(doc(a3, 'maps', 'T1'), tl()));
+await assertFails(setDoc(doc(a3, 'maps', 'T2'), tl({ url: 'http://insecure/{z}/{x}/{y}.png' })));
+await assertFails(setDoc(doc(a3, 'maps', 'T3'), tl({ size: 5 })));
+await assertSucceeds(getDoc(doc(org, 'maps', 'MA')));                                            // any signed-in user reads
+await assertSucceeds(getDocs(query(collection(a2, 'maps'), where('gids', 'array-contains', G))));
+await assertSucceeds(getDocs(query(collection(org, 'maps'), where('vis', '==', 'all'))));
 await assertSucceeds(setDoc(doc(a3, 'maps', 'M1', 'parts', '0'), { b: Bytes.fromUint8Array(new Uint8Array(1000)) }));
 await assertFails(setDoc(doc(a2, 'maps', 'M1', 'parts', '1'), { b: Bytes.fromUint8Array(new Uint8Array(10)) }));      // not the author
 await assertFails(setDoc(doc(a3, 'maps', 'M1', 'parts', 'x'), { b: Bytes.fromUint8Array(new Uint8Array(10)) }));
@@ -149,11 +158,19 @@ await assertFails(getDoc(doc(a3, 'maps', 'M1', 'parts', '0')));                 
 await assertFails(updateDoc(doc(a3, 'maps', 'M1'), { status: 'ready', editedBy: 'U3', editedAt: 2 }));
 await assertSucceeds(updateDoc(doc(a3, 'maps', 'M1'), { status: 'requested', editedBy: 'U3', editedAt: 2 }));
 await assertFails(setDoc(doc(a3, 'maps', 'M1', 'parts', '1'), { b: Bytes.fromUint8Array(new Uint8Array(10)) }));      // no longer uploading
-await assertSucceeds(getDocs(query(collection(a2, 'maps'), where('gid', '==', G))));
-await assertSucceeds(updateDoc(doc(a2, 'maps', 'M1'), { corners: [1, 2, 3, 4, 5, 6, 7, 8], editedBy: 'U2', editedAt: 3 }));   // organizer re-aligns
-await assertFails(updateDoc(doc(a2, 'maps', 'M1'), { corners: [1, 2], editedBy: 'U2', editedAt: 4 }));
+await assertSucceeds(updateDoc(doc(a3, 'maps', 'M1'), { vis: 'all', gids: [], corners: [1, 2, 3, 4, 5, 6, 7, 8], editedBy: 'U3', editedAt: 3 }));
+await assertFails(updateDoc(doc(a3, 'maps', 'M1'), { corners: [1, 2], editedBy: 'U3', editedAt: 4 }));
+await assertFails(updateDoc(doc(a2, 'maps', 'M1'), { name: 'mine', editedBy: 'U2', editedAt: 5 }));                    // not the author
+await assertSucceeds(updateDoc(doc(a3, 'maps', 'T1'), { url: 'https://t2.example/{z}/{x}/{y}.png', editedBy: 'U3', editedAt: 6 }));
+await assertFails(updateDoc(doc(a3, 'maps', 'T1'), { url: 'ftp://x', editedBy: 'U3', editedAt: 7 }));
+// organizer hides an entry in his group; members read the hide list
+await assertSucceeds(setDoc(doc(a2, 'groups', G, 'mapsHidden', 'MA'), { by: 'U2', t: 1 }));
+await assertFails(setDoc(doc(a3, 'groups', G, 'mapsHidden', 'T1'), { by: 'U3', t: 1 }));
+await assertSucceeds(getDocs(collection(a3, 'groups', G, 'mapsHidden')));
+await assertFails(getDocs(collection(org, 'groups', G, 'mapsHidden')));
 await assertSucceeds(deleteDoc(doc(a3, 'maps', 'M1', 'parts', '0')));
-await assertSucceeds(deleteDoc(doc(a2, 'maps', 'M1')));
+await assertFails(deleteDoc(doc(a2, 'maps', 'M1')));
+for (const id of ['M1', 'MA', 'MK', 'T1']) await assertSucceeds(deleteDoc(doc(a3, 'maps', id)));
 
 // ---- my groups ----
 await assertSucceeds(setDoc(doc(a2, 'users', 'U2', 'groups', G), { name: 'Trip', joinedAt: 1 }));

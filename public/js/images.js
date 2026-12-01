@@ -79,8 +79,6 @@ const shown = {};          // id → layer on the map
 const urls = {};           // id → object URL of the picture
 let edit = null;           // { id, layer, pairs, ... } while aligning
 export function list() { try { return JSON.parse(localStorage.getItem(REG) || '[]'); } catch { return []; } }
-/** Pictures shown in this group: own unshared ones, and shared ones of this group only. */
-const here = () => list().filter(x => !x.gid || x.gid === c?.group?.id);
 function save(l) { try { localStorage.setItem(REG, JSON.stringify(l)); } catch {} }
 const get = id => list().find(x => x.id === id);
 function put(item) { const l = list().filter(x => x.id !== item.id); l.push(item); save(l); }
@@ -109,7 +107,7 @@ export function init(ctx) {
   if (!c.map.getPane('imgBase')) { c.map.createPane('imgBase').style.zIndex = 210; c.map.createPane('imgOver').style.zIndex = 370; }
   $('#btn-img-add').onclick = () => $('#img-file').click();
   $('#img-file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) addPicture(f); };
-  bindDialog(); bindBar(); bindPairs();
+  bindDialog(); bindBar(); bindPairs(); bindCatalog();
   refresh();
 }
 export const available = () => !!L.distortableImageOverlay;
@@ -125,7 +123,7 @@ let refreshChain = Promise.resolve();
 export function refresh() { refreshChain = refreshChain.then(doRefresh, doRefresh); return refreshChain; }
 async function doRefresh() {
   if (!c?.map || !available()) return;
-  const items = here();
+  const items = list();
   for (const id of Object.keys(shown)) if (!items.some(x => x.id === id && x.on) || edit?.id === id) { shown[id].remove(); delete shown[id]; }
   for (const it of items) {
     if (!it.on || shown[it.id] || edit?.id === it.id) continue;
@@ -144,7 +142,7 @@ export function renderList(box) {
   if (!box) return;
   box.innerHTML = '';
   if (!c) return;   // called before the map (and this module) is initialised
-  for (const it of here()) {
+  for (const it of list()) {
     const row = document.createElement('div'); row.className = 'row img-row';
     row.innerHTML = `<label class="check grow"><input type="checkbox" ${it.on ? 'checked' : ''}> <span>🖼 ${c.esc(it.name)} <span class="muted small">${c.t(it.role === 'base' ? 'imgBase' : 'imgOver')}</span></span></label>`
       + `<button class="btn small" data-a="set">⚙</button>`;
@@ -194,6 +192,7 @@ async function importKmz(file, extra = {}) {
     c.toast(c.t('kmzDone').replace('{r}', pkg.rasters.length).replace('{f}', pkg.features.length) + (pkg.skipped ? ` · ${c.t('kmzSkipped')} ${pkg.skipped}` : ''));
     c.closeOverlays(); refresh(); c.refreshLayers();
     if (b) c.map.fitBounds(b, { padding: [20, 20] });
+    if (!extra.mid) offerCatalog(id);
     return id;
   } catch (e) { c.toast(`${c.t('kmzFail')}: ${c.errText(e)}`); c.dlog('kmzErr', { msg: String(e?.message || e).slice(0, 200) }); return null; }
 }
@@ -219,7 +218,7 @@ async function addPicture(file) {
     try { await navigator.storage?.persist?.(); } catch {}
     c.dlog('imgAdd', { kb: Math.round(blob.size / 1024), origKb: Math.round(file.size / 1024), w, h, type: blob.type });
     c.closeOverlays();
-    startAlign(id);
+    startAlign(id, true);
   } catch (e) { c.toast(c.errText(e)); c.dlog('imgErr', { msg: String(e?.message || e).slice(0, 200) }); }
 }
 
@@ -232,9 +231,9 @@ function openDialog(id) {
   $('#im-opv').textContent = `${Math.round((it.opacity ?? 1) * 100)}%`;
   $('#im-info').textContent = isKmz(it) ? `${it.mime === KML_MIME ? 'KML' : 'KMZ'}: ${c.t('kmzInfo').replace('{r}', it.rasters.length).replace('{f}', it.nfeat || 0)} · ${Math.round(it.size / 1024)} KB`
     : `${it.w}×${it.h} px · ${Math.round(it.size / 1024)} KB`;
-  const doc = it.mid ? groupMaps[it.mid] : null, can = canManageMap(it);
+  const doc = it.mid ? catalog[it.mid] : null, can = canManageMap(it);
   $('#im-share').classList.toggle('hidden', !!it.mid);
-  $('#im-gstate').textContent = it.mid ? `👥 ${c.t('imgShared')}: ${c.t('imgSt_' + (doc?.status || 'gone'))}${doc?.authorName ? ` · ${doc.authorName}` : ''}` : '';
+  $('#im-gstate').textContent = it.mid ? `🗂 ${c.t('catIn')}: ${c.t('imgSt_' + (doc?.status || 'gone'))}${doc?.authorName ? ` · ${doc.authorName}` : ''}` : '';
   $('#im-align').classList.toggle('hidden', (!!it.mid && !can) || isKmz(it));
   $('#im-name').disabled = !!it.mid && !can;
   $('#dlg-img').classList.remove('hidden');
@@ -242,7 +241,7 @@ function openDialog(id) {
 function saveDialog() {
   const it = get(dlgId); if (!it) return;
   const newName = $('#im-name').value.trim().slice(0, 60) || it.name;
-  if (it.mid && canManageMap(it) && newName !== it.name) c.cloud.updateMap(it.mid, c.user, { name: newName }).catch(e => c.toast(c.errText(e)));
+  if (it.mid && canManageMap(it) && newName !== it.name) updEntry(it.mid, { name: newName });
   it.name = newName; it.role = $('#im-role').value; it.opacity = +$('#im-op').value;
   put(it); shown[it.id]?.remove(); delete shown[it.id]; refresh(); c.refreshLayers();
 }
@@ -252,18 +251,12 @@ function bindDialog() {
   $('#im-align').onclick = () => { saveDialog(); $('#dlg-img').classList.add('hidden'); startAlign(dlgId); };
   $('#im-show').onclick = () => { saveDialog(); $('#dlg-img').classList.add('hidden'); focus(dlgId); };
   $('#im-kmz').onclick = () => exportKmz(dlgId);
-  $('#im-share').onclick = () => shareToGroup(dlgId);
+  $('#im-share').onclick = () => { $('#dlg-img').classList.add('hidden'); openProps({ localId: dlgId }); };
   $('#im-del').onclick = async () => {
-    const it = get(dlgId);
-    if (it?.mid && canManageMap(it) && groupMaps[it.mid]) {
-      if (!confirm(c.t('imgDelGroupConfirm'))) return;
-      try { await c.cloud.deleteMap(it.mid); } catch (e) { c.toast(c.errText(e)); return; }
-    } else if (!confirm(c.t('imgDelConfirm'))) return;
-    if (it?.mid) dismiss(it.mid);
-    shown[dlgId]?.remove(); delete shown[dlgId];
-    save(list().filter(x => x.id !== dlgId));
-    await dropCache(dlgId);
-    $('#dlg-img').classList.add('hidden'); c.refreshLayers();
+    // Removes the copy on this phone only; the catalogue entry stays (download again from the catalogue).
+    if (!confirm(c.t(get(dlgId)?.mid ? 'catRemoveLocal' : 'imgDelConfirm'))) return;
+    await removeLocal(dlgId);
+    $('#dlg-img').classList.add('hidden'); c.refreshLayers(); renderCatalog();
   };
 }
 export function focus(id) {
@@ -290,11 +283,11 @@ async function exportKmz(id) {
 }
 
 // ---------- aligning ----------
-async function startAlign(id) {
+async function startAlign(id, isNew = false) {
   const it = get(id); if (!it || !available()) return;
   stopAlign(false);
   const url = await blobOf(id); if (!url) return;
-  edit = { id, pairs: [], persp: false };
+  edit = { id, pairs: [], persp: false, isNew };
   shown[id]?.remove(); delete shown[id];
   edit.layer = L.distortableImageOverlay(url, { corners: it.corners.map(ll), editable: true, selected: true, suppressToolbar: true,
     mode: 'drag', opacity: Math.min(0.7, it.opacity ?? 0.7), pane: 'imgOver' }).addTo(c.map);
@@ -315,7 +308,8 @@ function stopAlign(saveIt) {
     const it = get(edit.id);
     if (it) {
       it.corners = edit.layer.getCorners().map(p => [r6(p.lat), r6(p.lng)]); it.on = true; put(it); c.dlog('imgAligned', { pairs: edit.pairs.length });
-      if (it.mid && canManageMap(it)) c.cloud.updateMap(it.mid, c.user, { corners: it.corners }).catch(e => c.toast(c.errText(e)));
+      if (it.mid && canManageMap(it)) updEntry(it.mid, { corners: it.corners });
+      if (edit.isNew && !it.mid) setTimeout(() => offerCatalog(it.id), 300);
     }
   }
   try { edit.layer.editing?.disable(); } catch {}
@@ -410,51 +404,110 @@ function calcPairs() {
 }
 export const isBusy = () => !!edit;
 
-// ---------- sharing with the group (step 2) ----------
-let groupMaps = {};            // map id → Firestore doc of the current group
-const DISMISS = 'tg.maps.dismissed';
-const dismissed = () => { try { return new Set(JSON.parse(localStorage.getItem(DISMISS) || '[]')); } catch { return new Set(); } };
-function dismiss(mid) { const d = dismissed(); d.add(mid); try { localStorage.setItem(DISMISS, JSON.stringify([...d])); } catch {} }
-function canManageMap(it) {
-  const d = it.mid ? groupMaps[it.mid] : null;
-  if (!it.mid) return true;
-  if (!d) return !!it.mine;
-  return d.authorUid === c.user.uid || c.group?.organizerUid === c.user.uid;
-}
+// ---------- map catalogue (owner decision 2026-12-01) ----------
+// Entries: files (picture / KMZ / KML, published by the trip-group-maps worker) and tile sources (URL templates).
+// Visible to everyone or to chosen groups; each member downloads / connects what they need and switches it on or off.
+let catalog = {};              // entry id → Firestore doc visible in the current group
+let hiddenHere = new Set();    // entries the organizer removed from this group
+let usage = null;              // config/mapsUsage written by the worker
+let myGroupsCache = null;
+const SEEN = 'tg.catalog.seen';
+const seen = () => { try { return new Set(JSON.parse(localStorage.getItem(SEEN) || '[]')); } catch { return new Set(); } };
+function markSeen(ids) { const s = seen(); ids.forEach(i => s.add(i)); try { localStorage.setItem(SEEN, JSON.stringify([...s].slice(-500))); } catch {} }
+const isAuthor = d => d?.authorUid === c.user.uid;
+function canManageMap(it) { const d = it.mid ? catalog[it.mid] : null; return !it.mid || (d ? isAuthor(d) : !!it.mine); }
 const unflat = a => [[a[0], a[1]], [a[2], a[3]], [a[4], a[5]], [a[6], a[7]]];
-let asking = false;
-/** Called with the group's map documents (live). */
-export async function setGroupMaps(listDocs) {
-  groupMaps = Object.fromEntries(listDocs.map(d => [d.id, d]));
+const kindOf = d => (d.kind || 'file') === 'tiles' ? 'tiles' : /kml|kmz/.test(d.mime || '') ? 'kmz' : 'img';
+const ICON = { img: '🖼', kmz: '📦', tiles: '🔧' };
+const tileLayerId = mid => 'cat-' + mid;
+const visibleEntries = () => Object.values(catalog).filter(d => !hiddenHere.has(d.id));
+
+export function setCatalog(listDocs) {
+  catalog = Object.fromEntries(listDocs.map(d => [d.id, d]));
   if (!c) return;
   let dirty = false;
-  const items = list();
-  for (const it of items.filter(x => x.mid && x.gid === c.group?.id)) {
-    const d = groupMaps[it.mid];
-    if (!d) {   // removed from the group
-      if (it.mine) { delete it.mid; delete it.gid; put(it); }
-      else { await removeLocal(it.id); }
-      dirty = true; continue;
-    }
-    const corners = unflat(d.corners || []);
-    if (d.status === 'ready' && ((!isKmz(it) && JSON.stringify(corners) !== JSON.stringify(it.corners)) || d.name !== it.name) && edit?.id !== it.id) {
-      if (!isKmz(it)) it.corners = corners;
-      it.name = d.name; put(it); shown[it.id]?.remove(); delete shown[it.id]; dirty = true;
+  for (const it of list().filter(x => x.mid)) {
+    const d = catalog[it.mid];
+    if (!d) continue;   // not visible here (other group) or deleted — the copy on the phone stays
+    if (d.status === 'ready' && edit?.id !== it.id) {
+      const corners = unflat(d.corners || []);
+      const cornersChanged = !isKmz(it) && JSON.stringify(corners) !== JSON.stringify(it.corners);
+      if (cornersChanged || d.name !== it.name) {
+        if (cornersChanged) it.corners = corners;
+        it.name = d.name; put(it); shown[it.id]?.remove(); delete shown[it.id]; dirty = true;
+      }
     }
   }
+  // tile sources this phone connected: keep name / URL in step with the catalogue
+  for (const d of listDocs.filter(x => (x.kind || 'file') === 'tiles')) if (c.hasCustomLayer(tileLayerId(d.id))) c.addCustomLayer(tileDef(d), true);
   if (dirty) { refresh(); c.refreshLayers(); }
-  // ready maps this phone does not have yet → ask once each
-  const have = new Set(list().map(x => x.mid).filter(Boolean)), skip = dismissed();
-  const fresh = listDocs.filter(d => d.status === 'ready' && d.url && !have.has(d.id) && !skip.has(d.id));
-  if (asking || !fresh.length) return;
-  asking = true;
-  try {
-    for (const d of fresh) {
-      const mb = (d.size / 1048576).toFixed(1);
-      if (confirm(c.t('imgAsk').replace('{name}', d.name).replace('{size}', `${mb} MB`).replace('{who}', d.authorName || ''))) await download(d);
-      else dismiss(d.id);
-    }
-  } finally { asking = false; }
+  paintBadge(); renderCatalog();
+}
+export function setHidden(set) { hiddenHere = set; paintBadge(); renderCatalog(); }
+export function setUsage(u) { usage = u; renderCatalog(); }
+function paintBadge() {
+  if (!c) return;
+  const s = seen();
+  const n = visibleEntries().filter(d => d.status === 'ready' && !s.has(d.id) && !isAuthor(d)).length;
+  c.setLayersBadge(n);
+}
+const tileDef = d => ({ id: tileLayerId(d.id), name: `🗂 ${d.name}`, url: d.url, subdomains: d.subdomains || '', minZoom: d.minZoom || 0, maxZoom: d.maxZoom || 19,
+  attribution: d.attribution || d.name, tms: !!d.tms, overlay: !!d.overlay, cache: false, fromCatalog: d.id });
+
+export function openCatalog() {
+  c.closeOverlays();
+  $('#dlg-cat').classList.remove('hidden');
+  renderCatalog();
+  markSeen(visibleEntries().map(d => d.id)); paintBadge();
+}
+const mb = b => `${(b / 1048576).toFixed(b < 10485760 ? 1 : 0)} MB`;
+function renderCatalog() {
+  if (!c || $('#dlg-cat').classList.contains('hidden')) return;
+  const t = c.t, esc = c.esc, s = seen();
+  const inGroup = Object.values(catalog).filter(d => (d.kind || 'file') === 'file' && d.vis !== 'all' && d.gid === c.group?.id).length;
+  const per = usage?.perGroup || 10, maxB = usage?.maxBytes || 20971520, lim = usage?.limitBytes || 1073741824;
+  $('#cat-quota').textContent = t('catQuota').replace('{used}', usage ? mb(usage.bytes) : '?').replace('{limit}', mb(lim))
+    .replace('{n}', inGroup).replace('{per}', per).replace('{max}', mb(maxB));
+  const ul = $('#cat-list'); ul.innerHTML = '';
+  const entries = Object.values(catalog).sort((a, b) => (b.t || 0) - (a.t || 0));
+  if (!entries.length) { ul.innerHTML = `<li class="muted">${t('catEmpty')}</li>`; return; }
+  const local = Object.fromEntries(list().filter(x => x.mid).map(x => [x.mid, x]));
+  const organizer = c.group?.organizerUid === c.user.uid;
+  for (const d of entries) {
+    const k = kindOf(d), loc = local[d.id], hidden = hiddenHere.has(d.id), ready = d.status === 'ready';
+    if (hidden && !organizer && !isAuthor(d)) continue;
+    const li = document.createElement('li'); li.className = 'cat-item' + (hidden ? ' dim' : '');
+    const where = d.vis === 'all' ? t('catVisAll') : t('catVisGroups').replace('{n}', (d.gids || [d.gid]).length);
+    const state = ready ? '' : ` · ${t('imgSt_' + (d.status || 'error'))}`;
+    let act = '';
+    if (k === 'tiles') {
+      const on = c.hasCustomLayer(tileLayerId(d.id));
+      act = on ? `<button class="btn small" data-a="tile-off">${t('catDisconnect')}</button>` : `<button class="btn small primary" data-a="tile-on">🔌 ${t('catConnect')}</button>`;
+    } else if (loc) {
+      act = `<label class="check"><input type="checkbox" data-a="toggle" ${loc.on ? 'checked' : ''}> ✓</label><button class="btn small" data-a="local">⚙</button>`;
+    } else if (ready) act = `<button class="btn small primary" data-a="get">⬇ ${mb(d.size || 0)}</button>`;
+    if (isAuthor(d)) act += `<button class="btn small" data-a="props">✏️</button>`;
+    else if (organizer) act += `<button class="btn small" data-a="hide">${hidden ? '👁' : '🚫'}</button>`;
+    li.innerHTML = `<div class="grow"><div>${ICON[k]} <strong>${esc(d.name)}</strong>${!s.has(d.id) && !isAuthor(d) ? ' 🆕' : ''}</div>`
+      + `<div class="muted small">${esc(d.authorName || '')} · ${where}${k !== 'tiles' ? ` · ${mb(d.size || 0)}` : ''}${state}${hidden ? ` · ${t('catHidden')}` : ''}</div>`
+      + (k === 'tiles' ? `<div class="muted small">🔧 ${t('catTilesWarn')}</div>` : '') + `</div><div class="row wrap cat-acts">${act}</div>`;
+    li.querySelectorAll('[data-a]').forEach(b => {
+      const a = b.dataset.a;
+      if (a === 'toggle') b.onchange = e => { const x = get(loc.id); x.on = e.target.checked; put(x); refresh(); c.refreshLayers(); };
+      else b.onclick = () => catAction(a, d, loc);
+    });
+    ul.append(li);
+  }
+}
+async function catAction(a, d, loc) {
+  if (a === 'get') { await download(d); renderCatalog(); }
+  else if (a === 'local') { $('#dlg-cat').classList.add('hidden'); openDialog(loc.id); }
+  else if (a === 'tile-on') { c.addCustomLayer(tileDef(d)); c.toast(`✓ ${d.name}`); c.dlog('tilesOn', {}); renderCatalog(); }
+  else if (a === 'tile-off') { c.removeCustomLayer(tileLayerId(d.id)); renderCatalog(); }
+  else if (a === 'props') openProps({ mid: d.id });
+  else if (a === 'hide') {
+    try { await c.cloud.hideMap(c.group.id, d.id, c.user.uid, !hiddenHere.has(d.id)); } catch (e) { c.toast(c.errText(e)); }
+  }
 }
 async function download(d) {
   try {
@@ -465,12 +518,12 @@ async function download(d) {
     const id = 'g' + d.id;
     if (d.mime === KMZ_MIME || d.mime === KML_MIME) {
       const f = new File([blob], `${d.name}.${d.mime === KML_MIME ? 'kml' : 'kmz'}`, { type: d.mime });
-      if (await importKmz(f, { id, mid: d.id, gid: d.gid, name: d.name, mine: d.authorUid === c.user.uid })) c.dlog('mapGet', { kb: Math.round(blob.size / 1024), kmz: true });
+      if (await importKmz(f, { id, mid: d.id, name: d.name, mine: isAuthor(d) })) c.dlog('mapGet', { kb: Math.round(blob.size / 1024), kmz: true });
       return;
     }
     await (await caches.open(CACHE)).put(`/tg-img/${id}`, new Response(blob, { headers: { 'Content-Type': d.mime } }));
-    put({ id, mid: d.id, gid: d.gid, name: d.name, w: d.w, h: d.h, size: blob.size, mime: d.mime, corners: unflat(d.corners),
-      role: 'overlay', opacity: 0.7, on: true, t: Date.now(), mine: d.authorUid === c.user.uid });
+    put({ id, mid: d.id, name: d.name, w: d.w, h: d.h, size: blob.size, mime: d.mime, corners: unflat(d.corners),
+      role: 'overlay', opacity: 0.7, on: true, t: Date.now(), mine: isAuthor(d) });
     try { await navigator.storage?.persist?.(); } catch {}
     c.dlog('mapGet', { kb: Math.round(blob.size / 1024) });
     refresh(); c.refreshLayers(); c.toast(`✓ ${d.name}`);
@@ -481,20 +534,111 @@ async function removeLocal(id) {
   save(list().filter(x => x.id !== id));
   await dropCache(id);
 }
-async function shareToGroup(id) {
-  const it = get(id); if (!it || it.mid || !c.group) return;
-  if (!confirm(c.t('imgShareConfirm').replace('{size}', `${(it.size / 1048576).toFixed(1)} MB`))) return;
-  const btn = $('#im-share'); btn.disabled = true;
+
+// ---------- catalogue entry properties: add (file / tile source) or edit (author) ----------
+let props = null;   // { localId } adding a file from this phone · { mid } editing · { tiles: true } new tile source
+async function openProps(p) {
+  props = p;
+  const t = c.t, d = p.mid ? catalog[p.mid] : null, it = p.localId ? get(p.localId) : null;
+  const isTiles = !!p.tiles || (d && (d.kind || 'file') === 'tiles');
+  $('#dlg-cat').classList.add('hidden');
+  $('#cp-title').textContent = t(p.mid ? 'catEdit' : isTiles ? 'catAddTiles' : 'catAdd');
+  $('#cp-name').value = d?.name || it?.name || '';
+  $('#cp-tiles').classList.toggle('hidden', !isTiles);
+  $('#cp-warn').classList.toggle('hidden', !isTiles);
+  $('#cp-del').classList.toggle('hidden', !p.mid);
+  $('#cp-msg').textContent = '';
+  $('#cp-size').textContent = it ? `${mb(it.size)}` : '';
+  const vis = d ? (d.vis || 'groups') : 'groups', gids = new Set(d ? (d.gids?.length ? d.gids : [d.gid]) : [c.group?.id]);
+  $('#cp-vis-all').checked = vis === 'all'; $('#cp-vis-groups').checked = vis !== 'all';
+  // tile source fields; a source from "My map sources" can be copied in
+  const tl = d && isTiles ? d : {};
+  $('#cp-url').value = tl.url || ''; $('#cp-sub').value = tl.subdomains || ''; $('#cp-min').value = tl.minZoom ?? 0; $('#cp-max').value = tl.maxZoom ?? 19;
+  $('#cp-attr').value = tl.attribution || ''; $('#cp-tms').checked = !!tl.tms; $('#cp-ov').checked = !!tl.overlay;
+  const from = $('#cp-from'); from.innerHTML = `<option value="">${t('catFromMine')}</option>`
+    + (c.settings.customLayers || []).filter(x => !x.fromCatalog).map(x => `<option value="${c.esc(x.id)}">${c.esc(x.name)}</option>`).join('');
+  from.classList.toggle('hidden', !isTiles || !!p.mid);
+  const box = $('#cp-groups'); box.innerHTML = `<span class="muted small">${t('working')}</span>`;
+  $('#dlg-catp').classList.remove('hidden');
+  try { myGroupsCache ??= await c.cloud.myGroups(c.user); } catch { myGroupsCache = [{ id: c.group.id, name: c.group.name }]; }
+  if (!myGroupsCache.some(g => g.id === c.group.id)) myGroupsCache.unshift({ id: c.group.id, name: c.group.name });
+  box.innerHTML = '';
+  for (const g of myGroupsCache) {
+    const l = document.createElement('label'); l.className = 'check';
+    l.innerHTML = `<input type="checkbox" value="${c.esc(g.id)}" ${gids.has(g.id) ? 'checked' : ''}> ${c.esc(g.name || g.id)}`;
+    box.append(l);
+  }
+}
+function readTiles() {
+  return { name: $('#cp-name').value.trim() || 'Tiles', url: $('#cp-url').value.trim(), subdomains: $('#cp-sub').value.trim(),
+    minZoom: +$('#cp-min').value || 0, maxZoom: +$('#cp-max').value || 19, attribution: $('#cp-attr').value.trim(),
+    tms: $('#cp-tms').checked, overlay: $('#cp-ov').checked };
+}
+async function saveProps() {
+  const t = c.t, msg = $('#cp-msg');
+  const name = $('#cp-name').value.trim().slice(0, 60);
+  if (!name) { msg.textContent = t('catNameNeeded'); return; }
+  const vis = $('#cp-vis-all').checked ? 'all' : 'groups';
+  const gids = [...$('#cp-groups').querySelectorAll('input:checked')].map(x => x.value).slice(0, 10);
+  if (vis === 'groups' && !gids.length) { msg.textContent = t('catGroupNeeded'); return; }
+  const d = props.mid ? catalog[props.mid] : null;
+  const isTiles = !!props.tiles || (d && (d.kind || 'file') === 'tiles');
+  let tiles = null;
+  if (isTiles) {
+    tiles = readTiles();
+    const err = c.checkCustom({ ...tiles, id: 'x' });
+    if (err) { msg.textContent = t('csErr_' + err); return; }
+    if (!/^https:\/\//.test(tiles.url)) { msg.textContent = t('csErr_https'); return; }
+  }
+  const btn = $('#cp-save'); btn.disabled = true;
   try {
-    const r = await (await caches.open(CACHE)).match(`/tg-img/${id}`); if (!r) throw new Error('no picture');
-    const bytes = new Uint8Array(await r.arrayBuffer());
-    const mid = await c.cloud.shareMap(c.group.id, c.user, { name: it.name, corners: it.corners, w: it.w, h: it.h, mime: it.mime, authorName: c.myName() }, bytes,
-      (n, total) => { $('#im-gstate').textContent = `👥 ${c.t('imgUploading')} ${n}/${total}`; });
-    it.mid = mid; it.gid = c.group.id; it.mine = true; put(it);
-    $('#im-share').classList.add('hidden');
-    $('#im-gstate').textContent = `👥 ${c.t('imgShared')}: ${c.t('imgSt_requested')}`;
-    c.dlog('mapShare', { kb: Math.round(bytes.length / 1024) });
-    c.toast(c.t('imgSharedToast'));
-  } catch (e) { c.toast(c.errText(e)); $('#im-gstate').textContent = ''; c.dlog('cloudErr', { where: 'mapShare', code: e?.code || null }); }
+    if (props.mid) {
+      await c.cloud.updateMap(props.mid, c.user, { name, vis, gids, ...(tiles ? { tiles } : {}) });
+    } else if (props.tiles) {
+      await c.cloud.addTileSource(c.group.id, c.user, { ...tiles, name }, c.myName(), { vis, gids });
+      c.dlog('tilesShare', { vis });
+    } else {
+      const it = get(props.localId); if (!it) return;
+      const r = await (await caches.open(CACHE)).match(`/tg-img/${it.id}`); if (!r) throw new Error('no file');
+      const bytes = new Uint8Array(await r.arrayBuffer());
+      if (bytes.length > (usage?.maxBytes || 20971520)) { msg.textContent = t('catTooBig').replace('{max}', mb(usage?.maxBytes || 20971520)); return; }
+      const mid = await c.cloud.shareMap(c.group.id, c.user, { name, corners: it.corners, w: it.w, h: it.h, mime: it.mime, authorName: c.myName() }, bytes,
+        (n, total) => { msg.textContent = `${t('imgUploading')} ${n}/${total}`; }, { vis, gids });
+      it.mid = mid; it.mine = true; it.name = name; put(it); markSeen([mid]);
+      c.dlog('mapShare', { kb: Math.round(bytes.length / 1024), vis, kmz: isKmz(it) });
+      c.toast(t('imgSharedToast'));
+    }
+    $('#dlg-catp').classList.add('hidden'); openCatalog();
+  } catch (e) { msg.textContent = c.errText(e); c.dlog('cloudErr', { where: 'catalog', code: e?.code || null }); }
   finally { btn.disabled = false; }
+}
+function bindCatalog() {
+  $('#btn-catalog').onclick = openCatalog;
+  $('#cat-add-file').onclick = () => { afterImportAsk = true; $('#img-file').click(); };
+  $('#cat-add-tiles').onclick = () => openProps({ tiles: true });
+  $('#cat-areas').onclick = () => { $('#dlg-cat').classList.add('hidden'); c.openAreas(); };
+  $('#cp-save').onclick = saveProps;
+  $('#cp-cancel').onclick = () => { $('#dlg-catp').classList.add('hidden'); };
+  $('#cp-from').onchange = e => {
+    const x = (c.settings.customLayers || []).find(y => y.id === e.target.value); if (!x) return;
+    $('#cp-name').value = x.name; $('#cp-url').value = x.url; $('#cp-sub').value = x.subdomains || ''; $('#cp-min').value = x.minZoom ?? 0;
+    $('#cp-max').value = x.maxZoom ?? 19; $('#cp-attr').value = x.attribution || ''; $('#cp-tms').checked = !!x.tms; $('#cp-ov').checked = !!x.overlay;
+  };
+  $('#cp-del').onclick = async () => {
+    if (!props?.mid || !confirm(c.t('catDelConfirm'))) return;
+    try { await c.cloud.deleteMap(props.mid); $('#dlg-catp').classList.add('hidden'); openCatalog(); } catch (e) { $('#cp-msg').textContent = c.errText(e); }
+  };
+}
+/** Author's edit of an entry; older entries get their visibility fields on the way. */
+function updEntry(mid, patch) {
+  const d = catalog[mid] || {};
+  const v = d.vis ? {} : { vis: 'groups', gids: d.gids?.length ? d.gids : [d.gid].filter(Boolean) };
+  c.cloud.updateMap(mid, c.user, { ...v, ...patch }).catch(e => c.toast(c.errText(e)));
+}
+// After a file is loaded on this phone: offer to add it to the catalogue right away.
+let afterImportAsk = false;
+function offerCatalog(id) {
+  if (!id) return;
+  const ask = afterImportAsk; afterImportAsk = false;
+  if (ask || confirm(c.t('catOffer'))) openProps({ localId: id });
 }
