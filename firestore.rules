@@ -242,7 +242,7 @@ service cloud.firestore {
         && request.resource.data.status == 'uploading'
         && okMeta(request.resource.data)
         && request.resource.data.w is int && request.resource.data.h is int
-        && request.resource.data.mime in ['image/webp', 'image/jpeg', 'image/png']
+        && request.resource.data.mime in ['image/webp', 'image/jpeg', 'image/png', 'application/vnd.google-earth.kmz', 'application/vnd.google-earth.kml+xml']
         && request.resource.data.size is int && request.resource.data.size > 0 && request.resource.data.size <= 20971520
         && request.resource.data.parts is int && request.resource.data.parts >= 1 && request.resource.data.parts <= 30
         && request.resource.data.t is int;

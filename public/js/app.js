@@ -10,9 +10,9 @@ import { layerDefs, makeCustomLayer, checkCustom, quadkey } from './layers.js';
 import * as offline from './offline.js';
 import * as shapes from './shapes.js';
 import * as images from './images.js';
-import { makeZip } from './geofiles.js';
+import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.16.1';
+export const VERSION = '0.17.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -225,7 +225,7 @@ function openMap() {
     routes.init(routesCtx());
     shapes.init(Object.assign(routesCtx(), { lang: getLang, isBusy: () => routes.isDrawing() }));
     $('#btn-shapes').onclick = () => shapes.open();
-    images.init(Object.assign(routesCtx(), { startPick, parseCoords: parseCoordinateText, makeZip, refreshLayers: () => renderLayerList() }));
+    images.init(Object.assign(routesCtx(), { startPick, parseCoords: parseCoordinateText, makeZip, loadZip: loadJSZip, refreshLayers: () => renderLayerList() }));
     const oc = routesCtx();   // keeps live getters for group/user
     Object.defineProperties(oc, {
       points: { get: () => points }, myFix: { get: () => (myFix?.acc <= settings.maxAccM ? myFix : null) },

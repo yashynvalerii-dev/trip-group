@@ -4,7 +4,11 @@
 // Step 2: share with the group — parts go to Firestore, the trip-group-maps worker publishes the file on its site,
 // every member is asked to download it; re-alignment by the author or organizer reaches everyone (corners only).
 
+import * as kmz from './kmz.js';
+
 const CACHE = 'tg-images';
+const KMZ_MIME = 'application/vnd.google-earth.kmz', KML_MIME = 'application/vnd.google-earth.kml+xml';
+const isKmz = it => it?.kind === 'kmz';
 const REG = 'tg.images';
 const MAX_SIDE = 4096;
 const $ = s => document.querySelector(s);
@@ -121,6 +125,11 @@ export async function refresh() {
   for (const id of Object.keys(shown)) if (!items.some(x => x.id === id && x.on) || edit?.id === id) { shown[id].remove(); delete shown[id]; }
   for (const it of items) {
     if (!it.on || shown[it.id] || edit?.id === it.id) continue;
+    if (isKmz(it)) {
+      const l = kmz.makeLayer(it, { tileUrl: i => tileUrl(it.id, i), features: await loadFeatures(it.id), opacity: it.opacity ?? 1,
+        pane: it.role === 'base' ? 'imgBase' : 'imgOver' });
+      l.addTo(c.map); shown[it.id] = l; continue;
+    }
     const url = await blobOf(it.id); if (!url) continue;
     const l = L.distortableImageOverlay(url, { corners: it.corners.map(ll), editable: false, suppressToolbar: true, interactive: false,
       opacity: it.opacity ?? 1, pane: it.role === 'base' ? 'imgBase' : 'imgOver' });
@@ -142,7 +151,51 @@ export function renderList(box) {
 }
 
 // ---------- adding a picture ----------
+async function tileUrl(id, i) {
+  const k = `${id}/t/${i}`;
+  if (urls[k]) return urls[k];
+  try { const r = await (await caches.open(CACHE)).match(`/tg-img/${k}`); if (!r) return null; urls[k] = URL.createObjectURL(await r.blob()); return urls[k]; }
+  catch { return null; }
+}
+async function loadFeatures(id) {
+  try { const r = await (await caches.open(CACHE)).match(`/tg-img/${id}/geo`); return r ? (await r.json()).features || [] : []; } catch { return []; }
+}
+async function dropCache(id) {
+  try {
+    const cache = await caches.open(CACHE);
+    for (const req of await cache.keys()) { const p = new URL(req.url).pathname; if (p === `/tg-img/${id}` || p.startsWith(`/tg-img/${id}/`)) await cache.delete(req); }
+  } catch {}
+  for (const k of Object.keys(urls)) if (k === id || k.startsWith(`${id}/`)) { URL.revokeObjectURL(urls[k]); delete urls[k]; }
+}
+/** Read a KMZ/KML on the phone and keep it as a layer. extra: fields for a map shared by the group. */
+async function importKmz(file, extra = {}) {
+  c.toast(c.t('working'));
+  try {
+    const pkg = await kmz.readPackage(file, async b => (await c.loadZip()).loadAsync(b));
+    if (!pkg.rasters.length && !pkg.features.length) throw new Error(c.t('kmzEmpty'));
+    const id = extra.id || ('k' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4));
+    const cache = await caches.open(CACHE);
+    const mime = /\.kml$/i.test(file.name || '') ? KML_MIME : KMZ_MIME;
+    await cache.put(`/tg-img/${id}`, new Response(file, { headers: { 'Content-Type': mime } }));
+    for (const [i, r] of pkg.rasters.entries()) await cache.put(`/tg-img/${id}/t/${i}`, new Response(r.blob, { headers: { 'Content-Type': r.mime } }));
+    if (pkg.features.length) await cache.put(`/tg-img/${id}/geo`, new Response(JSON.stringify({ type: 'FeatureCollection', features: pkg.features })));
+    const b = kmz.boundsOf(pkg);
+    const corners = b ? [[b[1][0], b[0][1]], [b[1][0], b[1][1]], [b[0][0], b[0][1]], [b[0][0], b[1][1]]] : [[0, 0], [0, 0], [0, 0], [0, 0]];
+    put({ id, kind: 'kmz', name: (extra.name || pkg.name || (file.name || 'KMZ').replace(/\.km[lz]$/i, '')).slice(0, 60), size: file.size, mime,
+      w: 0, h: 0, corners, rasters: pkg.rasters.map(r => ({ corners: r.corners, lods: r.lods })), nfeat: pkg.features.length, skipped: pkg.skipped,
+      role: 'overlay', opacity: pkg.rasters.length ? 0.85 : 1, on: true, t: Date.now(), ...extra, ...(extra.id ? {} : {}) });
+    try { await navigator.storage?.persist?.(); } catch {}
+    c.dlog('kmzAdd', { kb: Math.round(file.size / 1024), rasters: pkg.rasters.length, feats: pkg.features.length, skipped: pkg.skipped,
+      lod: pkg.rasters.some(r => r.lods?.length) });
+    c.toast(c.t('kmzDone').replace('{r}', pkg.rasters.length).replace('{f}', pkg.features.length) + (pkg.skipped ? ` · ${c.t('kmzSkipped')} ${pkg.skipped}` : ''));
+    c.closeOverlays(); refresh(); c.refreshLayers();
+    if (b) c.map.fitBounds(b, { padding: [20, 20] });
+    return id;
+  } catch (e) { c.toast(`${c.t('kmzFail')}: ${c.errText(e)}`); c.dlog('kmzErr', { msg: String(e?.message || e).slice(0, 200) }); return null; }
+}
+
 async function addPicture(file) {
+  if (/\.km[lz]$/i.test(file.name || '')) return importKmz(file);
   if (!available()) { c.toast(c.t('imgNoLib')); return; }
   c.toast(c.t('working'));
   try {
@@ -173,11 +226,12 @@ function openDialog(id) {
   dlgId = id; c.closeOverlays();
   $('#im-name').value = it.name; $('#im-role').value = it.role; $('#im-op').value = String(it.opacity ?? 1);
   $('#im-opv').textContent = `${Math.round((it.opacity ?? 1) * 100)}%`;
-  $('#im-info').textContent = `${it.w}×${it.h} px · ${Math.round(it.size / 1024)} KB`;
+  $('#im-info').textContent = isKmz(it) ? `${it.mime === KML_MIME ? 'KML' : 'KMZ'}: ${c.t('kmzInfo').replace('{r}', it.rasters.length).replace('{f}', it.nfeat || 0)} · ${Math.round(it.size / 1024)} KB`
+    : `${it.w}×${it.h} px · ${Math.round(it.size / 1024)} KB`;
   const doc = it.mid ? groupMaps[it.mid] : null, can = canManageMap(it);
   $('#im-share').classList.toggle('hidden', !!it.mid);
   $('#im-gstate').textContent = it.mid ? `👥 ${c.t('imgShared')}: ${c.t('imgSt_' + (doc?.status || 'gone'))}${doc?.authorName ? ` · ${doc.authorName}` : ''}` : '';
-  $('#im-align').classList.toggle('hidden', !!it.mid && !can);
+  $('#im-align').classList.toggle('hidden', (!!it.mid && !can) || isKmz(it));
   $('#im-name').disabled = !!it.mid && !can;
   $('#dlg-img').classList.remove('hidden');
 }
@@ -204,8 +258,7 @@ function bindDialog() {
     if (it?.mid) dismiss(it.mid);
     shown[dlgId]?.remove(); delete shown[dlgId];
     save(list().filter(x => x.id !== dlgId));
-    try { await (await caches.open(CACHE)).delete(`/tg-img/${dlgId}`); } catch {}
-    if (urls[dlgId]) { URL.revokeObjectURL(urls[dlgId]); delete urls[dlgId]; }
+    await dropCache(dlgId);
     $('#dlg-img').classList.add('hidden'); c.refreshLayers();
   };
 }
@@ -218,6 +271,11 @@ async function exportKmz(id) {
   const it = get(id); if (!it) return;
   try {
     const r = await (await caches.open(CACHE)).match(`/tg-img/${id}`); if (!r) return;
+    if (isKmz(it)) {   // the original file as it was loaded
+      const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob());
+      a.download = `${it.name.replace(/[^\p{L}\p{N}_-]+/gu, '_')}.${it.mime === KML_MIME ? 'kml' : 'kmz'}`;
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); return;
+    }
     const ext = it.mime === 'image/webp' ? 'webp' : it.mime === 'image/png' ? 'png' : 'jpg';
     const bytes = new Uint8Array(await r.arrayBuffer());
     const zip = await c.makeZip({ 'doc.kml': groundOverlayKml(it.name, `files/map.${ext}`, it.corners), [`files/map.${ext}`]: bytes });
@@ -375,8 +433,9 @@ export async function setGroupMaps(listDocs) {
       dirty = true; continue;
     }
     const corners = unflat(d.corners || []);
-    if (d.status === 'ready' && (JSON.stringify(corners) !== JSON.stringify(it.corners) || d.name !== it.name) && edit?.id !== it.id) {
-      it.corners = corners; it.name = d.name; put(it); shown[it.id]?.remove(); delete shown[it.id]; dirty = true;
+    if (d.status === 'ready' && ((!isKmz(it) && JSON.stringify(corners) !== JSON.stringify(it.corners)) || d.name !== it.name) && edit?.id !== it.id) {
+      if (!isKmz(it)) it.corners = corners;
+      it.name = d.name; put(it); shown[it.id]?.remove(); delete shown[it.id]; dirty = true;
     }
   }
   if (dirty) { refresh(); c.refreshLayers(); }
@@ -400,6 +459,11 @@ async function download(d) {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const blob = await r.blob();
     const id = 'g' + d.id;
+    if (d.mime === KMZ_MIME || d.mime === KML_MIME) {
+      const f = new File([blob], `${d.name}.${d.mime === KML_MIME ? 'kml' : 'kmz'}`, { type: d.mime });
+      if (await importKmz(f, { id, mid: d.id, gid: d.gid, name: d.name, mine: d.authorUid === c.user.uid })) c.dlog('mapGet', { kb: Math.round(blob.size / 1024), kmz: true });
+      return;
+    }
     await (await caches.open(CACHE)).put(`/tg-img/${id}`, new Response(blob, { headers: { 'Content-Type': d.mime } }));
     put({ id, mid: d.id, gid: d.gid, name: d.name, w: d.w, h: d.h, size: blob.size, mime: d.mime, corners: unflat(d.corners),
       role: 'overlay', opacity: 0.7, on: true, t: Date.now(), mine: d.authorUid === c.user.uid });
@@ -411,8 +475,7 @@ async function download(d) {
 async function removeLocal(id) {
   shown[id]?.remove(); delete shown[id];
   save(list().filter(x => x.id !== id));
-  try { await (await caches.open(CACHE)).delete(`/tg-img/${id}`); } catch {}
-  if (urls[id]) { URL.revokeObjectURL(urls[id]); delete urls[id]; }
+  await dropCache(id);
 }
 async function shareToGroup(id) {
   const it = get(id); if (!it || it.mid || !c.group) return;

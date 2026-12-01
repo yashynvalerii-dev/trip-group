@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/vendor.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/leaflet.distortableimage.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.16.1">
+<link rel="stylesheet" href="/styles.css?v=0.17.0">
 </head>
 <body>
 <!-- Loading -->
@@ -98,7 +98,7 @@
     <div id="overlays-box" class="hidden"><strong class="small" data-t="overlays"></strong><div id="overlays-list" class="layers"></div></div>
     <p class="muted small" data-t="layersNote"></p>
     <div id="img-box"><strong class="small" data-t="myMaps"></strong><div id="img-list" class="layers"></div>
-      <button id="btn-img-add" class="btn small" data-t="imgAdd"></button><input id="img-file" type="file" accept="image/*" class="hidden"></div>
+      <button id="btn-img-add" class="btn small" data-t="imgAdd"></button><input id="img-file" type="file" accept="image/*,.kmz,.kml,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml" class="hidden"></div>
     <button id="btn-areas" class="btn small" data-t="offlineAreas"></button>
     <button id="btn-custom" class="btn small" data-t="customSources"></button>
   </div>
@@ -456,6 +456,6 @@
 <script src="https://unpkg.com/leaflet-textpath@1.3.2/leaflet.textpath.js" crossorigin=""></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.16.1"></script>
+<script type="module" src="/js/app.js?v=0.17.0"></script>
 </body>
 </html>

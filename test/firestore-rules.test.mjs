@@ -138,6 +138,9 @@ await assertSucceeds(setDoc(doc(a3, 'maps', 'M1'), mp()));
 await assertFails(setDoc(doc(a3, 'maps', 'M2'), mp({ authorUid: 'U2' })));                      // own uid only
 await assertFails(setDoc(doc(a3, 'maps', 'M3'), mp({ status: 'ready' })));
 await assertFails(setDoc(doc(a3, 'maps', 'M4'), mp({ size: 30000000 })));
+await assertSucceeds(setDoc(doc(a3, 'maps', 'MK'), mp({ mime: 'application/vnd.google-earth.kmz', w: 0, h: 0 })));
+await assertFails(setDoc(doc(a3, 'maps', 'MX'), mp({ mime: 'application/zip' })));
+await assertSucceeds(deleteDoc(doc(a3, 'maps', 'MK')));
 await assertFails(setDoc(doc(org, 'maps', 'M5'), mp({ authorUid: 'U1' })));                     // not a member
 await assertSucceeds(setDoc(doc(a3, 'maps', 'M1', 'parts', '0'), { b: Bytes.fromUint8Array(new Uint8Array(1000)) }));
 await assertFails(setDoc(doc(a2, 'maps', 'M1', 'parts', '1'), { b: Bytes.fromUint8Array(new Uint8Array(10)) }));      // not the author
