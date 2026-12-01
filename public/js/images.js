@@ -107,6 +107,11 @@ export function init(ctx) {
 }
 export const available = () => !!L.distortableImageOverlay;
 const ll = p => L.latLng(p[0], p[1]);
+/** The library resets the picture to opaque when it initialises its editing part — force our value. */
+function forceOpacity(l, op) {
+  const set = () => { const el = l.getElement?.(); if (el) el.style.setProperty('opacity', String(op), 'important'); };
+  set(); l.once?.('load', set); setTimeout(set, 300); setTimeout(set, 1500);
+}
 export async function refresh() {
   if (!c?.map || !available()) return;
   const items = list();
@@ -116,7 +121,7 @@ export async function refresh() {
     const url = await blobOf(it.id); if (!url) continue;
     const l = L.distortableImageOverlay(url, { corners: it.corners.map(ll), editable: false, suppressToolbar: true, interactive: false,
       opacity: it.opacity ?? 1, pane: it.role === 'base' ? 'imgBase' : 'imgOver' });
-    l.addTo(c.map); shown[it.id] = l;
+    l.addTo(c.map); shown[it.id] = l; forceOpacity(l, it.opacity ?? 1);
   }
 }
 export function renderList(box) {
@@ -172,7 +177,7 @@ function saveDialog() {
   put(it); shown[it.id]?.remove(); delete shown[it.id]; refresh(); c.refreshLayers();
 }
 function bindDialog() {
-  $('#im-op').oninput = e => { $('#im-opv').textContent = `${Math.round(e.target.value * 100)}%`; shown[dlgId]?.setOpacity?.(+e.target.value); };
+  $('#im-op').oninput = e => { $('#im-opv').textContent = `${Math.round(e.target.value * 100)}%`; if (shown[dlgId]) forceOpacity(shown[dlgId], +e.target.value); };
   $('#im-save').onclick = () => { saveDialog(); $('#dlg-img').classList.add('hidden'); };
   $('#im-align').onclick = () => { saveDialog(); $('#dlg-img').classList.add('hidden'); startAlign(dlgId); };
   $('#im-show').onclick = () => { saveDialog(); $('#dlg-img').classList.add('hidden'); focus(dlgId); };
@@ -213,6 +218,7 @@ async function startAlign(id) {
   shown[id]?.remove(); delete shown[id];
   edit.layer = L.distortableImageOverlay(url, { corners: it.corners.map(ll), editable: true, selected: true, suppressToolbar: true,
     mode: 'drag', opacity: Math.min(0.7, it.opacity ?? 0.7), pane: 'imgOver' }).addTo(c.map);
+  forceOpacity(edit.layer, Math.min(0.7, it.opacity ?? 0.7));
   $('#img-bar').classList.remove('hidden');
   $('#ib-op').value = String(Math.min(0.7, it.opacity ?? 0.7));
   paintBar('drag');
@@ -236,7 +242,7 @@ function stopAlign(saveIt) {
 }
 function bindBar() {
   document.querySelectorAll('#img-bar [data-im]').forEach(b => b.onclick = () => setMode(b.dataset.im));
-  $('#ib-op').oninput = e => edit?.layer?.setOpacity(+e.target.value);
+  $('#ib-op').oninput = e => { if (edit?.layer) forceOpacity(edit.layer, +e.target.value); };
   $('#ib-done').onclick = () => stopAlign(true);
   $('#ib-cancel').onclick = () => stopAlign(false);
   $('#ib-pairs').onclick = () => { renderPairs(); $('#img-pairs').classList.remove('hidden'); };

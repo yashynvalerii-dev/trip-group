@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/vendor.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/leaflet.distortableimage.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.15.0">
+<link rel="stylesheet" href="/styles.css?v=0.15.1">
 </head>
 <body>
 <!-- Loading -->
@@ -230,7 +230,7 @@
       <button id="ib-pairs" class="btn small">📍 <span data-t="imgPairs"></span></button>
       <button id="ib-corners" class="btn small">⌨ <span data-t="imgCorners"></span></button>
     </div>
-    <label class="row"><span class="small" data-t="trackOpacity"></span><input id="ib-op" type="range" min="0.2" max="1" step="0.05" class="grow"></label>
+    <label class="row"><span class="small" data-t="imgOpacity"></span><input id="ib-op" type="range" min="0.2" max="1" step="0.05" class="grow"></label>
     <div class="row"><button id="ib-cancel" class="btn small" data-t="cancel"></button><button id="ib-done" class="btn small primary grow" data-t="doneBtn"></button></div>
   </div>
 
@@ -257,7 +257,7 @@
       <p id="im-info" class="muted small"></p>
       <div class="row wrap"><span class="small" data-t="imgRole"></span>
         <select id="im-role"><option value="overlay" data-t="imgOver"></option><option value="base" data-t="imgBase"></option></select></div>
-      <label><span class="small"><span data-t="trackOpacity"></span>: <strong id="im-opv"></strong></span>
+      <label><span class="small"><span data-t="imgOpacity"></span>: <strong id="im-opv"></strong></span>
         <input id="im-op" type="range" min="0.1" max="1" step="0.05"></label>
       <div class="row wrap">
         <button id="im-align" class="btn small" data-t="imgAlign"></button>
@@ -454,6 +454,6 @@
 <script src="https://unpkg.com/leaflet-textpath@1.3.2/leaflet.textpath.js" crossorigin=""></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.15.0"></script>
+<script type="module" src="/js/app.js?v=0.15.1"></script>
 </body>
 </html>
