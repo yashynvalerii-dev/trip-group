@@ -119,7 +119,11 @@ function forceOpacity(l, op) {
   const set = () => { const el = l.getElement?.(); if (el) el.style.setProperty('opacity', String(op), 'important'); };
   set(); l.once?.('load', set); setTimeout(set, 300); setTimeout(set, 1500);
 }
-export async function refresh() {
+// refresh() is called from several places at once (map open, group maps, settings); run the calls one after another,
+// otherwise two calls create two layers for one picture and the untracked one can no longer be switched off.
+let refreshChain = Promise.resolve();
+export function refresh() { refreshChain = refreshChain.then(doRefresh, doRefresh); return refreshChain; }
+async function doRefresh() {
   if (!c?.map || !available()) return;
   const items = here();
   for (const id of Object.keys(shown)) if (!items.some(x => x.id === id && x.on) || edit?.id === id) { shown[id].remove(); delete shown[id]; }
