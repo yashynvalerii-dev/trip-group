@@ -3,7 +3,7 @@
 // - Libraries from CDNs (Leaflet, Firebase SDK, QR, JSZip): pinned versions → cache-first, so the app starts offline.
 // - OSM tiles the user has already viewed: network-first with offline fallback (no pre-download — OSM policy).
 // - Firebase reserved URLs (/__/*) are never touched (dev-hub guide).
-const VERSION = '0.19.2';
+const VERSION = '0.20.0';
 const SHELL = 'tg-shell-' + VERSION, LIBS = 'tg-libs-1', TILES = 'tg-tiles-1';
 const SHELL_FILES = ['/', '/index.html', '/styles.css?v=' + VERSION, '/js/app.js?v=' + VERSION, '/js/geo.js', '/js/i18n.js', '/js/cloud.js',
   '/js/diag.js', '/js/photo.js', '/js/coords.js', '/js/geofiles.js', '/js/points-manager.js', '/js/routes.js', '/js/layers.js', '/js/offline.js', '/js/shapes.js', '/js/images.js', '/js/kmz.js', '/js/wikimapia.js',

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/vendor.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/leaflet.distortableimage.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.19.2">
+<link rel="stylesheet" href="/styles.css?v=0.20.0">
 </head>
 <body>
 <!-- Loading -->
@@ -174,7 +174,14 @@
   </div>
 
   <div id="shape-bar" class="shape-bar hidden">
-    <div class="row"><span id="sb-info" class="grow small"></span><button id="sb-close" class="btn small">✕</button></div>
+    <div class="row sb-full"><span id="sb-info" class="grow small"></span><button id="sb-collapse" class="btn small" title="▾">▾</button><button id="sb-close" class="btn small">✕</button></div>
+    <div id="sb-mini" class="row">
+      <span id="sbm-info" class="grow small ellipsis"></span>
+      <button id="sbm-undo" class="btn small" title="↶">↶</button>
+      <button id="sbm-cancel" class="btn small" title="✕">✕</button>
+      <button id="sbm-finish" class="btn small primary" title="✓">✓</button>
+      <button id="sbm-open" class="btn small" title="▴">▴</button>
+    </div>
     <div id="sb-tools" class="sb-tools">
       <button class="btn small" data-sk="line">╱ <span data-t="shape_line"></span></button>
       <button class="btn small" data-sk="polygon">⬠ <span data-t="shape_polygon"></span></button>
@@ -202,7 +209,11 @@
     <div class="card">
       <h2 id="sl-title"></h2>
       <input id="sl-text" maxlength="60" data-tp="shpLabelText" autocomplete="off">
-      <div class="row wrap"><span class="small" data-t="fontSize"></span><select id="sl-size"></select></div>
+      <div class="row wrap"><span class="small" data-t="fontSize"></span>
+        <button id="sl-minus" class="btn small" type="button">−</button>
+        <input id="sl-size" type="number" min="1" max="28" step="1" inputmode="numeric" style="width:4.5em">
+        <button id="sl-plus" class="btn small" type="button">＋</button><span class="small">px</span>
+        <span id="sl-prev" class="sl-prev">Аа</span></div>
       <div id="sl-colors" class="swatches"></div>
       <div id="sl-line" class="ar-form">
         <div class="row wrap"><span class="small" data-t="lblSide"></span>
@@ -540,6 +551,6 @@ window.__webpack_dev_server_client__ = class { constructor() {} onOpen() {} onCl
 <script src="https://unpkg.com/leaflet-textpath@1.3.2/leaflet.textpath.js" crossorigin=""></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.19.2"></script>
+<script type="module" src="/js/app.js?v=0.20.0"></script>
 </body>
 </html>

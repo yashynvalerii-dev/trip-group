@@ -64,10 +64,11 @@ export function measureText(s) {
   } catch {}
   return '';
 }
-export const SIZES = [10, 12, 14, 16, 20, 24, 28];
+export const SIZES = [10, 12, 14, 16, 20, 24, 28];   // older entries; any whole 1–28 px is allowed now
+export const clampSize = v => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(28, Math.max(1, n)) : 14; };
 export function normLabel(l = {}, color = '#212121') {
   l = l || {};
-  return { text: String(l.text || '').slice(0, 60), size: SIZES.includes(l.size) ? l.size : 14,
+  return { text: String(l.text || '').slice(0, 60), size: Number.isInteger(l.size) && l.size >= 1 && l.size <= 28 ? l.size : 14,
     color: /^#[0-9a-f]{6}$/.test(l.color || '') ? l.color : color,
     side: ['above', 'on', 'below'].includes(l.side) ? l.side : 'above', repeat: !!l.repeat, flip: !!l.flip,
     pos: ['center', 'above', 'below', 'right', 'left'].includes(l.pos) ? l.pos : 'center',
@@ -91,15 +92,30 @@ let c = null;                 // ctx from app.js
 let shapes = {};              // id → doc
 const layers = {};            // id → Leaflet layer
 let group = null;             // L.layerGroup holding the rendered shapes
-let style = null;             // current drawing style
+let style = null;             // style of the tool in use (draft until a shape is created)
+let styles = {};              // tool → last successfully used style (this user, this phone)
+let textLabel = null;         // last label look of the Text tool (size, colour, background, rotation)
+let curKind = 'line';         // tool whose style the style row shows
 let drawing = null;           // kind being drawn
 let editing = null;           // { id, mode: 'vertex'|'drag'|'rotate'|'cut' }
-const styleKey = () => 'tg.shapeStyle';
+const styleKey = () => `tg.shapeStyles.${c.user?.uid || 'anon'}`;
+function loadStyles() {
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem(styleKey()) || '{}'); } catch {}
+  let legacy = null; try { legacy = JSON.parse(localStorage.getItem('tg.shapeStyle') || 'null'); } catch {}
+  styles = {}; for (const k of KINDS) styles[k] = normStyle(o.styles?.[k] || legacy || {});
+  textLabel = o.textLabel ? normLabel(o.textLabel) : null;
+  curKind = KINDS.includes(o.cur) ? o.cur : 'line';
+  style = { ...styles[curKind] };
+}
+function saveStyles() { try { localStorage.setItem(styleKey(), JSON.stringify({ styles, textLabel, cur: curKind })); } catch {} }
+/** Remember the style a shape was really made / restyled with. */
+function rememberStyle(kind, st) { styles[kind] = normStyle(st); saveStyles(); }
 const $ = s => document.querySelector(s);
 
 export function init(ctx) {
   c = ctx;
-  try { style = normStyle(JSON.parse(localStorage.getItem(styleKey()) || '{}')); } catch { style = normStyle(); }
+  loadStyles();
   if (!c.map.pm) return;  // Geoman missing (CDN unreachable on first start) → shapes are view-only
   c.map.createPane('tgShapes').style.zIndex = 390;
   group = L.layerGroup().addTo(c.map);
@@ -216,6 +232,13 @@ function popupHtml(s) {
   if (own && s.kind !== 'text') h += `<div class="txt"><b>${esc(own)}</b></div>`;
   const ms = measureText(s); if (ms) h += `<div class="small">📏 ${esc(ms)}</div>`;
   h += `<div class="muted small">${esc(s.authorName)} · ${c.dateTime(s.t)}</div>`;
+  const ctr = centerOf(s);
+  if (ctr) {
+    const ll = `${ctr[0].toFixed(6)}, ${ctr[1].toFixed(6)}`;
+    h += `<div class="row wrap"><button class="btn small" data-copy="${ll}">📋 ${t('copyCoords')}</button>`
+      + `<a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${ctr[0].toFixed(6)},${ctr[1].toFixed(6)}">🗺 Google Maps</a>`
+      + (c.isOrganizer?.() ? `<button class="btn small" data-sa="area" data-sid="${esc(s.id)}">📥 ${t('areaAround')}</button>` : '') + `</div>`;
+  }
   if (can) {
     const b = (a, label) => `<button class="btn small" data-sa="${a}" data-sid="${esc(s.id)}">${label}</button>`;
     h += '<div class="row wrap">';
@@ -227,6 +250,17 @@ function popupHtml(s) {
     h += `<button class="btn small danger" data-sa="del" data-sid="${esc(s.id)}">🗑 ${t('deletePoint')}</button></div>`;
   }
   return h + '</div>';
+}
+/** One point for coordinates, Google Maps and an area order: the anchor of point shapes, the centre of the others. */
+export function centerOf(s) {
+  if (s.c && ['circle', 'cmarker', 'text', 'marker'].includes(s.kind)) return [s.c[0], s.c[1]];
+  const l = layers[s.id];
+  try { if (l?.getCenter && l._map) { const p = l.getCenter(); return [p.lat, p.lng]; } } catch {}
+  try {
+    const pts = []; const w = a => (typeof a[0] === 'number' ? pts.push(a) : a.forEach(w)); w(JSON.parse(s.geo).coordinates);
+    const lat = pts.map(p => p[1]), lng = pts.map(p => p[0]);
+    return [(Math.min(...lat) + Math.max(...lat)) / 2, (Math.min(...lng) + Math.max(...lng)) / 2];
+  } catch { return null; }
 }
 function onPopup(e) {
   const el = e.popup.getElement(); if (!el) return;
@@ -254,6 +288,7 @@ function startDraw(kind) {
   if (c.isBusy?.()) { c.toast(c.t('recBusy')); return; }
   stopAll();
   drawing = kind;
+  if (kind !== curKind) { curKind = kind; style = { ...styles[kind] }; saveStyles(); }
   const po = pathOptions(style);
   c.map.pm.enableDraw(GM[kind], { snappable: true, continueDrawing: false, pathOptions: { ...po, pane: 'tgShapes' },
     templineStyle: { color: style.color, weight: style.weight }, hintlineStyle: { color: style.color, dashArray: '4 6' },
@@ -271,10 +306,13 @@ async function onCreate(e) {
     const text = (prompt(c.t('shpTextAsk')) || '').trim().slice(0, 200);
     if (!text) return;
     f = { ...f, text };
+    if (textLabel) { const { text: _t, ...lb } = textLabel; f.label = lb; }   // the Text tool's last look
   }
   if (!f) { c.toast(c.t('shpTooBig')); return; }
   try {
-    const r = await c.cloud.addShape(c.group.id, c.user, { kind, authorName: c.myName(), style, ...f });
+    const used = { ...style };
+    const r = await c.cloud.addShape(c.group.id, c.user, { kind, authorName: c.myName(), style: used, ...f });
+    rememberStyle(kind, used);
     if (r === 'queued') c.toast(c.t('savedQueued'));
     c.dlog('shapeAdd', { kind, n: f.geo ? countVertices(JSON.parse(f.geo).coordinates) : 1, bytes: (f.geo || '').length });
   } catch (err) { c.toast(c.errText(err)); c.dlog('cloudErr', { where: 'shapeAdd', code: err?.code || null }); }
@@ -303,7 +341,9 @@ async function onCut(e) {
 
 // ---------- editing an existing shape ----------
 async function action(a, id) {
-  const s = shapes[id]; if (!s || !c.canManage(s)) return;
+  const s = shapes[id]; if (!s) return;
+  if (a === 'area') { const p = centerOf(s); if (p) c.startAreaOrder({ id: '', lat: p[0], lng: p[1], emoji: icon(s.kind), name: normLabel(s.label).text || s.text || c.t('shape_' + s.kind) }); return; }
+  if (!c.canManage(s)) return;
   if (a === 'del') { await del(id); return; }
   if (a === 'label') { openLabel(id); return; }
   if (a === 'style') { stopAll(); editing = { id, mode: 'style', style: normStyle(s.style) }; showBar(); paintBar(); return; }
@@ -333,7 +373,7 @@ async function finishEdit(save) {
   editing = null;
   if (save && s) {
     try {
-      if (ed.mode === 'style') await c.cloud.updateShape(c.group.id, c.user, ed.id, { style: ed.style });
+      if (ed.mode === 'style') { await c.cloud.updateShape(c.group.id, c.user, ed.id, { style: ed.style }); rememberStyle(s.kind, ed.style); }
       else {
         if (!f) c.toast(c.t('shpTooBig'));
         else await c.cloud.updateShape(c.group.id, c.user, ed.id, f);
@@ -357,11 +397,13 @@ export const isBusy = () => !!(drawing || editing);
 // ---------- bottom bar ----------
 export function open() { if (!available()) { c.toast(c.t('shpNoLib')); return; } c.closeOverlays(); showBar(); paintBar(); }
 function showBar() { $('#shape-bar').classList.remove('hidden'); }
+const MINI = 'tg.shapeBarMini';
+function setMini(on) { $('#shape-bar').classList.toggle('mini', on); try { localStorage.setItem(MINI, on ? '1' : ''); } catch {} }
 function hideBar() { stopAll(); $('#shape-bar').classList.add('hidden'); }
 function curStyle() { return editing?.mode === 'style' ? editing.style : style; }
 function setStyle(patch) {
   if (editing?.mode === 'style') { editing.style = normStyle({ ...editing.style, ...patch }); const l = layers[editing.id]; l?.setStyle?.(pathOptions(editing.style)); }
-  else { style = normStyle({ ...style, ...patch }); try { localStorage.setItem(styleKey(), JSON.stringify(style)); } catch {} }
+  else style = normStyle({ ...style, ...patch });   // draft: kept for the tool once a shape is made with it
   paintBar();
 }
 function bindBar() {
@@ -375,6 +417,15 @@ function bindBar() {
   };
   $('#sb-cancel').onclick = () => { if (drawing || editing) { if (editing) finishEdit(false); else stopAll(); paintBar(); } else hideBar(); };
   $('#sb-close').onclick = hideBar;
+  $('#sb-collapse').onclick = () => setMini(true);
+  $('#sbm-open').onclick = () => setMini(false);
+  $('#sbm-undo').onclick = () => $('#sb-undo').click();
+  $('#sbm-finish').onclick = () => $('#sb-finish').click();
+  $('#sbm-cancel').onclick = () => $('#sb-cancel').click();
+  try { setMini(localStorage.getItem(MINI) === '1'); } catch {}
+  // While an object's card is open, drawing panels step aside; they come back when it closes.
+  c.map.on('popupopen', () => document.querySelectorAll('#shape-bar, #img-bar').forEach(b => b.classList.add('away')));
+  c.map.on('popupclose', () => document.querySelectorAll('#shape-bar, #img-bar').forEach(b => b.classList.remove('away')));
   const sw = $('#sb-colors'); sw.innerHTML = '';
   for (const col of c.PALETTE) {
     const b = document.createElement('button'); b.className = 'sw'; b.style.background = col; b.dataset.c = col;
@@ -393,7 +444,10 @@ function paintBar() {
   $('#sb-undo').classList.toggle('hidden', !multi);
   $('#sb-finish').classList.toggle('hidden', !(multi || (editing && editing.mode !== 'cut')));
   $('#sb-info').textContent = drawing ? t('shpHint_' + drawing)
-    : editing ? t('shpMode_' + editing.mode) : t('shpPick');
+    : editing ? t('shpMode_' + editing.mode) : `${t('shpPick')} · ${t('shpStyleFor')}: ${t('shape_' + curKind)}`;
+  $('#sbm-undo').classList.toggle('hidden', !multi);
+  $('#sbm-finish').classList.toggle('hidden', !(multi || (editing && editing.mode !== 'cut')));
+  $('#sbm-info').textContent = drawing ? `${icon(drawing)} ${t('shape_' + drawing)}` : editing ? t('shpStyle') : t('shapes');
   $('#sb-style').classList.toggle('hidden', !!editing && editing.mode !== 'style');
   [...$('#sb-colors').children].forEach(b => b.classList.toggle('active', b.dataset.c === s.color));
   $('#sb-weight').value = String(s.weight); $('#sb-dash').value = s.dash; $('#sb-fill').value = String(s.fill);
@@ -408,8 +462,7 @@ function openLabel(id) {
   $('#sl-title').textContent = t(isText ? 'shpText' : 'shpLabel');
   $('#sl-text').value = isText ? (s.text || '') : labelDraft.text;
   $('#sl-text').maxLength = isText ? 200 : 60;
-  $('#sl-size').innerHTML = SIZES.map(v => `<option value="${v}">${v} px</option>`).join('');
-  $('#sl-size').value = String(labelDraft.size);
+  $('#sl-size').value = String(labelDraft.size); paintSize();
   $('#sl-line').classList.toggle('hidden', !isLine);
   $('#sl-area').classList.toggle('hidden', isLine || isText);
   $('#sl-rotrow').classList.toggle('hidden', !isText);
@@ -429,22 +482,32 @@ function openLabel(id) {
   $('#sl-msg').textContent = '';
   $('#dlg-shape').classList.remove('hidden');
 }
-function paintLabelColors() { [...$('#sl-colors').children].forEach(b => b.classList.toggle('active', b.dataset.c === labelDraft.color)); }
+function paintLabelColors() { [...$('#sl-colors').children].forEach(b => b.classList.toggle('active', b.dataset.c === labelDraft.color)); if ($('#sl-prev')) paintSize(); }
 async function saveLabel() {
   const s = shapes[labelId]; if (!s) return;
   const text = $('#sl-text').value.trim();
-  const label = normLabel({ ...labelDraft, text: s.kind === 'text' ? '' : text, size: +$('#sl-size').value, side: $('#sl-side').value,
+  const label = normLabel({ ...labelDraft, text: s.kind === 'text' ? '' : text, size: clampSize($('#sl-size').value), side: $('#sl-side').value,
     repeat: $('#sl-repeat').checked, flip: $('#sl-flip').checked, pos: $('#sl-pos').value, rot: +$('#sl-rot').value, look: $('#sl-look').value });
   delete label.text; if (s.kind !== 'text') label.text = text.slice(0, 60);
   const patch = { label, measure: $('#sl-measure').checked };
   if (s.kind === 'text') { if (!text) { $('#sl-msg').textContent = c.t('shpTextAsk'); return; } patch.text = text.slice(0, 200); }
   try {
     await c.cloud.updateShape(c.group.id, c.user, labelId, patch);
+    if (s.kind === 'text') { textLabel = normLabel(label); saveStyles(); }
     c.dlog('shapeLabel', { kind: s.kind, len: text.length, measure: patch.measure, repeat: label.repeat });
     $('#dlg-shape').classList.add('hidden');
   } catch (e) { $('#sl-msg').textContent = c.errText(e); }
 }
+function paintSize() {
+  const v = clampSize($('#sl-size').value);
+  const pv = $('#sl-prev'); pv.style.fontSize = `${v}px`; pv.style.color = labelDraft?.color || '#212121';
+  $('#sl-size').classList.toggle('bad', String(v) !== String($('#sl-size').value).trim());
+}
 export function bindLabelDialog() {
+  $('#sl-minus').onclick = () => { $('#sl-size').value = String(clampSize(+$('#sl-size').value - 1)); paintSize(); };
+  $('#sl-plus').onclick = () => { $('#sl-size').value = String(clampSize(+$('#sl-size').value + 1)); paintSize(); };
+  $('#sl-size').oninput = paintSize;
+  $('#sl-size').onchange = () => { $('#sl-size').value = String(clampSize($('#sl-size').value)); paintSize(); };
   $('#sl-save').onclick = saveLabel;
   $('#sl-cancel').onclick = () => $('#dlg-shape').classList.add('hidden');
   $('#sl-rot').oninput = e => { $('#sl-rotv').textContent = `${e.target.value}°`; };

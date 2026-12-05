@@ -13,7 +13,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.19.2';
+export const VERSION = '0.20.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -224,7 +224,8 @@ function openMap() {
   }));
   if (!routesReady) {
     routes.init(routesCtx());
-    shapes.init(Object.assign(routesCtx(), { lang: getLang, isBusy: () => routes.isDrawing() }));
+    shapes.init(Object.assign(routesCtx(), { lang: getLang, isBusy: () => routes.isDrawing(),
+      isOrganizer: () => group?.organizerUid === user.uid, startAreaOrder: p => offline.startOrder(p) }));
     $('#btn-shapes').onclick = () => shapes.open();
     images.init(Object.assign(routesCtx(), { startPick, parseCoords: parseCoordinateText, makeZip, loadZip: loadJSZip, refreshLayers: () => renderLayerList(),
       checkCustom, addCustomLayer, removeCustomLayer, hasCustomLayer: id => settings.customLayers.some(x => x.id === id),

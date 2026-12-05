@@ -165,3 +165,11 @@ textarea { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; border-
 .kmz-pop img { max-width: 100%; height: auto; border-radius: 6px; }
 .kmz-pop .kmz-desc { max-height: 50vh; overflow: auto; }
 .kmz-pop a { color: #1565c0; }
+#sb-mini { display: none; align-items: center; gap: 6px; }
+.shape-bar.mini { gap: 0; }
+.shape-bar.mini > *:not(#sb-mini) { display: none !important; }
+.shape-bar.mini #sb-mini { display: flex; }
+.shape-bar.away, #img-bar.away { display: none !important; }
+#sb-mini .hidden { display: none; }
+.sl-prev { font-weight: 700; min-width: 2em; text-align: center; text-shadow: 0 0 3px #fff; }
+#sl-size.bad { border-color: #e53935; }

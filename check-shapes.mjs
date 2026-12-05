@@ -39,3 +39,9 @@ console.log('check-shapes OK');
   assert.ok(kml.includes('<name>Зона Б</name>') && kml.includes('<color>ffe5881e</color>') && kml.includes('<fill>0</fill>'));
   console.log('check-shapes labels/KML OK');
 }
+{
+  const { clampSize, normLabel } = await import('./public/js/shapes.js');
+  assert.equal(clampSize(0), 1); assert.equal(clampSize(1), 1); assert.equal(clampSize(6.4), 6); assert.equal(clampSize(99), 28); assert.equal(clampSize('x'), 14);
+  assert.equal(normLabel({ size: 6 }).size, 6); assert.equal(normLabel({ size: 6.5 }).size, 14); assert.equal(normLabel({ size: 1 }).size, 1);
+  console.log('check-shapes sizes OK');
+}
