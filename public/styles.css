@@ -173,3 +173,8 @@ textarea { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; border-
 #sb-mini .hidden { display: none; }
 .sl-prev { font-weight: 700; min-width: 2em; text-align: center; text-shadow: 0 0 3px #fff; }
 #sl-size.bad { border-color: #e53935; }
+.mk, .pt { transform: scale(var(--mk-k, 1)); transform-origin: 50% 50%; }
+.mk .pin .emo { font-size: 20px; line-height: 1; }
+.mk .lbl i { font-style: italic; color: #455a64; }
+.ava.emo { display: inline-flex; align-items: center; justify-content: center; }
+#rng-scale { width: 100%; }

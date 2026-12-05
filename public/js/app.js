@@ -2,7 +2,7 @@ import { t, getLang, setLang, LANGS } from './i18n.js';
 import { distance, shouldSend, makeCode, isCode, trackSegments, isStale, ageMinutes, presence, fmtDuration, HEARTBEAT_MS, displayName, colorFor, deviceLabel } from './geo.js';
 import * as cloud from './cloud.js';
 import { createReporter } from './diag.js';
-import { compressPhoto } from './photo.js';
+import { compressPhoto, compressAvatar, iconScale } from './photo.js';
 import { parseCoordinateText } from './coords.js';
 import * as pm from './points-manager.js';
 import * as routes from './routes.js';
@@ -13,13 +13,13 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.20.0';
+export const VERSION = '0.21.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 // ---------- settings (per device) ----------
 const settings = (() => {
-  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true, recAlt: false, layer: 'osm', customLayers: [], overlays: [] };
+  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true, recAlt: false, scale: 30, prof: { ava: '', emoji: '', tag: '' }, layer: 'osm', customLayers: [], overlays: [] };
   try { return { ...d, ...JSON.parse(localStorage.getItem('tg.settings') || '{}') }; } catch { return d; }
 })();
 function saveSettings() { try { localStorage.setItem('tg.settings', JSON.stringify(settings)); } catch {} }
@@ -85,10 +85,30 @@ function memberColor(uid) { const c = members[uid]?.color; return validColor(c) 
 
 function avatarHtml(m, uid, size = 28) {
   const name = m?.name || '?';
+  if (m?.ava) return `<img class="ava" src="${esc(m.ava)}" alt="" style="width:${size}px;height:${size}px">`;
+  if (m?.emoji) return `<span class="ava emo" style="background:${validColor(m?.color) ? m.color : colorFor(uid)};width:${size}px;height:${size}px;font-size:${Math.round(size * 0.6)}px">${esc(m.emoji)}</span>`;
   if (m?.photo) return `<img class="ava" src="${encodeURI(m.photo)}" alt="" referrerpolicy="no-referrer" style="width:${size}px;height:${size}px">`;
   return `<span class="ava" style="background:${validColor(m?.color) ? m.color : colorFor(uid)};width:${size}px;height:${size}px">${esc(name[0]?.toUpperCase() || '?')}</span>`;
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- own look & icon scale ----------
+const hasProfile = () => !!(settings.profTouched || settings.prof?.ava || settings.prof?.emoji || settings.prof?.tag);
+function applyScale() {
+  document.documentElement.style.setProperty('--mk-k', iconScale(settings.scale).toFixed(3));
+  const v = $('#scale-val'); if (v) v.textContent = String(settings.scale);
+}
+function paintProfile() {
+  const p = settings.prof || {};
+  $('#prof-prev').innerHTML = avatarHtml({ ...members[user?.uid], name: members[user?.uid]?.name || '?', ...p, color: settings.color }, user?.uid || '', 40);
+  $('#prof-emoji').value = p.emoji || ''; $('#prof-tag').value = p.tag || '';
+}
+async function setProfile(patch) {
+  settings.prof = { ava: '', emoji: '', tag: '', ...settings.prof, ...patch }; settings.profTouched = true; saveSettings(); paintProfile();
+  dlog('profile', { ava: !!settings.prof.ava, emoji: !!settings.prof.emoji, tagLen: settings.prof.tag.length });
+  if (group) { try { await cloud.setMemberProfile(user, group.id, settings.prof); } catch (e) { toast(errText(e)); dlog('cloudErr', { where: 'profile', code: e?.code || null }); } }
+}
+applyScale();
 
 // ---------- profile ----------
 async function myDevice() {
@@ -171,6 +191,7 @@ async function enterGroup(code, alreadyJoined = false) {
     history.replaceState(null, '', `/?g=${code}`);
     openMap();
     if (validColor(settings.color)) cloud.setMemberColor(user, code, settings.color).catch(e => dlog('cloudErr', { where: 'color', code: e?.code || null }));
+    if (hasProfile()) cloud.setMemberProfile(user, code, settings.prof).catch(e => dlog('cloudErr', { where: 'profile', code: e?.code || null }));
   } catch (e) { await showHome(); $('#home-msg').textContent = errText(e); }
 }
 
@@ -306,8 +327,8 @@ function renderAll() {
     // marker
     if (m && p) {
       const pr = presence(p, now, staleMs), stale = pr.state === 'lost';
-      const label = esc(m.name) + presenceText(pr, ' · ');
-      const inner = m.photo ? `<img src="${encodeURI(m.photo)}" alt="" referrerpolicy="no-referrer">` : esc((m.name || '?')[0].toUpperCase());
+      const label = esc(m.name) + (m.tag ? ` <i>${esc(m.tag)}</i>` : '') + presenceText(pr, ' · ');
+      const inner = m.ava ? `<img src="${esc(m.ava)}" alt="">` : m.emoji ? `<span class="emo">${esc(m.emoji)}</span>` : m.photo ? `<img src="${encodeURI(m.photo)}" alt="" referrerpolicy="no-referrer">` : esc((m.name || '?')[0].toUpperCase());
       const html = `<div class="mk${uid === user.uid ? ' me' : ''}${stale ? ' stale' : ''}"><div class="pin" style="background:${memberColor(uid)}">${inner}</div><div class="lbl">${label}</div></div>`;
       const icon = L.divIcon({ html, className: '', iconSize: [36, 36], iconAnchor: [18, 18] });
       if (!markers[uid]) markers[uid] = L.marker([p.lat, p.lng], { icon }).addTo(map);
@@ -359,7 +380,7 @@ function renderMembers(now, staleMs) {
     const tags = [m.uid === group.organizerUid ? t('organizer') : '', m.uid === user.uid ? t('you') : ''].filter(Boolean).join(', ');
     const li = document.createElement('li');
     if (stale) li.className = 'li-stale';
-    li.innerHTML = `${avatarHtml(m, m.uid)}<span class="grow"><strong>${esc(m.name)}</strong>${tags ? ` <span class="muted small">(${tags})</span>` : ''}<br><span class="muted small">${esc(m.device || '')}</span></span><span class="muted small">${when}</span>`;
+    li.innerHTML = `${avatarHtml(m, m.uid)}<span class="grow"><strong>${esc(m.name)}</strong>${m.tag ? ` <i class="small">${esc(m.tag)}</i>` : ''}${tags ? ` <span class="muted small">(${tags})</span>` : ''}<br><span class="muted small">${esc(m.device || '')}</span></span><span class="muted small">${when}</span>`;
     if (p) li.onclick = () => { map.setView([p.lat, p.lng], Math.max(map.getZoom(), 16)); togglePanel(null); };
     ul.append(li);
   }
@@ -816,6 +837,20 @@ function setupMap() {
   mv.onchange = () => { settings.moveM = +mv.value; saveSettings(); };
   const st = $('#sel-stale'); st.value = String(settings.staleMin);
   st.onchange = () => { settings.staleMin = +st.value; saveSettings(); renderAll(); };
+  // icon scale (this phone only)
+  const rs = $('#rng-scale'); rs.value = String(settings.scale);
+  rs.oninput = () => { settings.scale = +rs.value; applyScale(); };
+  rs.onchange = () => { saveSettings(); dlog('scale', { v: settings.scale }); };
+  // my profile (seen by the group)
+  paintProfile();
+  $('#prof-emoji').onchange = () => { const e = $('#prof-emoji').value.trim().slice(0, 8); setProfile({ emoji: e, ava: e ? '' : settings.prof.ava }); };
+  $('#prof-tag').onchange = () => setProfile({ tag: $('#prof-tag').value.trim().slice(0, 30) });
+  $('#prof-photo').onclick = () => $('#in-prof-photo').click();
+  $('#in-prof-photo').onchange = async e => {
+    const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
+    try { setProfile({ ava: await compressAvatar(f), emoji: '' }); } catch (er) { toast(t('photoError')); dlog('photoErr', { where: 'ava', msg: String(er?.message || er).slice(0, 200) }); }
+  };
+  $('#prof-reset').onclick = () => setProfile({ ava: '', emoji: '', tag: '' });
   // track appearance
   const sw = $('#track-colors'); sw.innerHTML = '';
   const choices = [null, ...PALETTE];

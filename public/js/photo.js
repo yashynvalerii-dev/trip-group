@@ -26,6 +26,20 @@ function draw(src, max) {
 }
 const toBlob = (c, q) => new Promise(r => c.toBlob(r, 'image/jpeg', q));
 
+export const AVA_SIZE = 96, AVA_MAX_CHARS = 16000;   // rules limit 24000
+/** Profile picture: centre square, 96 px JPEG data URL. */
+export async function compressAvatar(file) {
+  const src = await loadBitmap(file);
+  const s = Math.min(src.width, src.height);
+  const c = document.createElement('canvas'); c.width = c.height = AVA_SIZE;
+  c.getContext('2d').drawImage(src, (src.width - s) / 2, (src.height - s) / 2, s, s, 0, 0, AVA_SIZE, AVA_SIZE);
+  src.close?.();
+  for (const q of [0.75, 0.6, 0.45, 0.3]) { const u = c.toDataURL('image/jpeg', q); if (u.length <= AVA_MAX_CHARS) return u; }
+  throw new Error('photo too large');
+}
+/** Slider 1–100 → icon scale: 30 is today's size, 1 ≈ 0.4×, 100 = 3×. */
+export const iconScale = v => { v = Math.min(100, Math.max(1, Math.round(+v || 30))); return v <= 30 ? 0.4 + 0.6 * (v - 1) / 29 : 1 + 2 * (v - 30) / 70; };
+
 /** → { full: Uint8Array, thumb: dataURL, w, h } */
 export async function compressPhoto(file) {
   const src = await loadBitmap(file);

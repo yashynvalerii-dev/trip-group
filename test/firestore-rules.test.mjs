@@ -30,6 +30,12 @@ await assertSucceeds(getDocs(collection(a2, 'groups', G, 'members')));
 await assertSucceeds(updateDoc(doc(a2, 'groups', G, 'members', 'U2'), { color: '#1e88e5' }));
 await assertSucceeds(updateDoc(doc(a2, 'groups', G, 'members', 'U2'), { color: null }));
 await assertFails(updateDoc(doc(a2, 'groups', G, 'members', 'U2'), { color: 'red; x' }));
+await assertSucceeds(updateDoc(doc(a2, 'groups', G, 'members', 'U2'), { ava: 'data:image/jpeg;base64,/9j/AAA=', emoji: null, tag: 'фотограф' }));
+await assertSucceeds(updateDoc(doc(a2, 'groups', G, 'members', 'U2'), { ava: null, emoji: '🦊', tag: null }));
+await assertFails(updateDoc(doc(a2, 'groups', G, 'members', 'U2'), { ava: 'https://evil.example/x.png' }));
+await assertFails(updateDoc(doc(a2, 'groups', G, 'members', 'U2'), { ava: 'data:image/jpeg;base64,' + 'A'.repeat(24001) }));
+await assertFails(updateDoc(doc(a2, 'groups', G, 'members', 'U2'), { tag: 'x'.repeat(31) }));
+await assertFails(updateDoc(doc(org, 'groups', G, 'members', 'U2'), { tag: 'not mine' }));
 await assertFails(updateDoc(doc(a2, 'groups', G, 'members', 'U1'), { color: '#000000' }));   // not own
 await assertFails(setDoc(doc(a3, 'groups', 'ZZZZZZZZ', 'members', 'U3'), m('x')));      // group must exist
 await assertFails(updateDoc(doc(a2, 'groups', G), { name: 'mine' }));                   // not organizer

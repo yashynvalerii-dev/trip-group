@@ -31,7 +31,14 @@ service cloud.firestore {
         allow read: if signedIn() && isMember(gid);
         allow create, update: if signedIn() && request.auth.uid == uid
           && exists(/databases/$(database)/documents/groups/$(gid))
-          && request.resource.data.keys().hasOnly(['name', 'photo', 'provider', 'device', 'joinedAt', 'color'])
+          && request.resource.data.keys().hasOnly(['name', 'photo', 'provider', 'device', 'joinedAt', 'color', 'ava', 'emoji', 'tag'])
+          && (!('ava' in request.resource.data) || request.resource.data.ava == null
+              || (request.resource.data.ava is string && request.resource.data.ava.size() <= 24000
+                  && request.resource.data.ava.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')))
+          && (!('emoji' in request.resource.data) || request.resource.data.emoji == null
+              || (request.resource.data.emoji is string && request.resource.data.emoji.size() <= 16))
+          && (!('tag' in request.resource.data) || request.resource.data.tag == null
+              || (request.resource.data.tag is string && request.resource.data.tag.size() <= 30))
           && (!('color' in request.resource.data) || request.resource.data.color == null
               || (request.resource.data.color is string && request.resource.data.color.matches('^#[0-9a-f]{6}$')))
           && request.resource.data.name is string && request.resource.data.name.size() <= 24

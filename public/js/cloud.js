@@ -108,6 +108,13 @@ export async function setMemberColor(user, code, color) {
   await queued(updateDoc(doc(fb.db, 'groups', code, 'members', user.uid), { color: color || null }), 'color');
 }
 
+/** Own look on the map (null = as by default), visible to the whole group. */
+export async function setMemberProfile(user, code, p) {
+  const { doc, updateDoc } = fb.m;
+  await queued(updateDoc(doc(fb.db, 'groups', code, 'members', user.uid),
+    { ava: p?.ava || null, emoji: p?.emoji || null, tag: (p?.tag || '').trim().slice(0, 30) || null }), 'profile');
+}
+
 export async function leaveGroup(user, code) {
   const { doc, deleteDoc } = fb.m;
   await fb.m.rtSet(fb.m.rtRef(fb.rtdb, `pos/${code}/${user.uid}`), null);
