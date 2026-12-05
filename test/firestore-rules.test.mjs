@@ -117,14 +117,15 @@ await assertFails(setDoc(doc(a2, 'groups', G, 'folders', 'F4'), fo('U2', { paren
 await assertFails(setDoc(doc(a2, 'groups', G, 'folders', 'F5'), fo('U2', { parent: 'F1', depth: 3 })));      // depth must match parent
 await assertFails(setDoc(doc(a2, 'groups', G, 'folders', 'F6'), fo('U3')));                                  // own uid only
 await assertFails(setDoc(doc(a2, 'groups', G, 'folders', 'F7'), fo('U2', { name: '' })));
-await assertFails(updateDoc(doc(a2, 'groups', G, 'folders', 'F1'), { name: 'чужая', editedBy: 'U2', editedAt: 1 })); // not author
-await assertSucceeds(updateDoc(doc(org, 'groups', G, 'folders', 'F1'), { name: 'Поход 1', editedBy: 'U1', editedAt: 1 }));  // organizer
+await assertFails(updateDoc(doc(org, 'groups', G, 'folders', 'F1'), { name: 'чужая', editedBy: 'U1', editedAt: 1 })); // neither author nor organizer (U2 is organizer now)
+await assertSucceeds(updateDoc(doc(a2, 'groups', G, 'folders', 'F1'), { name: 'Поход 1', editedBy: 'U2', editedAt: 1 }));  // organizer
 await assertFails(updateDoc(doc(a3, 'groups', G, 'folders', 'F1'), { parent: 'F2', editedBy: 'U3', editedAt: 2 })); // no moving
 await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { folder: 'F1', editedBy: 'U3', editedAt: 5 }));
 await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { folder: null, editedBy: 'U3', editedAt: 6 }));
 await assertFails(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { folder: 7, editedBy: 'U3', editedAt: 7 }));
-await assertFails(deleteDoc(doc(a2, 'groups', G, 'folders', 'F2')));
-await assertSucceeds(deleteDoc(doc(org, 'groups', G, 'folders', 'F3')));
+await assertFails(deleteDoc(doc(org, 'groups', G, 'folders', 'F2')));
+await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'folders', 'F3')));
+await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'folders', 'F2')));
 await assertSucceeds(setDoc(doc(a3, 'groups', G, 'routes', 'R2'), rt('U3', { kind: 'rec', dur: 60000 })));
 await assertFails(setDoc(doc(a3, 'groups', G, 'routes', 'R3'), rt('U3', { pts: [{ lat: 1, lng: 1 }] })));     // ≥ 2 points
 await assertFails(setDoc(doc(a3, 'groups', G, 'routes', 'R4'), rt('U3', { color: 'red' })));
