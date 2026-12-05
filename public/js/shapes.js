@@ -157,17 +157,20 @@ function dropLayer(id) {
 }
 
 // ---------- rendering ----------
+/** Icon & label size factor from the settings slider (this phone only). */
+const K = () => { const k = +c?.scale?.(); return Number.isFinite(k) && k > 0 ? k : 1; };
+const px = v => Math.round(v * K() * 10) / 10;
 function makeLayer(s, manage) {
   const ign = { pmIgnore: !manage };
   const po = { ...pathOptions(s.style), ...ign, pane: 'tgShapes' };
   try {
     if (s.kind === 'circle') return L.circle(s.c, { ...po, radius: s.r });
-    if (s.kind === 'cmarker') return L.circleMarker(s.c, { ...po, radius: s.r || 10 });
+    if (s.kind === 'cmarker') return L.circleMarker(s.c, { ...po, radius: px(s.r || 10) });
     if (s.kind === 'marker') return L.marker(s.c, ign);
     if (s.kind === 'text') {
       const st = normStyle(s.style), lb = normLabel(s.label, st.color);
       return L.marker(s.c, { ...ign, icon: L.divIcon({ className: 'shp-text-ic', iconSize: null,
-        html: `<div class="shp-text ${lb.look || 'halo'}" style="color:${lb.color};font-size:${lb.size}px;transform:translate(-50%,-50%) rotate(${lb.rot}deg)">${c.esc(s.text || '')}</div>` }) });
+        html: `<div class="shp-text ${lb.look || 'halo'}" style="color:${lb.color};font-size:${px(lb.size)}px;transform:translate(-50%,-50%) rotate(${lb.rot}deg)">${c.esc(s.text || '')}</div>` }) });
     }
     const g = JSON.parse(s.geo);
     const ll = toLatLngs(g.coordinates);
@@ -182,7 +185,7 @@ export function render() {
   for (const id of Object.keys(layers)) if ((!shapes[id] || hidden.has(id)) && editing?.id !== id) dropLayer(id);
   for (const s of Object.values(shapes)) {
     if (editing?.id === s.id || hidden.has(s.id)) continue;   // keep the layer the user is editing
-    const key = JSON.stringify([s.geo, s.c, s.r, s.text, s.style, s.label, s.measure, c.canManage(s)]);
+    const key = JSON.stringify([s.geo, s.c, s.r, s.text, s.style, s.label, s.measure, c.canManage(s), K()]);
     if (layers[s.id]?._tgKey === key) continue;
     dropLayer(s.id);
     const l = makeLayer(s, c.canManage(s));
@@ -208,19 +211,20 @@ function applyLabel(l, s) {
   const txt = labelText(s); if (!txt || s.kind === 'text') return;
   const st = normStyle(s.style), lb = normLabel(s.label);
   const look = lb.look || (s.kind === 'line' ? 'halo' : 'box');
+  const sz = px(lb.size);
   if (s.kind === 'line' && l.setText) {
-    const dy = { above: -Math.round(st.weight / 2 + 4), on: Math.round(lb.size * 0.35), below: Math.round(st.weight / 2 + lb.size) }[lb.side];
+    const dy = { above: -Math.round(st.weight / 2 + 4), on: Math.round(sz * 0.35), below: Math.round(st.weight / 2 + sz) }[lb.side];
     l.setText(lb.repeat ? txt + '\u00a0'.repeat(8) : txt, { repeat: lb.repeat, center: !lb.repeat, offset: dy, orientation: lb.flip ? 'flip' : 0,
-      attributes: { fill: lb.color, 'font-size': lb.size, 'font-weight': 700, stroke: '#fff', 'stroke-width': look === 'box' ? lb.size * 0.7 : 3,
+      attributes: { fill: lb.color, 'font-size': sz, 'font-weight': 700, stroke: '#fff', 'stroke-width': look === 'box' ? sz * 0.7 : 3,
         'stroke-linejoin': 'round', 'paint-order': 'stroke', 'pointer-events': 'none' } });
     return;
   }
-  let direction = 'center', offset = [0, { center: 0, above: -lb.size * 1.6, below: lb.size * 1.6 }[lb.pos] || 0];
+  let direction = 'center', offset = [0, { center: 0, above: -sz * 1.6, below: sz * 1.6 }[lb.pos] || 0];
   if (s.kind === 'marker') {
     // Default Leaflet pin: 25×41, tip at the point, tooltip anchor (16, −28) — offsets put the text right next to the pin.
     [direction, offset] = { above: ['top', [-16, -15]], below: ['bottom', [-16, 30]], right: ['right', [-1, 0]], left: ['left', [-30, 0]] }[lb.pos === 'center' ? 'above' : lb.pos] || ['top', [-16, -15]];
   }
-  l.bindTooltip(`<span style="color:${lb.color};font-size:${lb.size}px">${c.esc(txt)}</span>`,
+  l.bindTooltip(`<span style="color:${lb.color};font-size:${sz}px">${c.esc(txt)}</span>`,
     { permanent: true, direction, offset, className: `shp-lbl ${look}`, interactive: false });
 }
 function popupHtml(s) {

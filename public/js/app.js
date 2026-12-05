@@ -13,7 +13,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.21.1';
+export const VERSION = '0.21.2';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -97,6 +97,7 @@ const hasProfile = () => !!(settings.profTouched || settings.prof?.ava || settin
 function applyScale() {
   document.documentElement.style.setProperty('--mk-k', iconScale(settings.scale).toFixed(3));
   const v = $('#scale-val'); if (v) v.textContent = String(settings.scale);
+  clearTimeout(applyScale.t); applyScale.t = setTimeout(() => { try { shapes.render(); } catch {} }, 150);   // drawn shapes: labels, text, circle markers
 }
 function paintProfile() {
   const p = settings.prof || {};
@@ -246,7 +247,7 @@ function openMap() {
   if (!routesReady) {
     routes.init(routesCtx());
     shapes.init(Object.assign(routesCtx(), { lang: getLang, isBusy: () => routes.isDrawing(),
-      isOrganizer: () => group?.organizerUid === user.uid, startAreaOrder: p => offline.startOrder(p) }));
+      isOrganizer: () => group?.organizerUid === user.uid, scale: () => iconScale(settings.scale), startAreaOrder: p => offline.startOrder(p) }));
     $('#btn-shapes').onclick = () => shapes.open();
     images.init(Object.assign(routesCtx(), { startPick, parseCoords: parseCoordinateText, makeZip, loadZip: loadJSZip, refreshLayers: () => renderLayerList(),
       checkCustom, addCustomLayer, removeCustomLayer, hasCustomLayer: id => settings.customLayers.some(x => x.id === id),
