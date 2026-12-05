@@ -108,7 +108,24 @@ await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { style: { 
 await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'shapes', 'S2')));
 await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { label: { text: 'Тропа', size: 14 }, measure: true, editedBy: 'U3', editedAt: 3 }));
 await assertFails(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { measure: 'yes', editedBy: 'U3', editedAt: 4 }));
-// comments
+// alerts
+const al = (uid, o = {}) => ({ type: 'danger', text: 'Обвал', lat: 50, lng: 11, authorUid: uid, authorName: 'x', t: Date.now(), active: true, seen: {}, ...o });
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'alerts', 'A1'), al('U3')));
+await assertFails(setDoc(doc(a3, 'groups', G, 'alerts', 'A2'), al('U3', { type: 'sos' })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'alerts', 'A3'), al('U3', { text: 'x'.repeat(101) })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'alerts', 'A4'), al('U3', { seen: { U2: 1 } })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'alerts', 'A5'), al('U2')));
+await assertSucceeds(updateDoc(doc(a2, 'groups', G, 'alerts', 'A1'), { 'seen.U2': 5 }));                 // own mark
+await assertFails(updateDoc(doc(a2, 'groups', G, 'alerts', 'A1'), { 'seen.U3': 5 }));                    // not someone else's
+await assertFails(updateDoc(doc(a2, 'groups', G, 'alerts', 'A1'), { text: 'другое' }));
+await assertSucceeds(setDoc(doc(a2, 'groups', G, 'alerts', 'A6'), al('U2')));
+await assertFails(updateDoc(doc(a3, 'groups', G, 'alerts', 'A6'), { active: false, endedBy: 'U3', endedAt: 1 }));   // not author/organizer
+await assertFails(deleteDoc(doc(a3, 'groups', G, 'alerts', 'A6')));                                               // active, fresh
+await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'alerts', 'A1'), { active: false, endedBy: 'U3', endedAt: 1 }));   // author ends
+await assertFails(updateDoc(doc(a3, 'groups', G, 'alerts', 'A1'), { active: true, endedBy: 'U3', endedAt: 2 }));
+await assertSucceeds(updateDoc(doc(a2, 'groups', G, 'alerts', 'A6'), { active: false, endedBy: 'U2', endedAt: 1 }));   // organizer
+await env.withSecurityRulesDisabled(async x => { await setDoc(doc(x.firestore(), 'groups', G, 'alerts', 'A7'), al('U2', { active: false, t: Date.now() - 90000000 })); });
+await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'alerts', 'A7')));                                            // ended > 24 h: anyone cleans
 const cm = (uid, o = {}) => ({ col: 'shapes', oid: 'S1', authorUid: uid, authorName: 'x', text: 'Тут родник', t: 1, ...o });
 await assertSucceeds(setDoc(doc(a3, 'groups', G, 'comments', 'C1'), cm('U3')));
 await assertSucceeds(setDoc(doc(a2, 'groups', G, 'comments', 'C2'), cm('U2')));

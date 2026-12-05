@@ -11,11 +11,12 @@ import * as offline from './offline.js';
 import * as shapes from './shapes.js';
 import * as folders from './folders.js';
 import * as comments from './comments.js';
+import * as alerts from './alerts.js';
 import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.23.0';
+export const VERSION = '0.24.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -218,6 +219,7 @@ function openMap() {
         catch { prompt(t('copyCoords'), txt); }
         dlog('coordsCopy');
       };
+      alerts.onPopup(e.popup.getElement());
       const cmb = e.popup.getElement()?.querySelector('[data-cm]');
       if (cmb) cmb.onclick = () => {
         const [col, id] = cmb.dataset.cm.split('/');
@@ -280,6 +282,7 @@ function openMap() {
   unsub.push(cloud.watchHiddenMaps(group.id, set => images.setHidden(set)));
   unsub.push(cloud.watchMapsUsage(u => images.setUsage(u)));
   folders.setGroup(group.id); comments.setGroup();
+  unsub.push(cloud.watchAlerts(group.id, list => alerts.setAlerts(list)));
   unsub.push(cloud.watchComments(group.id, list => { comments.setComments(list); renderPoints(); pm.refresh(); }));
   unsub.push(cloud.watchFolders(group.id, list => { folders.setFolders(list); refreshMapObjects(); pm.refresh(); }));
   unsub.push(cloud.watchShapes(group.id, (list, pending) => { pendShapes = pending; renderStatus(); shapes.setShapes(list); pm.refresh(); }));
@@ -298,6 +301,7 @@ function openMap() {
 function closeGroup(reason = 'close') {
   if (group) reporter?.stop(reason);
   unsub.forEach(u => { try { u(); } catch {} }); unsub = [];
+  alerts.clear();
   Object.values(trackUnsub).forEach(u => { try { u(); } catch {} }); trackUnsub = {};
   stopGps(); releaseWake();
   members = {}; positions = {}; tracks = {};
@@ -468,8 +472,9 @@ function openPointDialog(where, pointId = null) {
       if (!myFix || myFix.acc > settings.maxAccM) { where = { src: 'none' }; }
       else where = { lat: myFix.lat, lng: myFix.lng, src: 'gps' };
     }
-    pointDraft = { mode: 'new', ...where, emoji: pointDraft?.mode === 'new' ? pointDraft.emoji : PRESET[0], keep: [] };
-    $('#in-ptext').value = ''; $('#in-pname').value = ''; $('#in-emoji').value = '';
+    const { name: preName = '', text: preText = '', emoji: preEmoji = '', ...pos } = where;   // an alert turned into a point brings these
+    pointDraft = { mode: 'new', ...pos, emoji: preEmoji || (pointDraft?.mode === 'new' ? pointDraft.emoji : PRESET[0]), keep: [] };
+    $('#in-ptext').value = preText; $('#in-pname').value = preName; $('#in-emoji').value = preEmoji && !PRESET.includes(preEmoji) ? preEmoji : '';
   }
   draftPhotos = []; $('#pt-msg').textContent = ''; $('#in-coords').value = ''; $('#in-coords').classList.remove('ok');
   $('#pt-title').textContent = t(p ? 'editPoint' : 'newPoint');
@@ -790,6 +795,11 @@ function setupMap() {
   $$('[data-close]').forEach(b => b.onclick = () => b.closest('.panel, .modal').classList.add('hidden'));
   $('#btn-point').onclick = () => openPointDialog(null);
   $('#btn-pm').onclick = () => { togglePanel(null); pm.open(); };
+  alerts.init({ get map() { return map; }, get user() { return user; }, get group() { return group; }, t, esc, toast, errText, dlog, cloud, dateTime, distance,
+    isOrganizer: () => group?.organizerUid === user.uid, myFix: () => (myFix && myFix.acc <= settings.maxAccM ? myFix : null),
+    memberName: uid => members[uid]?.name || '', memberCount: () => Object.keys(members).length,
+    myName: () => members[user.uid]?.name || displayName({ email: user.email, nick: localStorage.getItem('tg.nick') || '' }),
+    startPick, openPointDialog, closeOverlays: () => { $('#pm').classList.add('hidden'); togglePanel(null); map?.closePopup(); } });
   comments.init({ get user() { return user; }, get group() { return group; }, t, esc, toast, errText, dlog, cloud, dateTime,
     isOrganizer: () => group?.organizerUid === user.uid,
     myName: () => members[user.uid]?.name || displayName({ email: user.email, nick: localStorage.getItem('tg.nick') || '' }),

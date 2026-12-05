@@ -404,6 +404,29 @@ export function watchShapes(code, cb) {
     s => cb(s.docs.map(d => ({ id: d.id, ...d.data() })), s.docs.filter(d => d.metadata.hasPendingWrites).length), e => warn('shapes', e));
 }
 
+// ---------- attention alerts ----------
+export function watchAlerts(code, cb) {
+  const { collection, onSnapshot } = fb.m;
+  return onSnapshot(collection(fb.db, 'groups', code, 'alerts'), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => warn('alerts', e));
+}
+export function addAlert(code, user, a) {
+  const { collection, doc, setDoc, fsServerTimestamp } = fb.m;
+  return queued(setDoc(doc(collection(fb.db, 'groups', code, 'alerts')), { type: a.type, text: (a.text || '').slice(0, 100), lat: round(a.lat), lng: round(a.lng),
+    authorUid: user.uid, authorName: a.authorName.slice(0, 24), t: Date.now(), createdAt: fsServerTimestamp(), active: true, seen: {} }), 'alertAdd');
+}
+export function endAlert(code, user, id) {
+  const { doc, updateDoc, fsServerTimestamp } = fb.m;
+  return queued(updateDoc(doc(fb.db, 'groups', code, 'alerts', id), { active: false, endedBy: user.uid, endedAt: fsServerTimestamp() }), 'alertEnd');
+}
+export function seeAlert(code, user, id) {
+  const { doc, updateDoc } = fb.m;
+  return queued(updateDoc(doc(fb.db, 'groups', code, 'alerts', id), { [`seen.${user.uid}`]: Date.now() }), 'alertSeen');
+}
+export function deleteAlert(code, id) {
+  const { doc, deleteDoc } = fb.m;
+  return queued(deleteDoc(doc(fb.db, 'groups', code, 'alerts', id)), 'alertDel');
+}
+
 // ---------- comments ----------
 export function watchComments(code, cb) {
   const { collection, onSnapshot } = fb.m;

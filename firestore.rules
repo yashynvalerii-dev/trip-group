@@ -100,6 +100,32 @@ service cloud.firestore {
         allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid);
       }
 
+      // "Attention" alerts: any member sends; author or organizer ends; every member may add only their own "seen" mark;
+      // ended alerts older than a day may be removed by any member.
+      match /alerts/{aid} {
+        allow read: if signedIn() && isMember(gid);
+        allow create: if signedIn() && isMember(gid)
+          && request.resource.data.keys().hasOnly(['type', 'text', 'lat', 'lng', 'authorUid', 'authorName', 't', 'createdAt', 'active', 'seen'])
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.type in ['danger', 'look', 'stop', 'gather']
+          && request.resource.data.text is string && request.resource.data.text.size() <= 100
+          && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+          && request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
+          && request.resource.data.authorName is string && request.resource.data.authorName.size() <= 24
+          && request.resource.data.t is int && request.resource.data.active == true
+          && request.resource.data.seen is map && request.resource.data.seen.size() == 0;
+        allow update: if signedIn() && isMember(gid) && (
+          ((resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active', 'endedBy', 'endedAt'])
+            && request.resource.data.active == false && request.resource.data.endedBy == request.auth.uid)
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen'])
+            && request.resource.data.seen.diff(resource.data.seen).affectedKeys().hasOnly([request.auth.uid])
+            && request.resource.data.seen[request.auth.uid] is int));
+        allow delete: if signedIn() && isMember(gid) && (resource.data.authorUid == request.auth.uid
+          || groupData(gid).organizerUid == request.auth.uid
+          || (resource.data.active == false && resource.data.t < request.time.toMillis() - 86400000));
+      }
+
       // Comments on points, routes and shapes: any member writes; author edits; author or organizer deletes;
       // once the object itself is gone, any member may clean its comments up.
       match /comments/{cid} {
