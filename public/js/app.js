@@ -1,5 +1,5 @@
 import { t, getLang, setLang, LANGS } from './i18n.js';
-import { distance, shouldSend, makeCode, isCode, trackSegments, isStale, ageMinutes, presence, HEARTBEAT_MS, displayName, colorFor, deviceLabel } from './geo.js';
+import { distance, shouldSend, makeCode, isCode, trackSegments, isStale, ageMinutes, presence, fmtDuration, HEARTBEAT_MS, displayName, colorFor, deviceLabel } from './geo.js';
 import * as cloud from './cloud.js';
 import { createReporter } from './diag.js';
 import { compressPhoto } from './photo.js';
@@ -13,7 +13,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.19.1';
+export const VERSION = '0.19.2';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -333,9 +333,10 @@ function renderAll() {
   renderStatus();
 }
 
+const durUnits = () => ({ lt1: t('durLt1'), min: t('minShort'), h: t('durH'), d: t('durD'), mo: t('durMo'), y: t('durY') });
 function presenceText(pr, sep = '') {
-  if (pr.state === 'still') return `${sep}${t('standing')} ${pr.min} ${t('minShort')}`;
-  if (pr.state === 'lost') return `${sep}${t('noLink')} ${pr.min} ${t('minShort')}`;
+  if (pr.state === 'still') return `${sep}${t('standing')} ${fmtDuration(pr.min, durUnits())}`;
+  if (pr.state === 'lost') return `${sep}${t('noLink')} ${fmtDuration(pr.min, durUnits())}`;
   return '';
 }
 // Standing still sends no positions; every 2 min tell the group "I'm here" (only while the app is open).
@@ -396,7 +397,7 @@ function renderPoints() {
     // Own name shown from zoom 15 (CSS class on the map), otherwise the usual "nick · time" label.
     const clip = p.media?.length ? ' 📎' : '';
     const label = `<span class="la">${esc(p.authorName)} · ${hhmm(p.t)}${clip}</span>` + (p.name ? `<span class="ln">${esc(p.name)}${clip}</span>` : '');
-    const icon = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30],
+    const icon = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14],
       html: `<div class="pt${p.name ? ' named' : ''}"><div class="em">${esc(p.emoji)}</div><div class="lbl">${label}</div></div>` });
     const canDel = canManage(p);
     const pop = `<div class="pt-pop"><div class="em">${esc(p.emoji)}</div>${p.name ? `<div class="pt-name">${esc(p.name)}</div>` : ''}${p.text ? `<div class="txt">${esc(p.text)}</div>` : ''}`

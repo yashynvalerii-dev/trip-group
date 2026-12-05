@@ -128,7 +128,8 @@ async function doRefresh() {
   for (const it of items) {
     if (!it.on || shown[it.id] || edit?.id === it.id) continue;
     if (isKmz(it)) {
-      const l = kmz.makeLayer(it, { tileUrl: i => tileUrl(it.id, i), features: await loadFeatures(it.id), opacity: it.opacity ?? 1,
+      const feats = await loadFeatures(it.id);
+      const l = kmz.makeLayer(it, { tileUrl: i => tileUrl(it.id, i), features: feats, icons: await iconUrls(it.id, feats), opacity: it.opacity ?? 1,
         pane: it.role === 'base' ? 'imgBase' : 'imgOver' });
       l.addTo(c.map); shown[it.id] = l; continue;
     }
@@ -159,6 +160,15 @@ async function tileUrl(id, i) {
   try { const r = await (await caches.open(CACHE)).match(`/tg-img/${k}`); if (!r) return null; urls[k] = URL.createObjectURL(await r.blob()); return urls[k]; }
   catch { return null; }
 }
+async function iconUrls(id, feats) {
+  const out = {}, cache = await caches.open(CACHE);
+  for (const p of new Set(feats.map(f => f.properties?._iconPath).filter(Boolean))) {
+    const k = `${id}/i/${p}`;
+    if (!urls[k]) { const r = await cache.match(`/tg-img/${id}/i/${encodeURIComponent(p)}`); if (r) urls[k] = URL.createObjectURL(await r.blob()); }
+    if (urls[k]) out[p] = urls[k];
+  }
+  return out;
+}
 async function loadFeatures(id) {
   try { const r = await (await caches.open(CACHE)).match(`/tg-img/${id}/geo`); return r ? (await r.json()).features || [] : []; } catch { return []; }
 }
@@ -174,13 +184,14 @@ async function importKmz(file, extra = {}) {
   c.toast(c.t('working'));
   try {
     const pkg = await kmz.readPackage(file, async b => (await c.loadZip()).loadAsync(b));
-    if (!pkg.rasters.length && !pkg.features.length) throw new Error(c.t('kmzEmpty'));
+    if (!pkg.rasters.length && !pkg.features.length) throw new Error(c.t(pkg.remote ? 'kmzRemoteOnly' : 'kmzEmpty'));
     const id = extra.id || ('k' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4));
     const cache = await caches.open(CACHE);
     const mime = /\.kml$/i.test(file.name || '') ? KML_MIME : KMZ_MIME;
     await cache.put(`/tg-img/${id}`, new Response(file, { headers: { 'Content-Type': mime } }));
     for (const [i, r] of pkg.rasters.entries()) await cache.put(`/tg-img/${id}/t/${i}`, new Response(r.blob, { headers: { 'Content-Type': r.mime } }));
     if (pkg.features.length) await cache.put(`/tg-img/${id}/geo`, new Response(JSON.stringify({ type: 'FeatureCollection', features: pkg.features })));
+    for (const [p, b] of pkg.icons) if (b) await cache.put(`/tg-img/${id}/i/${encodeURIComponent(p)}`, new Response(b, { headers: { 'Content-Type': b.type } }));
     const b = kmz.boundsOf(pkg);
     const corners = b ? [[b[1][0], b[0][1]], [b[1][0], b[1][1]], [b[0][0], b[0][1]], [b[0][0], b[1][1]]] : [[0, 0], [0, 0], [0, 0], [0, 0]];
     put({ id, kind: 'kmz', name: (extra.name || pkg.name || (file.name || 'KMZ').replace(/\.km[lz]$/i, '')).slice(0, 60), size: file.size, mime,

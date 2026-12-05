@@ -73,3 +73,12 @@ console.log('check-geo OK');
   assert.deepEqual(presence({ t: now - 9 * M }, now), { state: 'lost', min: 9 });   // old client without hb
   console.log('check-geo presence OK');
 }
+{
+  const { fmtDuration } = await import('./public/js/geo.js');
+  const u = { lt1: '<1', min: 'мин', h: 'ч', d: 'дн', mo: 'мес', y: 'г' };
+  assert.equal(fmtDuration(0, u), '<1'); assert.equal(fmtDuration(45, u), '45 мин');
+  assert.equal(fmtDuration(985, u), '16 ч 25 мин'); assert.equal(fmtDuration(4261, u), '2 дн 23 ч');
+  assert.equal(fmtDuration(120, u), '2 ч'); assert.equal(fmtDuration(95 * 1440, u), '3 мес 5 дн');
+  assert.equal(fmtDuration(426 * 1440, u), '1 г 2 мес');
+  console.log('check-geo duration OK');
+}

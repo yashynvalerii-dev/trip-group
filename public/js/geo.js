@@ -73,6 +73,19 @@ export function presence(pos, now, staleMs = 5 * 60000) {
   return { state: 'lost', min: Math.floor((now - seen) / 60000) };
 }
 
+/** Minutes → at most two units: "менее 1 мин", "45 мин", "16 ч 25 мин", "2 дн 23 ч", "3 мес 5 дн", "1 г 2 мес". u: unit names. */
+export function fmtDuration(min, u) {
+  min = Math.max(0, Math.floor(min || 0));
+  const two = (a, ua, b, ub) => (b ? `${a} ${ua} ${b} ${ub}` : `${a} ${ua}`);
+  if (min < 1) return u.lt1;
+  if (min < 60) return `${min} ${u.min}`;
+  if (min < 1440) return two(Math.floor(min / 60), u.h, min % 60, u.min);
+  const d = Math.floor(min / 1440);
+  if (d < 30) return two(d, u.d, Math.floor((min % 1440) / 60), u.h);
+  if (d < 365) return two(Math.floor(d / 30), u.mo, d % 30, u.d);
+  return two(Math.floor(d / 365), u.y, Math.floor((d % 365) / 30), u.mo);
+}
+
 export function ageMinutes(pos, now) {
   return pos ? Math.max(0, Math.floor((now - pos.t) / 60000)) : null;
 }

@@ -69,7 +69,7 @@ export async function readPackage(file, loadZip) {
     rootPath = kmls.includes('doc.kml') ? 'doc.kml' : kmls.sort((a, b) => a.split('/').length - b.split('/').length || a.length - b.length)[0];
   } else rootText = await file.text();
   const read = async p => (p === rootPath && rootText != null) ? rootText : (zip?.file(p) ? zip.file(p).async('string') : null);
-  const out = { rasters: [], features: [], name: '', skipped: 0 };
+  const out = { rasters: [], features: [], name: '', skipped: 0, remote: 0, icons: new Map() };
   const seen = new Set();
   const { kml } = await togeojson();
   async function walk(path, lods, depth) {
@@ -97,18 +97,25 @@ export async function readPackage(file, loadZip) {
     for (const nl of [...dom.getElementsByTagName('NetworkLink')]) {
       const link = kid(nl, 'Link') || kid(nl, 'Url');
       const p = resolvePath(dir, link ? txt(link, 'href') : '');
-      if (!p) { out.skipped++; continue; }
+      if (!p) { out.skipped++; out.remote++; continue; }
       const own = regionOf(nl);
       await walk(p, own ? [...lods, own] : lods, depth + 1);
     }
     // vectors: everything except overlays and links
     for (const x of [...dom.querySelectorAll('GroundOverlay, NetworkLink, ScreenOverlay, PhotoOverlay')]) x.remove();
     try {
-      for (const f of kml(dom).features || []) if (f.geometry) out.features.push(f);
+      for (const f of kml(dom).features || []) {
+        if (!f.geometry) continue;
+        // point icons packed in the KMZ (Google My Maps: images/icon-N.png)
+        const ip = f.properties?.icon ? resolvePath(dir, f.properties.icon) : null;
+        if (ip && zip?.file(ip) && mimeOf(ip)) { f.properties._iconPath = ip; out.icons.set(ip, null); }
+        out.features.push(f);
+      }
     } catch { out.skipped++; }
   }
   await walk(rootPath, [], 0);
   for (const r of out.rasters) r.blob = await zip.file(r.path).async('blob').then(b => b.slice(0, b.size, r.mime));
+  for (const p of out.icons.keys()) out.icons.set(p, await zip.file(p).async('blob').then(b => b.slice(0, b.size, mimeOf(p))));
   return out;
 }
 export function boundsOf(pkg) {
@@ -122,19 +129,59 @@ export function boundsOf(pkg) {
 
 // ---------- display ----------
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
-const plain = html => { const d = document.createElement('div'); d.innerHTML = String(html || '').replace(/<br\s*\/?>/gi, '\n'); return d.textContent.trim(); };
+/** togeojson gives a description either as text or as { "@type": "html", value }. */
+export const descText = d => (d && typeof d === 'object' ? String(d.value ?? '') : String(d ?? ''));
+const URL_RE = /(https?:\/\/[^\s<>"')\]]+)/g;
+/** Safe HTML of a KML description: only a few tags, https links / pictures, bare URLs become links. */
+export function safeHtml(html) {
+  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
+  const KEEP = new Set(['BR', 'P', 'B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'DIV', 'SPAN', 'A', 'IMG']);
+  const out = document.createElement('div');
+  const walk = (src, dst) => {
+    for (const n of [...src.childNodes]) {
+      if (n.nodeType === 3) {   // text: link bare URLs
+        let last = 0, t = n.textContent;
+        for (const m of t.matchAll(URL_RE)) {
+          dst.append(t.slice(last, m.index));
+          const a = document.createElement('a'); a.href = m[0]; a.textContent = m[0]; a.target = '_blank'; a.rel = 'noopener noreferrer'; dst.append(a);
+          last = m.index + m[0].length;
+        }
+        dst.append(t.slice(last));
+      } else if (n.nodeType === 1) {
+        const tag = n.tagName;
+        if (!KEEP.has(tag)) { if (!['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT'].includes(tag)) walk(n, dst); continue; }
+        if (tag === 'IMG') {
+          const src = n.getAttribute('src') || '';
+          if (/^https:\/\//i.test(src)) { const im = document.createElement('img'); im.src = src; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.alt = ''; dst.append(im); }
+          continue;
+        }
+        const el = document.createElement(tag);
+        if (tag === 'A') { const h = n.getAttribute('href') || ''; if (/^https?:\/\//i.test(h)) { el.href = h; el.target = '_blank'; el.rel = 'noopener noreferrer'; } }
+        walk(n, el); dst.append(el);
+      }
+    }
+  };
+  walk(doc.body.firstChild, out);
+  return out.innerHTML;
+}
 function popup(f) {
   const p = f.properties || {}, skip = new Set(['name', 'description', 'styleUrl', 'styleHash', 'styleMapHash', 'stroke', 'stroke-opacity', 'stroke-width',
-    'fill', 'fill-opacity', 'icon', 'icon-color', 'icon-opacity', 'icon-scale', 'label-color', 'label-scale', 'visibility', 'timespan', 'timestamp']);
+    'fill', 'fill-opacity', 'icon', 'icon-color', 'icon-opacity', 'icon-scale', 'icon-offset', 'icon-offset-units', 'label-color', 'label-scale',
+    'visibility', 'timespan', 'timestamp', 'gx_media_links', '_iconPath']);
+  const desc = descText(p.description);
+  // My Maps photos: gx_media_links (space-separated URLs), unless the description already shows them
+  const media = String(p.gx_media_links || '').split(/\s+/).filter(u => /^https:\/\//i.test(u) && !desc.includes(u));
   const extra = Object.entries(p).filter(([k, v]) => !skip.has(k) && v != null && typeof v !== 'object').slice(0, 20)
-    .map(([k, v]) => `<div class="small"><b>${esc(k)}</b>: ${esc(v)}</div>`).join('');
-  return `<div class="pt-pop">${p.name ? `<div><strong>${esc(p.name)}</strong></div>` : ''}${p.description ? `<div class="txt">${esc(plain(p.description))}</div>` : ''}${extra}</div>`;
+    .map(([k, v]) => `<div class="small"><b>${esc(k)}</b>: ${safeHtml(esc(v))}</div>`).join('');
+  return `<div class="pt-pop kmz-pop">${p.name ? `<div><strong>${esc(p.name)}</strong></div>` : ''}`
+    + media.map(u => `<img src="${esc(u)}" loading="lazy" referrerpolicy="no-referrer" alt="">`).join('')
+    + (desc ? `<div class="kmz-desc">${safeHtml(desc)}</div>` : '') + extra + `</div>`;
 }
 /**
  * A Leaflet layer for one KMZ item. tileUrl(i) → Promise<objectURL> of raster i; vectors: GeoJSON features.
  * Rasters are added only while they intersect the view and their Region/Lod is active (super-overlays).
  */
-export function makeLayer(item, { tileUrl, features, opacity = 1, pane = 'imgOver' }) {
+export function makeLayer(item, { tileUrl, features, icons = {}, opacity = 1, pane = 'imgOver' }) {
   const g = L.layerGroup();
   const shown = new Map();
   let map = null;
@@ -142,8 +189,12 @@ export function makeLayer(item, { tileUrl, features, opacity = 1, pane = 'imgOve
     pmIgnore: true,
     style: f => { const p = f.properties || {}; return { color: p.stroke || '#e53935', weight: p['stroke-width'] ?? 3, opacity: (p['stroke-opacity'] ?? 1) * opacity,
       fillColor: p.fill || p.stroke || '#e53935', fillOpacity: (p['fill-opacity'] ?? 0.25) * opacity }; },
-    pointToLayer: (f, ll) => L.circleMarker(ll, { pmIgnore: true, radius: 6, color: '#fff', weight: 2, fillColor: f.properties?.['icon-color'] || f.properties?.stroke || '#1e88e5', fillOpacity: opacity }),
-    onEachFeature: (f, l) => l.bindPopup(() => popup(f)),
+    pointToLayer: (f, ll) => {
+      const u = icons[f.properties?._iconPath];
+      if (u) return L.marker(ll, { pmIgnore: true, opacity, icon: L.icon({ iconUrl: u, iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -12] }) });
+      return L.circleMarker(ll, { pmIgnore: true, radius: 6, color: '#fff', weight: 2, fillColor: f.properties?.['icon-color'] || f.properties?.stroke || '#1e88e5', fillOpacity: opacity });
+    },
+    onEachFeature: (f, l) => l.bindPopup(() => popup(f), { maxWidth: Math.min(360, Math.round(window.innerWidth * 0.8)), minWidth: 180 }),
   }) : null;
   const pxSize = lod => {
     const a = map.latLngToContainerPoint([lod.n, lod.w]), b = map.latLngToContainerPoint([lod.s, lod.e]);
