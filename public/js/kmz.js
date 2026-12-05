@@ -191,7 +191,7 @@ export function makeLayer(item, { tileUrl, features, icons = {}, opacity = 1, pa
       fillColor: p.fill || p.stroke || '#e53935', fillOpacity: (p['fill-opacity'] ?? 0.25) * opacity }; },
     pointToLayer: (f, ll) => {
       const u = icons[f.properties?._iconPath];
-      if (u) return L.marker(ll, { pmIgnore: true, opacity, icon: L.icon({ iconUrl: u, iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -12] }) });
+      if (u) return L.marker(ll, { pmIgnore: true, opacity, icon: L.icon({ className: 'kmz-ic', iconUrl: u, iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -12] }) });
       return L.circleMarker(ll, { pmIgnore: true, radius: 6, color: '#fff', weight: 2, fillColor: f.properties?.['icon-color'] || f.properties?.stroke || '#1e88e5', fillOpacity: opacity });
     },
     onEachFeature: (f, l) => l.bindPopup(() => popup(f), { maxWidth: Math.min(360, Math.round(window.innerWidth * 0.8)), minWidth: 180 }),

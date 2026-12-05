@@ -13,7 +13,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.21.0';
+export const VERSION = '0.21.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -843,7 +843,9 @@ function setupMap() {
   rs.onchange = () => { saveSettings(); dlog('scale', { v: settings.scale }); };
   // my profile (seen by the group)
   paintProfile();
-  $('#prof-emoji').onchange = () => { const e = $('#prof-emoji').value.trim().slice(0, 8); setProfile({ emoji: e, ava: e ? '' : settings.prof.ava }); };
+  let emT = 0;
+  $('#prof-emoji').oninput = () => { clearTimeout(emT); emT = setTimeout(() => $('#prof-emoji').onchange(), 700); };
+  $('#prof-emoji').onchange = () => { clearTimeout(emT); const e = $('#prof-emoji').value.trim().slice(0, 8); setProfile({ emoji: e, ava: e ? '' : settings.prof.ava }); };
   $('#prof-tag').onchange = () => setProfile({ tag: $('#prof-tag').value.trim().slice(0, 30) });
   $('#prof-photo').onclick = () => $('#in-prof-photo').click();
   $('#in-prof-photo').onchange = async e => {
