@@ -320,7 +320,9 @@ export async function deletePoint(code, point) {
   const b = writeBatch(fb.db);
   for (const m of point.media || []) b.delete(doc(fb.db, 'groups', code, 'media', m.id));
   b.delete(doc(fb.db, 'groups', code, 'points', point.id));
-  return queued(b.commit(), 'pointDel');
+  const r = await queued(b.commit(), 'pointDel');
+  dropComments(code, 'points', point.id);
+  return r;
 }
 /** Full-size photo as an object URL. */
 export async function loadPhoto(code, id) {
@@ -363,7 +365,9 @@ export async function updateRoute(code, user, id, patch) {
 }
 export function deleteRoute(code, id) {
   const { doc, deleteDoc } = fb.m;
-  return queued(deleteDoc(doc(fb.db, 'groups', code, 'routes', id)), 'routeDel');
+  const r = queued(deleteDoc(doc(fb.db, 'groups', code, 'routes', id)), 'routeDel');
+  r.then(() => dropComments(code, 'routes', id), () => {});
+  return r;
 }
 export function watchRoutes(code, cb) {
   const { collection, onSnapshot } = fb.m;
@@ -390,12 +394,41 @@ export async function updateShape(code, user, id, patch) {
 }
 export function deleteShape(code, id) {
   const { doc, deleteDoc } = fb.m;
-  return queued(deleteDoc(doc(fb.db, 'groups', code, 'shapes', id)), 'shapeDel');
+  const r = queued(deleteDoc(doc(fb.db, 'groups', code, 'shapes', id)), 'shapeDel');
+  r.then(() => dropComments(code, 'shapes', id), () => {});
+  return r;
 }
 export function watchShapes(code, cb) {
   const { collection, onSnapshot } = fb.m;
   return onSnapshot(collection(fb.db, 'groups', code, 'shapes'), { includeMetadataChanges: true },
     s => cb(s.docs.map(d => ({ id: d.id, ...d.data() })), s.docs.filter(d => d.metadata.hasPendingWrites).length), e => warn('shapes', e));
+}
+
+// ---------- comments ----------
+export function watchComments(code, cb) {
+  const { collection, onSnapshot } = fb.m;
+  return onSnapshot(collection(fb.db, 'groups', code, 'comments'), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => warn('comments', e));
+}
+export function addComment(code, user, col, oid, authorName, text) {
+  const { collection, doc, setDoc, fsServerTimestamp } = fb.m;
+  return queued(setDoc(doc(collection(fb.db, 'groups', code, 'comments')), {
+    col, oid, authorUid: user.uid, authorName: authorName.slice(0, 24), text: text.slice(0, 500), t: Date.now(), createdAt: fsServerTimestamp() }), 'commentAdd');
+}
+export function editComment(code, id, text) {
+  const { doc, updateDoc, fsServerTimestamp } = fb.m;
+  return queued(updateDoc(doc(fb.db, 'groups', code, 'comments', id), { text: text.slice(0, 500), edited: true, editedAt: fsServerTimestamp() }), 'commentEdit');
+}
+export function deleteComment(code, id) {
+  const { doc, deleteDoc } = fb.m;
+  return queued(deleteDoc(doc(fb.db, 'groups', code, 'comments', id)), 'commentDel');
+}
+/** After an object is deleted its comments go too (rules allow it once the object is gone). Best effort. */
+export async function dropComments(code, col, oid) {
+  try {
+    const { collection, getDocs, fsQuery, fsWhere, doc, deleteDoc } = fb.m;
+    const s = await getDocs(fsQuery(collection(fb.db, 'groups', code, 'comments'), fsWhere('oid', '==', oid)));
+    for (const d of s.docs) if (d.data().col === col) await queued(deleteDoc(doc(fb.db, 'groups', code, 'comments', d.id)), 'commentDel');
+  } catch (e) { warn('commentsDrop', e); }
 }
 
 // ---------- folders ----------

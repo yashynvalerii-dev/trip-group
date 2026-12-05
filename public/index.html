@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/vendor.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/leaflet.distortableimage.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.22.0">
+<link rel="stylesheet" href="/styles.css?v=0.23.0">
 </head>
 <body>
 <!-- Loading -->
@@ -448,6 +448,16 @@
     </div>
   </div>
 
+  <div id="dlg-cm" class="modal hidden">
+    <div class="card cm-card">
+      <div class="row"><h2 id="cm-title" class="grow ellipsis"></h2><button class="btn small" data-close>✕</button></div>
+      <ul id="cm-list" class="list cm-list"></ul>
+      <div class="row cm-input"><textarea id="cm-text" class="grow" rows="2" maxlength="500" data-tp="cmPlaceholder"></textarea>
+        <div class="col"><button id="cm-send" class="btn primary">➤</button><button id="cm-cancel-edit" class="btn small hidden">✕</button></div></div>
+      <p id="cm-msg" class="msg"></p>
+    </div>
+  </div>
+
   <div id="dlg-folder" class="modal hidden">
     <div class="card">
       <h2 id="fd-title"></h2>
@@ -584,6 +594,6 @@ window.__webpack_dev_server_client__ = class { constructor() {} onOpen() {} onCl
 <script src="https://unpkg.com/leaflet-textpath@1.3.2/leaflet.textpath.js" crossorigin=""></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.22.0"></script>
+<script type="module" src="/js/app.js?v=0.23.0"></script>
 </body>
 </html>

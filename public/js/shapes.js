@@ -236,7 +236,7 @@ function popupHtml(s) {
   const own = normLabel(s.label).text;
   if (own && s.kind !== 'text') h += `<div class="txt"><b>${esc(own)}</b></div>`;
   const ms = measureText(s); if (ms) h += `<div class="small">📏 ${esc(ms)}</div>`;
-  h += `<div class="muted small">${esc(s.authorName)} · ${c.dateTime(s.t)}</div>` + (c.folderLine?.(s) || '');
+  h += `<div class="muted small">${esc(s.authorName)} · ${c.dateTime(s.t)}</div>` + (c.folderLine?.(s) || '') + `<div class="row">${c.cmButton?.('shapes', s.id) || ''}</div>`;
   const ctr = centerOf(s);
   if (ctr) {
     const ll = `${ctr[0].toFixed(6)}, ${ctr[1].toFixed(6)}`;

@@ -108,6 +108,20 @@ await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { style: { 
 await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'shapes', 'S2')));
 await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { label: { text: 'Тропа', size: 14 }, measure: true, editedBy: 'U3', editedAt: 3 }));
 await assertFails(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { measure: 'yes', editedBy: 'U3', editedAt: 4 }));
+// comments
+const cm = (uid, o = {}) => ({ col: 'shapes', oid: 'S1', authorUid: uid, authorName: 'x', text: 'Тут родник', t: 1, ...o });
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'comments', 'C1'), cm('U3')));
+await assertSucceeds(setDoc(doc(org, 'groups', G, 'comments', 'C2'), cm('U1')));
+await assertFails(setDoc(doc(a3, 'groups', G, 'comments', 'C3'), cm('U2')));                    // own uid only
+await assertFails(setDoc(doc(a3, 'groups', G, 'comments', 'C4'), cm('U3', { text: '' })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'comments', 'C5'), cm('U3', { text: 'x'.repeat(501) })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'comments', 'C6'), cm('U3', { col: 'members' })));
+await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'comments', 'C1'), { text: 'Тут родник, вода чистая', edited: true, editedAt: 2 }));
+await assertFails(updateDoc(doc(a3, 'groups', G, 'comments', 'C2'), { text: 'чужой', edited: true, editedAt: 2 }));   // not author
+await assertFails(deleteDoc(doc(a3, 'groups', G, 'comments', 'C2')));                           // object exists, not author/organizer
+await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'comments', 'C2')));                        // organizer (U2)
+await assertSucceeds(setDoc(doc(org, 'groups', G, 'comments', 'C7'), cm('U1', { oid: 'GONE' })));
+await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'comments', 'C7')));                        // object gone → cleanup
 // folders
 const fo = (uid, o = {}) => ({ name: 'Поход', emoji: '🥾', color: '#43a047', parent: null, depth: 1, authorUid: uid, authorName: 'x', t: 1, ...o });
 await assertSucceeds(setDoc(doc(a3, 'groups', G, 'folders', 'F1'), fo('U3')));

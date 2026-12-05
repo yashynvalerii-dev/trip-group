@@ -188,3 +188,13 @@ textarea { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; border-
 .fld-pick li.off { opacity: .4; pointer-events: none; }
 .fld-line { color: #455a64; }
 .pm-item.fhid { opacity: .5; }
+.cm-card { max-height: 85vh; display: flex; flex-direction: column; }
+.cm-list { overflow-y: auto; flex: 1; min-height: 80px; max-height: 55vh; }
+.cm-item { padding: 6px 8px; border-radius: 10px; background: #f3f5f4; margin: 4px 0; position: relative; }
+.cm-item.mine { background: #e3f0ff; }
+.cm-txt { white-space: pre-wrap; word-break: break-word; }
+.cm-acts { position: absolute; top: 2px; right: 4px; display: flex; gap: 2px; }
+.cm-acts .btn { padding: 0 4px; background: transparent; border: none; }
+.cm-input .col { display: flex; flex-direction: column; gap: 4px; }
+.cm-badge { font-size: 12px; color: #455a64; white-space: nowrap; }
+.cm-badge.new::after, .cm-btn.new::after { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e53935; margin-left: 3px; vertical-align: top; }

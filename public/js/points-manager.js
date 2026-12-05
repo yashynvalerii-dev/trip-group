@@ -127,7 +127,7 @@ function renderShapes() {
     const li = document.createElement('li'); li.className = 'pm-item' + (hidden ? ' dim' : '') + (c.folders.hides(s) ? ' fhid' : '');
     li.innerHTML = (selecting ? `<input type="checkbox" class="pm-chk" ${selected.has(s.id) ? 'checked' : ''}>` : '')
       + `<span class="pm-kind" style="color:${esc(col)}">${c.shapes.icon(s.kind)}</span>`
-      + `<div class="grow pm-body"><div class="pm-title ellipsis">${esc((s.kind === 'text' ? s.text : s.label?.text) || t('shape_' + s.kind))}</div>`
+      + `<div class="grow pm-body"><div class="pm-title ellipsis">${esc((s.kind === 'text' ? s.text : s.label?.text) || t('shape_' + s.kind))} ${c.comments.badge('shapes', s.id)}</div>`
       + `<div class="muted small">${esc(s.authorName)} · ${c.dateTime(s.t)}${hidden ? ` · ${t('hidden')}` : ''}</div>`
       + (c.shapes.measureText(s) ? `<div class="small">📏 ${esc(c.shapes.measureText(s))}</div>` : '') + `</div>`
       + `<div class="pm-acts"><button class="btn small" data-a="map">🗺</button><button class="btn small" data-a="vis">${hidden ? '👁' : '🙈'}</button>`
@@ -155,7 +155,7 @@ function renderRoutes() {
     const li = document.createElement('li'); li.className = 'pm-item' + (hidden ? ' dim' : '') + (c.folders.hides(r) ? ' fhid' : '');
     li.innerHTML = (selecting ? `<input type="checkbox" class="pm-chk" ${selected.has(r.id) ? 'checked' : ''}>` : '')
       + `<span class="pm-kind" style="color:${esc(r.color)}">${r.kind === 'rec' ? '⏺' : '〰️'}</span>`
-      + `<div class="grow pm-body"><div class="pm-title ellipsis">${esc(r.name || t(r.kind === 'rec' ? 'track' : 'route'))}</div>`
+      + `<div class="grow pm-body"><div class="pm-title ellipsis">${esc(r.name || t(r.kind === 'rec' ? 'track' : 'route'))} ${c.comments.badge('routes', r.id)}</div>`
       + `<div class="muted small">${esc(r.authorName)} · ${c.dateTime(r.t)}${hidden ? ` · ${t('hidden')}` : ''}</div>`
       + `<div class="small">${fmtDist(st.dist)}${st.dur ? ` · ${fmtDur(st.dur)}` : ''}${st.kmh ? ` · ${st.kmh} km/h` : ''}${st.climb ? ` · ↗${st.climb.up} ↘${st.climb.down} m` : ''}</div></div>`
       + `<div class="pm-acts"><button class="btn small" data-a="map">🗺</button><button class="btn small" data-a="vis">${hidden ? '👁' : '🙈'}</button>`
@@ -192,7 +192,7 @@ function render() {
     const first = (p.text || '').split('\n')[0];
     li.innerHTML = (selecting ? `<input type="checkbox" class="pm-chk" ${selected.has(p.id) ? 'checked' : ''}>` : '')
       + pic
-      + `<div class="grow pm-body"><div class="pm-title">${esc(p.emoji)} ${p.name ? esc(p.name) : `${esc(p.authorName)} · ${c.dateTime(p.t)}`}</div>`
+      + `<div class="grow pm-body"><div class="pm-title">${esc(p.emoji)} ${p.name ? esc(p.name) : `${esc(p.authorName)} · ${c.dateTime(p.t)}`} ${c.comments.badge('points', p.id)}</div>`
       + (p.name ? `<div class="muted small">${esc(p.authorName)} · ${c.dateTime(p.t)}</div>` : '')
       + (first ? `<div class="pm-text ellipsis">${esc(first)}</div>` : '')
       + `<div class="muted small">${me ? km(distance(me, p)) : ''}${p.media?.length ? ` · 📎${p.media.length}` : ''}</div></div>`
@@ -259,7 +259,7 @@ function download(blob, name) {
 }
 async function doExport(fmt) {
   if (exportFolder) return exportFolderAs(fmt);
-  const pts = exportList(); if (!pts.length) return;
+  const pts = withComments(exportList(), tab === 'r' ? 'routes' : tab === 's' ? 'shapes' : 'points'); if (!pts.length) return;
   const name = c.group.name || 'Trip Group';
   const msg = $('#ex-msg'); msg.textContent = c.t('working');
   try {
@@ -267,7 +267,7 @@ async function doExport(fmt) {
       const names = s => {
         const own = s.kind === 'text' ? s.text : (s.label?.text || '');
         const ms = c.shapes.measureText(s);
-        return { name: own || c.t('shape_' + s.kind), desc: [ms, `${s.authorName} · ${c.dateTime(s.t)}`].filter(Boolean).join('\n') };
+        return { name: own || c.t('shape_' + s.kind), desc: [ms, `${s.authorName} · ${c.dateTime(s.t)}`, s.note].filter(Boolean).join('\n') };
       };
       download(new Blob([shapesToKml(pts, { name, names })], { type: 'application/vnd.google-earth.kml+xml' }), fileBase() + '-shapes.kml');
       c.dlog('export', { fmt: 'kml', n: pts.length, shapes: true }); msg.textContent = c.t('done'); return;
@@ -487,10 +487,10 @@ async function exportFolderAs(fmt) {
   const all = fmap(), root = all[exportFolder]; if (!root) return;
   const msg = $('#ex-msg'); msg.textContent = c.t('working');
   const names = s => { const own = s.kind === 'text' ? s.text : (s.label?.text || ''); const ms = c.shapes.measureText(s);
-    return { name: own || c.t('shape_' + s.kind), desc: [ms, `${s.authorName} · ${c.dateTime(s.t)}`].filter(Boolean).join('\n') }; };
+    return { name: own || c.t('shape_' + s.kind), desc: [ms, `${s.authorName} · ${c.dateTime(s.t)}`, s.note].filter(Boolean).join('\n') }; };
   const at = id => o => c.folders.of(o) === id;
-  const node = id => ({ name: `${all[id].emoji || ''} ${all[id].name}`.trim(), points: Object.values(c.points).filter(at(id)),
-    routes: c.routes.list().filter(at(id)), shapes: c.shapes.list().filter(at(id)), children: childrenOf(all, id).map(f => node(f.id)) });
+  const node = id => ({ name: `${all[id].emoji || ''} ${all[id].name}`.trim(), points: withComments(Object.values(c.points).filter(at(id)), 'points'),
+    routes: withComments(c.routes.list().filter(at(id)), 'routes'), shapes: withComments(c.shapes.list().filter(at(id)), 'shapes'), children: childrenOf(all, id).map(f => node(f.id)) });
   const tree = node(exportFolder), o = subtreeObjs(exportFolder);
   const base = `${fileBase()}-${root.name.replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 30)}`;
   try {
@@ -508,4 +508,12 @@ async function exportFolderAs(fmt) {
     c.dlog('export', { fmt, folder: true, n: o.points.length + o.routes.length + o.shapes.length });
     msg.textContent = c.t('done');
   } catch (e) { msg.textContent = c.errText(e); }
+}
+
+/** Export copies with comments in their descriptions ("Ivan, 05.12 14:30: …"); points get them in the text, others in `note`. */
+function withComments(list, col) {
+  return list.map(o => {
+    const txt = c.comments.exportText(col, o.id); if (!txt) return o;
+    return col === 'points' ? { ...o, text: [o.text, `💬\n${txt}`].filter(Boolean).join('\n\n') } : { ...o, note: `💬\n${txt}` };
+  });
 }

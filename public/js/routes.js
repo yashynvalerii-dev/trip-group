@@ -97,7 +97,7 @@ function popup(r) {
   return `<div class="pt-pop"><strong>${r.kind === 'rec' ? '⏺' : '〰️'} ${esc(r.name || t(r.kind === 'rec' ? 'track' : 'route'))}</strong>`
     + `<div class="muted small">${esc(r.authorName)} · ${c.dateTime(r.t)}</div>` + (c.folderLine?.(r) || '')
     + `<div>${fmtDist(st.dist)}${st.dur ? ` · ${fmtDur(st.dur)}` : ''}${st.kmh ? ` · ${st.kmh} km/h` : ''}${st.climb ? ` · ↗${st.climb.up} m ↘${st.climb.down} m` : ''}</div>`
-    + `<div class="row wrap"><button class="btn small" data-rhide="${esc(r.id)}">🙈 ${t('hide')}</button>`
+    + `<div class="row wrap">${c.cmButton?.('routes', r.id) || ''}<button class="btn small" data-rhide="${esc(r.id)}">🙈 ${t('hide')}</button>`
     + (can ? `<button class="btn small" data-rmeta="${esc(r.id)}">✏️ ${t('edit')}</button>`
       + (r.kind === 'drawn' ? `<button class="btn small" data-rpts="${esc(r.id)}">📐 ${t('editPts')}</button>` : '')
       + `<button class="btn small danger" data-rdel="${esc(r.id)}">🗑</button>` : '') + '</div></div>';

@@ -159,7 +159,7 @@ export function shapesToKml(shapes, { name = 'Trip Group', names = s => ({ name:
 const routeName = r => r.name || (r.kind === 'rec' ? 'Track' : 'Route');
 
 const lineColor = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return 'ff1e88e5'; const h = m[1]; return `ff${h.slice(4, 6)}${h.slice(2, 4)}${h.slice(0, 2)}`; };
-export const routeMark = r => `<Placemark><name>${xmlEsc(routeName(r))}</name><description>${xmlEsc(`${r.authorName} · ${fmt(r.t)}`)}</description>`
+export const routeMark = r => `<Placemark><name>${xmlEsc(routeName(r))}</name><description>${xmlEsc(`${r.authorName} · ${fmt(r.t)}${r.note ? `\n${r.note}` : ''}`)}</description>`
     + `<Style><LineStyle><color>${lineColor(r.color)}</color><width>4</width></LineStyle></Style>`
     + `<LineString><tessellate>1</tessellate><coordinates>${r.pts.map(p => `${p.lng},${p.lat},${Number.isFinite(p.alt) ? p.alt : 0}`).join(' ')}</coordinates></LineString></Placemark>`;
 export function routesToKml(routes, { name = 'Trip Group' } = {}) {

@@ -100,6 +100,27 @@ service cloud.firestore {
         allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid);
       }
 
+      // Comments on points, routes and shapes: any member writes; author edits; author or organizer deletes;
+      // once the object itself is gone, any member may clean its comments up.
+      match /comments/{cid} {
+        allow read: if signedIn() && isMember(gid);
+        allow create: if signedIn() && isMember(gid)
+          && request.resource.data.keys().hasOnly(['col', 'oid', 'authorUid', 'authorName', 'text', 't', 'createdAt'])
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.col in ['points', 'routes', 'shapes']
+          && request.resource.data.oid is string && request.resource.data.oid.size() > 0 && request.resource.data.oid.size() <= 40
+          && request.resource.data.authorName is string && request.resource.data.authorName.size() <= 24
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+          && request.resource.data.t is int;
+        allow update: if signedIn() && isMember(gid) && resource.data.authorUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited', 'editedAt'])
+          && request.resource.data.edited == true
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500;
+        allow delete: if signedIn() && isMember(gid) && (resource.data.authorUid == request.auth.uid
+          || groupData(gid).organizerUid == request.auth.uid
+          || !exists(/databases/$(database)/documents/groups/$(gid)/$(resource.data.col)/$(resource.data.oid)));
+      }
+
       // Folders: one tree for points, routes, shapes; any member creates, author or organizer edits / deletes; ≤ 3 levels.
       match /folders/{fid} {
         function validFolder(d) {

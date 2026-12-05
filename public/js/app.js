@@ -10,11 +10,12 @@ import { layerDefs, makeCustomLayer, checkCustom, quadkey } from './layers.js';
 import * as offline from './offline.js';
 import * as shapes from './shapes.js';
 import * as folders from './folders.js';
+import * as comments from './comments.js';
 import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.22.0';
+export const VERSION = '0.23.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -217,6 +218,14 @@ function openMap() {
         catch { prompt(t('copyCoords'), txt); }
         dlog('coordsCopy');
       };
+      const cmb = e.popup.getElement()?.querySelector('[data-cm]');
+      if (cmb) cmb.onclick = () => {
+        const [col, id] = cmb.dataset.cm.split('/');
+        const o = col === 'points' ? points[id] : col === 'routes' ? routes.get(id) : shapes.get(id);
+        const title = !o ? '' : col === 'points' ? `${o.emoji} ${o.name || o.authorName}` : col === 'routes' ? (o.name || t(o.kind === 'rec' ? 'track' : 'route'))
+          : `${shapes.icon(o.kind)} ${(o.kind === 'text' ? o.text : o.label?.text) || t('shape_' + o.kind)}`;
+        map.closePopup(); comments.openFor(col, id, title);
+      };
       const ab = e.popup.getElement()?.querySelector('[data-area]');
       if (ab) ab.onclick = () => { map.closePopup(); offline.startOrder(points[ab.dataset.area]); };
       const ed = e.popup.getElement()?.querySelector('[data-edit]');
@@ -270,7 +279,8 @@ function openMap() {
   unsub.push(cloud.watchCatalog(group.id, list => images.setCatalog(list)));
   unsub.push(cloud.watchHiddenMaps(group.id, set => images.setHidden(set)));
   unsub.push(cloud.watchMapsUsage(u => images.setUsage(u)));
-  folders.setGroup(group.id);
+  folders.setGroup(group.id); comments.setGroup();
+  unsub.push(cloud.watchComments(group.id, list => { comments.setComments(list); renderPoints(); pm.refresh(); }));
   unsub.push(cloud.watchFolders(group.id, list => { folders.setFolders(list); refreshMapObjects(); pm.refresh(); }));
   unsub.push(cloud.watchShapes(group.id, (list, pending) => { pendShapes = pending; renderStatus(); shapes.setShapes(list); pm.refresh(); }));
   unsub.push(cloud.watchRoutes(group.id, (list, pending) => { pendRoutes = pending; renderStatus(); routes.setRoutes(list); pm.refresh(); }));
@@ -430,6 +440,7 @@ function renderPoints() {
     const pop = `<div class="pt-pop"><div class="em">${esc(p.emoji)}</div>${p.name ? `<div class="pt-name">${esc(p.name)}</div>` : ''}${p.text ? `<div class="txt">${esc(p.text)}</div>` : ''}`
       + (p.media?.length ? `<div class="thumbs">${p.media.map(m => `<img src="${esc(m.thumb || '')}" data-photo="${esc(m.id)}" alt="">`).join('')}</div>` : '')
       + `<div class="muted small">${esc(p.authorName)} · ${dateTime(p.t)}</div>` + folderLine(p)
+      + `<div class="row">${comments.button('points', p.id)}</div>`
       + `<div class="row"><button class="btn small" data-copy="${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}">📋 ${t('copyCoords')}</button>`
       + `<a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(6)},${p.lng.toFixed(6)}">🗺 Google Maps</a></div>`
       + (group.organizerUid === user.uid ? `<button class="btn small" data-area="${esc(p.id)}">📥 ${t('areaAround')}</button>` : '')
@@ -689,7 +700,7 @@ function folderLine(o) {
 function refreshMapObjects() { renderPoints(); try { routes.render(); } catch {} try { shapes.render(); } catch {} }
 function routesCtx() {
   return {
-    folderLine, folderHides: o => folders.hides(o),
+    folderLine, folderHides: o => folders.hides(o), cmButton: (col, id) => comments.button(col, id),
     map, get group() { return group; }, get user() { return user; }, settings, t, esc, toast, errText, dlog, cloud, PALETTE, dateTime,
     canManage: r => r.authorUid === user.uid || group?.organizerUid === user.uid,
     myName: () => members[user.uid]?.name || displayName({ email: user.email, nick: localStorage.getItem('tg.nick') || '' }),
@@ -779,11 +790,15 @@ function setupMap() {
   $$('[data-close]').forEach(b => b.onclick = () => b.closest('.panel, .modal').classList.add('hidden'));
   $('#btn-point').onclick = () => openPointDialog(null);
   $('#btn-pm').onclick = () => { togglePanel(null); pm.open(); };
+  comments.init({ get user() { return user; }, get group() { return group; }, t, esc, toast, errText, dlog, cloud, dateTime,
+    isOrganizer: () => group?.organizerUid === user.uid,
+    myName: () => members[user.uid]?.name || displayName({ email: user.email, nick: localStorage.getItem('tg.nick') || '' }),
+    onRead: () => { renderPoints(); pm.refresh(); } });
   pm.init({
     get points() { return points; }, get user() { return user; }, get group() { return group; }, get myFix() { return myFix?.acc <= settings.maxAccM ? myFix : null; },
     t, esc, toast, errText, dlog, cloud, PRESET, PALETTE, dateTime, canManage, openPointDialog, showPhoto,
     myName: () => members[user.uid]?.name || displayName({ email: user.email, nick: localStorage.getItem('tg.nick') || '' }),
-    folders, refreshMapObjects, isOrganizer: () => group?.organizerUid === user.uid,
+    folders, comments, refreshMapObjects, isOrganizer: () => group?.organizerUid === user.uid,
     routes, shapes, // routes module (list, stats, focus, toggleHidden, isHidden, editMeta, startDraw, del)
     focusPoint: id => { const p = points[id]; if (!p) return; map.setView([p.lat, p.lng], Math.max(map.getZoom(), 16)); pointMarkers[id]?.openPopup(); },
   });
