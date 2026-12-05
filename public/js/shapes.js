@@ -182,9 +182,10 @@ export function render() {
   if (!group && c?.map) group = L.layerGroup().addTo(c.map);
   if (!group) return;
   const hidden = hiddenSet();
-  for (const id of Object.keys(layers)) if ((!shapes[id] || hidden.has(id)) && editing?.id !== id) dropLayer(id);
+  const off = s => hidden.has(s.id) || !!c.folderHides?.(s);
+  for (const id of Object.keys(layers)) if ((!shapes[id] || off(shapes[id])) && editing?.id !== id) dropLayer(id);
   for (const s of Object.values(shapes)) {
-    if (editing?.id === s.id || hidden.has(s.id)) continue;   // keep the layer the user is editing
+    if (editing?.id === s.id || off(s)) continue;   // keep the layer the user is editing
     const key = JSON.stringify([s.geo, s.c, s.r, s.text, s.style, s.label, s.measure, c.canManage(s), K()]);
     if (layers[s.id]?._tgKey === key) continue;
     dropLayer(s.id);
@@ -235,7 +236,7 @@ function popupHtml(s) {
   const own = normLabel(s.label).text;
   if (own && s.kind !== 'text') h += `<div class="txt"><b>${esc(own)}</b></div>`;
   const ms = measureText(s); if (ms) h += `<div class="small">📏 ${esc(ms)}</div>`;
-  h += `<div class="muted small">${esc(s.authorName)} · ${c.dateTime(s.t)}</div>`;
+  h += `<div class="muted small">${esc(s.authorName)} · ${c.dateTime(s.t)}</div>` + (c.folderLine?.(s) || '');
   const ctr = centerOf(s);
   if (ctr) {
     const ll = `${ctr[0].toFixed(6)}, ${ctr[1].toFixed(6)}`;

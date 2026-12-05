@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/vendor.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/leaflet.distortableimage.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.21.2">
+<link rel="stylesheet" href="/styles.css?v=0.22.0">
 </head>
 <body>
 <!-- Loading -->
@@ -425,9 +425,12 @@
         <span><span data-t="selected"></span>: <strong id="pm-selcount">0</strong></span>
         <span class="grow"></span>
         <button id="pm-all" class="btn small" data-t="selectAll"></button>
+        <button id="pm-move" class="btn small" data-t="toFolder"></button>
         <button id="pm-del" class="btn small danger" data-t="deleteBtn"></button>
       </div>
+      <div id="pm-fbar" class="row"><div id="pm-crumbs" class="grow small crumbs"></div><button id="pm-fnew" class="btn small" data-t="newFolder"></button></div>
     </div>
+    <ul id="pm-flist" class="list pm-list fld-list"></ul>
     <ul id="pm-list" class="list pm-list"></ul>
     <ul id="pm-rlist" class="list pm-list hidden"></ul>
     <ul id="pm-slist" class="list pm-list hidden"></ul>
@@ -442,6 +445,26 @@
       <button id="ex-gpx" class="btn" data-t="exGpx"></button>
       <p id="ex-msg" class="muted small"></p>
       <button class="btn small" data-close data-t="close"></button>
+    </div>
+  </div>
+
+  <div id="dlg-folder" class="modal hidden">
+    <div class="card">
+      <h2 id="fd-title"></h2>
+      <div class="row"><input id="fd-emoji" maxlength="8" placeholder="📁" style="width:4em" autocomplete="off">
+        <input id="fd-name" class="grow" maxlength="40" data-tp="folderName" autocomplete="off"></div>
+      <div id="fd-colors" class="swatches"></div>
+      <p id="fd-msg" class="msg"></p>
+      <div class="row"><button class="btn" data-close data-t="cancel"></button><button id="fd-save" class="btn primary grow" data-t="save"></button></div>
+    </div>
+  </div>
+
+  <div id="dlg-fmove" class="modal hidden">
+    <div class="card">
+      <h2 data-t="toFolder"></h2>
+      <ul id="fm-list" class="list fld-pick"></ul>
+      <p id="fm-msg" class="msg"></p>
+      <button class="btn small" data-close data-t="cancel"></button>
     </div>
   </div>
 
@@ -561,6 +584,6 @@ window.__webpack_dev_server_client__ = class { constructor() {} onOpen() {} onCl
 <script src="https://unpkg.com/leaflet-textpath@1.3.2/leaflet.textpath.js" crossorigin=""></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.21.2"></script>
+<script type="module" src="/js/app.js?v=0.22.0"></script>
 </body>
 </html>

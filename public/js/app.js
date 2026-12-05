@@ -9,11 +9,12 @@ import * as routes from './routes.js';
 import { layerDefs, makeCustomLayer, checkCustom, quadkey } from './layers.js';
 import * as offline from './offline.js';
 import * as shapes from './shapes.js';
+import * as folders from './folders.js';
 import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.21.2';
+export const VERSION = '0.22.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -269,6 +270,8 @@ function openMap() {
   unsub.push(cloud.watchCatalog(group.id, list => images.setCatalog(list)));
   unsub.push(cloud.watchHiddenMaps(group.id, set => images.setHidden(set)));
   unsub.push(cloud.watchMapsUsage(u => images.setUsage(u)));
+  folders.setGroup(group.id);
+  unsub.push(cloud.watchFolders(group.id, list => { folders.setFolders(list); refreshMapObjects(); pm.refresh(); }));
   unsub.push(cloud.watchShapes(group.id, (list, pending) => { pendShapes = pending; renderStatus(); shapes.setShapes(list); pm.refresh(); }));
   unsub.push(cloud.watchRoutes(group.id, (list, pending) => { pendRoutes = pending; renderStatus(); routes.setRoutes(list); pm.refresh(); }));
   cloud.replayTrackQueue(user.uid);
@@ -417,6 +420,7 @@ function renderPoints() {
   if (!map) return;
   for (const [id, m] of Object.entries(pointMarkers)) if (!points[id]) { m.remove(); delete pointMarkers[id]; }
   for (const p of Object.values(points)) {
+    if (folders.hides(p)) { pointMarkers[p.id]?.remove(); delete pointMarkers[p.id]; continue; }   // folder hidden on this phone
     // Own name shown from zoom 15 (CSS class on the map), otherwise the usual "nick · time" label.
     const clip = p.media?.length ? ' 📎' : '';
     const label = `<span class="la">${esc(p.authorName)} · ${hhmm(p.t)}${clip}</span>` + (p.name ? `<span class="ln">${esc(p.name)}${clip}</span>` : '');
@@ -425,7 +429,7 @@ function renderPoints() {
     const canDel = canManage(p);
     const pop = `<div class="pt-pop"><div class="em">${esc(p.emoji)}</div>${p.name ? `<div class="pt-name">${esc(p.name)}</div>` : ''}${p.text ? `<div class="txt">${esc(p.text)}</div>` : ''}`
       + (p.media?.length ? `<div class="thumbs">${p.media.map(m => `<img src="${esc(m.thumb || '')}" data-photo="${esc(m.id)}" alt="">`).join('')}</div>` : '')
-      + `<div class="muted small">${esc(p.authorName)} · ${dateTime(p.t)}</div>`
+      + `<div class="muted small">${esc(p.authorName)} · ${dateTime(p.t)}</div>` + folderLine(p)
       + `<div class="row"><button class="btn small" data-copy="${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}">📋 ${t('copyCoords')}</button>`
       + `<a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(6)},${p.lng.toFixed(6)}">🗺 Google Maps</a></div>`
       + (group.organizerUid === user.uid ? `<button class="btn small" data-area="${esc(p.id)}">📥 ${t('areaAround')}</button>` : '')
@@ -677,8 +681,15 @@ function saveCustom() {
   toast('✓');
 }
 
+/** "📁 Поход › День 2" line for object cards (empty when the object is in no folder). */
+function folderLine(o) {
+  const f = folders.of(o); if (!f) return '';
+  return `<div class="small fld-line">📁 ${folders.pathOf(Object.fromEntries(folders.list().map(x => [x.id, x])), f).map(x => esc(`${x.emoji || ''} ${x.name}`.trim())).join(' › ')}</div>`;
+}
+function refreshMapObjects() { renderPoints(); try { routes.render(); } catch {} try { shapes.render(); } catch {} }
 function routesCtx() {
   return {
+    folderLine, folderHides: o => folders.hides(o),
     map, get group() { return group; }, get user() { return user; }, settings, t, esc, toast, errText, dlog, cloud, PALETTE, dateTime,
     canManage: r => r.authorUid === user.uid || group?.organizerUid === user.uid,
     myName: () => members[user.uid]?.name || displayName({ email: user.email, nick: localStorage.getItem('tg.nick') || '' }),
@@ -772,6 +783,7 @@ function setupMap() {
     get points() { return points; }, get user() { return user; }, get group() { return group; }, get myFix() { return myFix?.acc <= settings.maxAccM ? myFix : null; },
     t, esc, toast, errText, dlog, cloud, PRESET, PALETTE, dateTime, canManage, openPointDialog, showPhoto,
     myName: () => members[user.uid]?.name || displayName({ email: user.email, nick: localStorage.getItem('tg.nick') || '' }),
+    folders, refreshMapObjects, isOrganizer: () => group?.organizerUid === user.uid,
     routes, shapes, // routes module (list, stats, focus, toggleHidden, isHidden, editMeta, startDraw, del)
     focusPoint: id => { const p = points[id]; if (!p) return; map.setView([p.lat, p.lng], Math.max(map.getZoom(), 16)); pointMarkers[id]?.openPopup(); },
   });

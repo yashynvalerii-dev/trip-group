@@ -11,8 +11,8 @@ export function pointLabel(p) { return p.name || `${p.authorName} · ${fmt(p.t)}
 export function pointTitle(p) { return `${p.emoji} ${pointLabel(p)}`; }
 
 /** photoHref(mediaId) → path inside KMZ, or null for plain KML. */
-export function toKml(points, { name = 'Trip Group', photoHref = null } = {}) {
-  const marks = points.map(p => {
+export function pointMark(p, photoHref = null) {
+  {
     let desc = xmlEsc(p.text || '');
     if (photoHref && p.media?.length) {
       const imgs = p.media.map(m => `<img src="${photoHref(m.id)}" width="400"/>`).join('<br/>');
@@ -21,7 +21,10 @@ export function toKml(points, { name = 'Trip Group', photoHref = null } = {}) {
     }
     return `<Placemark><name>${xmlEsc(pointTitle(p))}</name><description>${desc}</description>`
       + `<TimeStamp><when>${iso(p.t)}</when></TimeStamp><Point><coordinates>${p.lng},${p.lat},0</coordinates></Point></Placemark>`;
-  }).join('\n');
+  }
+}
+export function toKml(points, { name = 'Trip Group', photoHref = null } = {}) {
+  const marks = points.map(p => pointMark(p, photoHref)).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xmlEsc(name)}</name>\n${marks}\n</Document></kml>\n`;
 }
 
@@ -45,7 +48,7 @@ const okLatLng = (lat, lng) => Number.isFinite(lat) && Number.isFinite(lng) && M
 
 /** → [{ lat, lng, name, desc, t|null, images: [src…] }] — only point placemarks / waypoints. */
 export function parseKml(text) {
-  const out = [];
+  const out = [], paths = folderPaths(text);
   for (const m of text.matchAll(/<(?:\w+:)?Placemark\b[^>]*>([\s\S]*?)<\/(?:\w+:)?Placemark>/gi)) {
     const b = m[1];
     const pt = b.match(/<(?:\w+:)?Point\b[^>]*>[\s\S]*?<(?:\w+:)?coordinates>\s*([^<]+?)\s*<\/(?:\w+:)?coordinates>/i);
@@ -53,7 +56,7 @@ export function parseKml(text) {
     const [lng, lat] = pt[1].trim().split(/[\s,]+/).map(Number);
     if (!okLatLng(lat, lng)) continue;
     const rawDesc = tag(b, 'description');
-    out.push({ lat, lng, name: tag(b, 'name'), desc: stripHtml(rawDesc), images: imgSrcs(rawDesc), t: time(tag(b, 'when')) });
+    out.push({ lat, lng, name: tag(b, 'name'), desc: stripHtml(rawDesc), images: imgSrcs(rawDesc), t: time(tag(b, 'when')), path: paths.get(m.index) || [] });
   }
   return out;
 }
@@ -138,26 +141,61 @@ function shapeGeom(s) {
   return '';
 }
 /** names(s) → { name, desc } supplied by the caller (labels, sizes, author/time are app-side). */
-export function shapesToKml(shapes, { name = 'Trip Group', names = s => ({ name: s.kind, desc: '' }) } = {}) {
-  const marks = shapes.map(s => {
+export function shapeMark(s, names = x => ({ name: x.kind, desc: '' })) {
+  {
     let geom; try { geom = shapeGeom(s); } catch { geom = ''; }
     if (!geom) return '';
     const st = s.style || {}, n = names(s);
     const style = `<Style><LineStyle><color>${kmlColor(st.color)}</color><width>${st.weight || 4}</width></LineStyle>`
       + `<PolyStyle><color>${kmlColor(st.color, st.fill ?? 0.2)}</color>${(st.fill ?? 0.2) ? '' : '<fill>0</fill>'}</PolyStyle></Style>`;
     return `<Placemark><name>${xmlEsc(n.name)}</name><description>${xmlEsc(n.desc)}</description>${style}${geom}</Placemark>`;
-  }).filter(Boolean).join('\n');
+  }
+}
+export function shapesToKml(shapes, { name = 'Trip Group', names = s => ({ name: s.kind, desc: '' }) } = {}) {
+  const marks = shapes.map(s => shapeMark(s, names)).filter(Boolean).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xmlEsc(name)}</name>\n${marks}\n</Document></kml>\n`;
 }
 
 const routeName = r => r.name || (r.kind === 'rec' ? 'Track' : 'Route');
 
+const lineColor = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return 'ff1e88e5'; const h = m[1]; return `ff${h.slice(4, 6)}${h.slice(2, 4)}${h.slice(0, 2)}`; };
+export const routeMark = r => `<Placemark><name>${xmlEsc(routeName(r))}</name><description>${xmlEsc(`${r.authorName} · ${fmt(r.t)}`)}</description>`
+    + `<Style><LineStyle><color>${lineColor(r.color)}</color><width>4</width></LineStyle></Style>`
+    + `<LineString><tessellate>1</tessellate><coordinates>${r.pts.map(p => `${p.lng},${p.lat},${Number.isFinite(p.alt) ? p.alt : 0}`).join(' ')}</coordinates></LineString></Placemark>`;
 export function routesToKml(routes, { name = 'Trip Group' } = {}) {
-  const color = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return 'ff1e88e5'; const h = m[1]; return `ff${h.slice(4, 6)}${h.slice(2, 4)}${h.slice(0, 2)}`; };
-  const marks = routes.map(r => `<Placemark><name>${xmlEsc(routeName(r))}</name><description>${xmlEsc(`${r.authorName} · ${fmt(r.t)}`)}</description>`
-    + `<Style><LineStyle><color>${color(r.color)}</color><width>4</width></LineStyle></Style>`
-    + `<LineString><tessellate>1</tessellate><coordinates>${r.pts.map(p => `${p.lng},${p.lat},${Number.isFinite(p.alt) ? p.alt : 0}`).join(' ')}</coordinates></LineString></Placemark>`).join('\n');
+  const marks = routes.map(routeMark).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xmlEsc(name)}</name>\n${marks}\n</Document></kml>\n`;
+}
+
+/** A folder tree → one KML: node { name, points, routes, shapes, children: [node…] } (opts as in toKml / shapesToKml). */
+export function treeToKml(node, { photoHref = null, names } = {}) {
+  const body = n => [...(n.points || []).map(p => pointMark(p, photoHref)), ...(n.routes || []).map(routeMark),
+    ...(n.shapes || []).map(s => shapeMark(s, names)).filter(Boolean),
+    ...(n.children || []).map(ch => `<Folder><name>${xmlEsc(ch.name)}</name>\n${body(ch)}\n</Folder>`)].join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xmlEsc(node.name)}</name>\n${body(node)}\n</Document></kml>\n`;
+}
+/** Points and routes in one GPX (GPX has no folders and no areas). */
+export function pointsRoutesGpx(points, routes, { name = 'Trip Group' } = {}) {
+  const a = toGpx(points, { name }), b = routesToGpx(routes, { name });
+  const inner = x => x.replace(/^[\s\S]*?<\/metadata>\n?/, '').replace(/\n?<\/gpx>\s*$/, '');
+  return a.replace(/\n?<\/gpx>\s*$/, '') + '\n' + inner(b) + '\n</gpx>\n';
+}
+
+/** Folder path (names of the enclosing <Folder>s, outermost first) of every <Placemark>, keyed by its index in the text. */
+export function folderPaths(text) {
+  const out = new Map(), stack = [];
+  const re = /<(\/?)(?:\w+:)?(Folder|Placemark)\b[^>]*>/gi;
+  let m;
+  while ((m = re.exec(text))) {
+    if (m[2].toLowerCase() === 'placemark') { if (!m[1]) out.set(m.index, stack.filter(Boolean)); continue; }
+    if (m[1]) { stack.pop(); continue; }
+    // the folder's own <name> comes before its first child folder or placemark
+    const rest = text.slice(re.lastIndex, re.lastIndex + 4000);
+    const stop = rest.search(/<(?:\w+:)?(?:Folder|Placemark)\b/i);
+    const nm = (stop < 0 ? rest : rest.slice(0, stop)).match(/<(?:\w+:)?name\b[^>]*>([\s\S]*?)<\/(?:\w+:)?name>/i);
+    stack.push(nm ? unXml(nm[1]).trim() : '');
+  }
+  return out;
 }
 
 export function routesToGpx(routes, { name = 'Trip Group' } = {}) {
@@ -189,12 +227,13 @@ export function parseLines(text) {
       if (pts.length >= 2) out.push({ name: tag(m[1].replace(/<(?:\w+:)?rtept[\s\S]*$/i, ''), 'name'), kind: 'drawn', pts });
     }
   } else {
+    const paths = folderPaths(text);
     for (const m of text.matchAll(/<(?:\w+:)?Placemark\b[^>]*>([\s\S]*?)<\/(?:\w+:)?Placemark>/gi)) {
       const ls = m[1].match(/<(?:\w+:)?LineString\b[^>]*>[\s\S]*?<(?:\w+:)?coordinates>\s*([\s\S]+?)\s*<\/(?:\w+:)?coordinates>/i);
       if (!ls) continue;
       const pts = ls[1].trim().split(/\s+/).map(tok => { const [lng, lat, alt] = tok.split(',').map(Number); const p = { lat, lng }; if (Number.isFinite(alt) && alt !== 0) p.alt = alt; return p; })
         .filter(p => okLatLng(p.lat, p.lng));
-      if (pts.length >= 2) out.push({ name: tag(m[1], 'name'), kind: pts.length <= 100 ? 'drawn' : 'rec', pts });
+      if (pts.length >= 2) out.push({ name: tag(m[1], 'name'), kind: pts.length <= 100 ? 'drawn' : 'rec', pts, path: paths.get(m.index) || [] });
     }
   }
   return out;

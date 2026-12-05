@@ -57,3 +57,16 @@ console.log('check-geofiles OK');
   const kk = parseLines(komoot); assert.equal(kk.length, 1); assert.equal(kk[0].pts.length, 3); assert.equal(kk[0].name, 'Tour');
   console.log('check-geofiles routes OK');
 }
+{
+  const g = await import('./public/js/geofiles.js');
+  const P = { emoji: '📍', name: 'A', text: '', lat: 50, lng: 10, t: 0, authorName: 'x' };
+  const kml = g.treeToKml({ name: 'Doc', points: [P], children: [{ name: 'Поход', points: [{ ...P, name: 'B' }],
+    children: [{ name: 'День 2 & ночь', points: [{ ...P, name: 'C' }], routes: [{ name: 'R', color: '#e53935', pts: [{ lat: 1, lng: 1 }, { lat: 2, lng: 2 }], authorName: 'x', t: 0 }] }] }] });
+  const pts = g.parseKml(kml);
+  if (JSON.stringify(pts.map(p => p.path)) !== JSON.stringify([[], ['Поход'], ['Поход', 'День 2 & ночь']])) throw new Error('folder paths ' + JSON.stringify(pts.map(p => p.path)));
+  const ln = g.parseLines(kml);
+  if (JSON.stringify(ln[0].path) !== JSON.stringify(['Поход', 'День 2 & ночь'])) throw new Error('line path');
+  const gpx = g.pointsRoutesGpx([P], [{ kind: 'rec', name: 'T', pts: [{ lat: 1, lng: 1 }, { lat: 2, lng: 2 }] }]);
+  if ((gpx.match(/<gpx\b/g) || []).length !== 1 || !/<wpt/.test(gpx) || !/<trk>/.test(gpx) || !/<\/gpx>\n$/.test(gpx)) throw new Error('combined gpx');
+  console.log('check-geofiles folders OK');
+}

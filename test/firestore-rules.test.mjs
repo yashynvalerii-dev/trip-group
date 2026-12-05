@@ -108,6 +108,23 @@ await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { style: { 
 await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'shapes', 'S2')));
 await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { label: { text: 'Тропа', size: 14 }, measure: true, editedBy: 'U3', editedAt: 3 }));
 await assertFails(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { measure: 'yes', editedBy: 'U3', editedAt: 4 }));
+// folders
+const fo = (uid, o = {}) => ({ name: 'Поход', emoji: '🥾', color: '#43a047', parent: null, depth: 1, authorUid: uid, authorName: 'x', t: 1, ...o });
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'folders', 'F1'), fo('U3')));
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'folders', 'F2'), fo('U3', { parent: 'F1', depth: 2 })));
+await assertSucceeds(setDoc(doc(a2, 'groups', G, 'folders', 'F3'), fo('U2', { parent: 'F2', depth: 3 })));
+await assertFails(setDoc(doc(a2, 'groups', G, 'folders', 'F4'), fo('U2', { parent: 'F3', depth: 4 })));      // max 3 levels
+await assertFails(setDoc(doc(a2, 'groups', G, 'folders', 'F5'), fo('U2', { parent: 'F1', depth: 3 })));      // depth must match parent
+await assertFails(setDoc(doc(a2, 'groups', G, 'folders', 'F6'), fo('U3')));                                  // own uid only
+await assertFails(setDoc(doc(a2, 'groups', G, 'folders', 'F7'), fo('U2', { name: '' })));
+await assertFails(updateDoc(doc(a2, 'groups', G, 'folders', 'F1'), { name: 'чужая', editedBy: 'U2', editedAt: 1 })); // not author
+await assertSucceeds(updateDoc(doc(org, 'groups', G, 'folders', 'F1'), { name: 'Поход 1', editedBy: 'U1', editedAt: 1 }));  // organizer
+await assertFails(updateDoc(doc(a3, 'groups', G, 'folders', 'F1'), { parent: 'F2', editedBy: 'U3', editedAt: 2 })); // no moving
+await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { folder: 'F1', editedBy: 'U3', editedAt: 5 }));
+await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { folder: null, editedBy: 'U3', editedAt: 6 }));
+await assertFails(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { folder: 7, editedBy: 'U3', editedAt: 7 }));
+await assertFails(deleteDoc(doc(a2, 'groups', G, 'folders', 'F2')));
+await assertSucceeds(deleteDoc(doc(org, 'groups', G, 'folders', 'F3')));
 await assertSucceeds(setDoc(doc(a3, 'groups', G, 'routes', 'R2'), rt('U3', { kind: 'rec', dur: 60000 })));
 await assertFails(setDoc(doc(a3, 'groups', G, 'routes', 'R3'), rt('U3', { pts: [{ lat: 1, lng: 1 }] })));     // ≥ 2 points
 await assertFails(setDoc(doc(a3, 'groups', G, 'routes', 'R4'), rt('U3', { color: 'red' })));

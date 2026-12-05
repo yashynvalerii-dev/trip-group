@@ -179,3 +179,12 @@ textarea { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; border-
 .mk .lbl i { font-style: italic; color: #455a64; }
 .ava.emo { display: inline-flex; align-items: center; justify-content: center; }
 #rng-scale { width: 100%; }
+.crumbs button { background: none; border: none; padding: 2px 3px; color: #1565c0; font: inherit; cursor: pointer; }
+.crumbs .cur { font-weight: 700; }
+.fld-list:empty { display: none; }
+.fld-list .pm-item { background: #f6f8f7; }
+.fld-list .fld-em { font-size: 22px; min-width: 30px; text-align: center; border-left: 4px solid var(--fc, #888); padding-left: 4px; }
+.fld-pick li { padding: 8px 6px; border-bottom: 1px solid #eee; cursor: pointer; }
+.fld-pick li.off { opacity: .4; pointer-events: none; }
+.fld-line { color: #455a64; }
+.pm-item.fhid { opacity: .5; }

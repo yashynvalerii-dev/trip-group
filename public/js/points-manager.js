@@ -1,6 +1,7 @@
 // Points manager screen: list, filters, sort, selection, edit/delete, import & export (KML/KMZ/GPX).
 import { distance } from './geo.js';
-import { toKml, toGpx, parseKml, parseGpx, readKmz, makeZip, importFields, pointLabel, IMPORT_LIMIT, routesToKml, routesToGpx, parseLines, shapesToKml } from './geofiles.js';
+import { toKml, toGpx, parseKml, parseGpx, readKmz, makeZip, importFields, pointLabel, IMPORT_LIMIT, routesToKml, routesToGpx, parseLines, shapesToKml, treeToKml, pointsRoutesGpx } from './geofiles.js';
+import { MAX_FOLDERS, MAX_DEPTH, childrenOf, pathOf, subtreeOf, planImport } from './folders.js';
 import { pathLength, fitPoints } from './geo.js';
 import { fmtDist, fmtDur, stats } from './routes.js';
 import { compressPhoto } from './photo.js';
@@ -11,6 +12,9 @@ const f = { q: '', author: '', emoji: '', period: 'all', photos: false, sort: 'n
 let selecting = false; const selected = new Set();
 let importItems = null, importLines = null, importKmz = null, importEmoji = '📍';
 let tab = 'p';
+let cur = null;                     // folder shown in the manager (null = top level)
+let exportFolder = null;            // folder being exported (null = the list as filtered)
+let fEdit = null, fColor = '#43a047';
 const LINE_LIMIT = 50;
 
 export function init(ctx) {
@@ -29,7 +33,10 @@ export function init(ctx) {
   $('#pm-select').onclick = () => { selecting = !selecting; selected.clear(); render(); };
   $('#pm-all').onclick = () => { const v = tab === 'r' ? visibleRoutes() : tab === 's' ? visibleShapes() : visible(); const all = v.every(p => selected.has(p.id)); v.forEach(p => all ? selected.delete(p.id) : selected.add(p.id)); render(); };
   $('#pm-del').onclick = bulkDelete;
-  $('#pm-export').onclick = () => openExport();
+  $('#pm-export').onclick = () => { exportFolder = null; openExport(); };
+  $('#pm-fnew').onclick = () => openFolder(null);
+  $('#fd-save').onclick = saveFolder;
+  $('#pm-move').onclick = openMove;
   $('#pm-import').onclick = openImport;
   for (const fmt of ['kmz', 'kml', 'gpx']) $(`#ex-${fmt}`).onclick = () => doExport(fmt);
   $('#im-file').onchange = e => readImport(e.target.files[0]);
@@ -70,7 +77,7 @@ function visible() {
     && (!f.author || (f.author === 'me' ? p.authorUid === c.user.uid : p.authorUid === f.author))
     && (!f.emoji || p.emoji === f.emoji)
     && (!f.photos || p.media?.length)
-    && p.t >= from && p.t < to);
+    && inCur(p) && p.t >= from && p.t < to);
   const dist = p => me ? distance(me, p) : Infinity;
   const cmp = { new: (a, b) => b.t - a.t, old: (a, b) => a.t - b.t, near: (a, b) => dist(a) - dist(b),
     author: (a, b) => a.authorName.localeCompare(b.authorName) || b.t - a.t }[f.sort];
@@ -86,7 +93,7 @@ function visibleRoutes() {
   const list = c.routes.list().filter(r =>
     (!f.q || (r.name || '').toLowerCase().includes(f.q) || (r.authorName || '').toLowerCase().includes(f.q))
     && (!f.author || (f.author === 'me' ? r.authorUid === c.user.uid : r.authorUid === f.author))
-    && r.t >= from && r.t < to);
+    && inCur(r) && r.t >= from && r.t < to);
   const cmp = { new: (a, b) => b.t - a.t, old: (a, b) => a.t - b.t, near: (a, b) => dist(a) - dist(b),
     author: (a, b) => a.authorName.localeCompare(b.authorName) || b.t - a.t }[f.sort];
   return list.sort(cmp);
@@ -99,7 +106,7 @@ function visibleShapes() {
   const list = c.shapes.list().filter(s =>
     (!f.q || (s.text || '').toLowerCase().includes(f.q) || (s.label?.text || '').toLowerCase().includes(f.q) || (s.authorName || '').toLowerCase().includes(f.q) || c.t('shape_' + s.kind).toLowerCase().includes(f.q))
     && (!f.author || (f.author === 'me' ? s.authorUid === c.user.uid : s.authorUid === f.author))
-    && s.t >= from && s.t < to);
+    && inCur(s) && s.t >= from && s.t < to);
   const cmp = { old: (a, b) => a.t - b.t, author: (a, b) => a.authorName.localeCompare(b.authorName) || b.t - a.t }[f.sort] || ((a, b) => b.t - a.t);
   return list.sort(cmp);
 }
@@ -112,11 +119,12 @@ function renderShapes() {
   $('#pm-select').classList.toggle('active', selecting);
   $('#pm-selcount').textContent = selected.size;
   $('#pm-del').disabled = !selected.size || [...selected].some(id => !c.shapes.get(id) || !c.canManage(c.shapes.get(id)));
+  $('#pm-move').disabled = $('#pm-del').disabled;
   const ul = $('#pm-slist'); ul.innerHTML = '';
   if (!list.length) { ul.innerHTML = `<li class="muted">${t('noShapes')}</li>`; return; }
   for (const s of list) {
     const hidden = c.shapes.isHidden(s.id), col = s.style?.color || '#e53935';
-    const li = document.createElement('li'); li.className = 'pm-item' + (hidden ? ' dim' : '');
+    const li = document.createElement('li'); li.className = 'pm-item' + (hidden ? ' dim' : '') + (c.folders.hides(s) ? ' fhid' : '');
     li.innerHTML = (selecting ? `<input type="checkbox" class="pm-chk" ${selected.has(s.id) ? 'checked' : ''}>` : '')
       + `<span class="pm-kind" style="color:${esc(col)}">${c.shapes.icon(s.kind)}</span>`
       + `<div class="grow pm-body"><div class="pm-title ellipsis">${esc((s.kind === 'text' ? s.text : s.label?.text) || t('shape_' + s.kind))}</div>`
@@ -139,11 +147,12 @@ function renderRoutes() {
   $('#pm-select').classList.toggle('active', selecting);
   $('#pm-selcount').textContent = selected.size;
   $('#pm-del').disabled = !selected.size || [...selected].some(id => !c.routes.get(id) || !c.canManage(c.routes.get(id)));
+  $('#pm-move').disabled = $('#pm-del').disabled;
   const ul = $('#pm-rlist'); ul.innerHTML = '';
   if (!list.length) { ul.innerHTML = `<li class="muted">${t('noRoutes')}</li>`; return; }
   for (const r of list) {
     const st = stats(r), hidden = c.routes.isHidden(r.id);
-    const li = document.createElement('li'); li.className = 'pm-item' + (hidden ? ' dim' : '');
+    const li = document.createElement('li'); li.className = 'pm-item' + (hidden ? ' dim' : '') + (c.folders.hides(r) ? ' fhid' : '');
     li.innerHTML = (selecting ? `<input type="checkbox" class="pm-chk" ${selected.has(r.id) ? 'checked' : ''}>` : '')
       + `<span class="pm-kind" style="color:${esc(r.color)}">${r.kind === 'rec' ? '⏺' : '〰️'}</span>`
       + `<div class="grow pm-body"><div class="pm-title ellipsis">${esc(r.name || t(r.kind === 'rec' ? 'track' : 'route'))}</div>`
@@ -165,6 +174,7 @@ function renderRoutes() {
 const km = m => !Number.isFinite(m) ? '' : m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} km`;
 
 function render() {
+  renderFolders();
   if (tab === 'r') return renderRoutes();
   if (tab === 's') return renderShapes();
   const t = c.t, esc = c.esc, list = visible(), me = c.myFix;
@@ -173,10 +183,11 @@ function render() {
   $('#pm-select').classList.toggle('active', selecting);
   $('#pm-selcount').textContent = selected.size;
   $('#pm-del').disabled = !selected.size || [...selected].some(id => !c.points[id] || !c.canManage(c.points[id]));
+  $('#pm-move').disabled = $('#pm-del').disabled;
   const ul = $('#pm-list'); ul.innerHTML = '';
   if (!list.length) { ul.innerHTML = `<li class="muted">${t('noPoints')}</li>`; return; }
   for (const p of list) {
-    const li = document.createElement('li'); li.className = 'pm-item';
+    const li = document.createElement('li'); li.className = 'pm-item' + (c.folders.hides(p) ? ' fhid' : '');
     const pic = p.media?.[0]?.thumb ? `<img class="pm-th" src="${esc(p.media[0].thumb)}" alt="">` : `<span class="pm-em">${esc(p.emoji)}</span>`;
     const first = (p.text || '').split('\n')[0];
     li.innerHTML = (selecting ? `<input type="checkbox" class="pm-chk" ${selected.has(p.id) ? 'checked' : ''}>` : '')
@@ -226,9 +237,15 @@ function exportList() {
   const sel = [...selected].map(id => c.points[id]).filter(Boolean); return selecting && sel.length ? sel : visible();
 }
 function openExport() {
-  $('#ex-count').textContent = `${c.t(tab === 'r' ? 'routes' : tab === 's' ? 'shapesTab' : 'points')}: ${exportList().length}`;
-  $('#ex-kmz').classList.toggle('hidden', tab !== 'p');
-  $('#ex-gpx').classList.toggle('hidden', tab === 's');
+  if (exportFolder) {
+    const o = subtreeObjs(exportFolder), f = c.folders.get(exportFolder);
+    $('#ex-count').textContent = `📁 ${f?.name || ''}: ${o.points.length + o.routes.length + o.shapes.length}`;
+    $('#ex-kmz').classList.remove('hidden'); $('#ex-gpx').classList.remove('hidden');
+  } else {
+    $('#ex-count').textContent = `${c.t(tab === 'r' ? 'routes' : tab === 's' ? 'shapesTab' : 'points')}: ${exportList().length}`;
+    $('#ex-kmz').classList.toggle('hidden', tab !== 'p');
+    $('#ex-gpx').classList.toggle('hidden', tab === 's');
+  }
   $('#ex-msg').textContent = '';
   $('#dlg-export').classList.remove('hidden');
 }
@@ -241,6 +258,7 @@ function download(blob, name) {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 async function doExport(fmt) {
+  if (exportFolder) return exportFolderAs(fmt);
   const pts = exportList(); if (!pts.length) return;
   const name = c.group.name || 'Trip Group';
   const msg = $('#ex-msg'); msg.textContent = c.t('working');
@@ -312,25 +330,182 @@ async function doImport() {
   try {
     const items = [];
     const src = importItems.slice(0, IMPORT_LIMIT);
+    const lines = (importLines || []).slice(0, LINE_LIMIT);
+    const folderOf = await createImportFolders([...src.map(it => it.path), ...lines.map(ln => ln.path)], msg);
     for (const [i, it] of src.entries()) {
       const photos = [];
       if (importKmz) for (const s of it.images.slice(0, 3)) {
         msg.textContent = `${c.t('working')} 📷 ${i + 1}/${src.length}`;
         try { const blob = await importKmz.file(s); if (blob) photos.push(await compressPhoto(blob)); } catch {}
       }
-      items.push({ lat: it.lat, lng: it.lng, ...importFields(it), t: it.t, photos });
+      items.push({ lat: it.lat, lng: it.lng, ...importFields(it), t: it.t, photos, folder: folderOf(i) });
     }
     if (items.length) await c.cloud.importPoints(c.group.id, c.user, c.myName(), importEmoji, items, n => { msg.textContent = `${c.t('working')} ${n}/${items.length}`; });
-    const lines = (importLines || []).slice(0, LINE_LIMIT);
     for (const [i, ln] of lines.entries()) {
       msg.textContent = `${c.t('working')} 〰️ ${i + 1}/${lines.length}`;
       const pts = fitPoints(ln.pts, 4000);
       const durs = ln.pts.filter(p => p.t).map(p => p.t);
       await c.cloud.addRoute(c.group.id, c.user, { kind: ln.kind, authorName: c.myName(), name: ln.name || '', color: c.PALETTE[i % c.PALETTE.length],
-        pts, t: durs[0] || Date.now(), dist: pathLength(ln.pts), dur: durs.length > 1 ? durs[durs.length - 1] - durs[0] : 0 });
+        pts, t: durs[0] || Date.now(), dist: pathLength(ln.pts), dur: durs.length > 1 ? durs[durs.length - 1] - durs[0] : 0, folder: folderOf(src.length + i) });
     }
     c.dlog('import', { n: items.length, lines: lines.length, photos: items.reduce((a, x) => a + x.photos.length, 0), kmz: !!importKmz });
     msg.textContent = `${c.t('done')}: ${items.length}${lines.length ? ` + ${lines.length} 〰️` : ''}`;
     importItems = null; importLines = null;
   } catch (e) { msg.textContent = c.errText(e); c.dlog('importErr', { msg: String(e?.message || e).slice(0, 200) }); btn.disabled = false; }
+}
+
+// ---------- folders ----------
+const fmap = () => Object.fromEntries(c.folders.list().map(f => [f.id, f]));
+const isOrg = () => !!c.isOrganizer?.();
+/** Objects shown in the current folder; a search looks through every folder. */
+function inCur(o) { return f.q ? true : c.folders.of(o) === cur; }
+function subtreeObjs(id) {
+  const ids = subtreeOf(fmap(), id), inside = o => ids.has(c.folders.of(o));
+  return { ids, points: Object.values(c.points).filter(inside), routes: c.routes.list().filter(inside), shapes: c.shapes.list().filter(inside) };
+}
+const canEditFolder = f => f && (f.authorUid === c.user.uid || isOrg());
+
+function renderFolders() {
+  const t = c.t, esc = c.esc, all = fmap();
+  if (cur && !all[cur]) cur = null;
+  const crumbs = $('#pm-crumbs'); crumbs.innerHTML = '';
+  const crumb = (label, id, last) => { const b = document.createElement('button'); b.textContent = label; if (last) b.className = 'cur'; b.onclick = () => { cur = id; selected.clear(); render(); }; crumbs.append(b); };
+  crumb(`📁 ${t('allFolders')}`, null, !cur);
+  for (const [i, f] of pathOf(all, cur).entries()) { crumbs.append('›'); crumb(`${f.emoji || ''} ${f.name}`.trim(), f.id, i === pathOf(all, cur).length - 1); }
+  $('#pm-fbar').classList.toggle('hidden', !!f.q);
+  const ul = $('#pm-flist'); ul.innerHTML = '';
+  if (f.q) return;
+  for (const fo of childrenOf(all, cur)) {
+    const o = subtreeObjs(fo.id), n = o.points.length + o.routes.length + o.shapes.length, sub = o.ids.size - 1;
+    const hid = c.folders.isHidden(fo.id);
+    const li = document.createElement('li'); li.className = 'pm-item' + (hid ? ' dim' : '');
+    li.innerHTML = `<span class="fld-em" style="--fc:${esc(fo.color || '#888')}">${esc(fo.emoji || '📁')}</span>`
+      + `<div class="grow pm-body"><div class="pm-title ellipsis">${esc(fo.name)}</div>`
+      + `<div class="muted small">${t('folderInside')}: ${n}${sub ? ` · 📁${sub}` : ''} · ${esc(fo.authorName || '')}${hid ? ` · ${t('hidden')}` : ''}</div></div>`
+      + `<div class="pm-acts"><button class="btn small" data-a="vis">${hid ? '👁' : '🙈'}</button><button class="btn small" data-a="exp">⬇</button>`
+      + (canEditFolder(fo) ? `<button class="btn small" data-a="edit">⚙</button><button class="btn small" data-a="del">🗑</button>` : '') + `</div>`;
+    li.querySelector('.pm-body').onclick = () => { cur = fo.id; selected.clear(); render(); };
+    li.querySelector('.fld-em').onclick = li.querySelector('.pm-body').onclick;
+    li.querySelector('[data-a="vis"]').onclick = () => { c.folders.toggleHidden(fo.id); c.refreshMapObjects(); render(); c.dlog('folderVis', { hidden: !hid }); };
+    li.querySelector('[data-a="exp"]').onclick = () => { exportFolder = fo.id; openExport(); };
+    li.querySelector('[data-a="edit"]')?.addEventListener('click', () => openFolder(fo.id));
+    li.querySelector('[data-a="del"]')?.addEventListener('click', () => delFolder(fo.id));
+    ul.append(li);
+  }
+}
+
+function openFolder(id) {
+  const t = c.t, fo = id ? c.folders.get(id) : null;
+  if (!fo) {
+    if (c.folders.count() >= MAX_FOLDERS) { c.toast(t('folderLimit')); return; }
+    if (cur && pathOf(fmap(), cur).length >= MAX_DEPTH) { c.toast(t('folderDeep')); return; }
+  }
+  fEdit = id; fColor = fo?.color || c.PALETTE[c.folders.count() % c.PALETTE.length];
+  $('#fd-title').textContent = t(fo ? 'folderEdit' : 'folderNew');
+  $('#fd-name').value = fo?.name || ''; $('#fd-emoji').value = fo?.emoji || ''; $('#fd-msg').textContent = '';
+  const box = $('#fd-colors'); box.innerHTML = '';
+  for (const col of c.PALETTE) {
+    const b = document.createElement('button'); b.className = 'sw' + (col === fColor ? ' active' : ''); b.style.background = col;
+    b.onclick = () => { fColor = col; [...box.children].forEach(x => x.classList.toggle('active', x === b)); };
+    box.append(b);
+  }
+  $('#dlg-folder').classList.remove('hidden');
+}
+async function saveFolder() {
+  const t = c.t, name = $('#fd-name').value.trim().slice(0, 40), emoji = $('#fd-emoji').value.trim().slice(0, 8);
+  if (!name) { $('#fd-msg').textContent = t('folderNoName'); return; }
+  const btn = $('#fd-save'); btn.disabled = true;
+  try {
+    if (fEdit) await c.cloud.updateFolder(c.group.id, c.user, fEdit, { name, emoji, color: fColor });
+    else await c.cloud.addFolder(c.group.id, c.user, { name, emoji, color: fColor, parent: cur, depth: pathOf(fmap(), cur).length + 1, authorName: c.myName() });
+    c.dlog(fEdit ? 'folderEdit' : 'folderAdd', { depth: pathOf(fmap(), cur).length + 1 });
+    $('#dlg-folder').classList.add('hidden');
+  } catch (e) { $('#fd-msg').textContent = c.errText(e); }
+  btn.disabled = false;
+}
+async function delFolder(id) {
+  const t = c.t, all = fmap(), fo = all[id]; if (!fo) return;
+  const o = subtreeObjs(id), me = c.user.uid;
+  const foreign = [...o.points, ...o.routes, ...o.shapes].some(x => x.authorUid !== me) || [...o.ids].some(fid => all[fid]?.authorUid !== me);
+  if (foreign && !isOrg()) { c.toast(t('folderForeign')); return; }
+  const what = t('folderDelWhat').replace('{f}', o.ids.size).replace('{p}', o.points.length).replace('{s}', o.shapes.length).replace('{r}', o.routes.length);
+  if (!confirm(`${t('folderDelAsk').replace('{n}', fo.name)}\n${what}`)) return;
+  try {
+    for (const p of o.points) await c.cloud.deletePoint(c.group.id, p);
+    for (const s of o.shapes) await c.shapes.del(s.id, false);
+    for (const r of o.routes) await c.cloud.deleteRoute(c.group.id, r.id);
+    const order = [...o.ids].sort((a, b) => (all[b]?.depth || 0) - (all[a]?.depth || 0));
+    for (const fid of order) await c.cloud.deleteFolder(c.group.id, fid);
+    if (o.ids.has(cur)) cur = fo.parent || null;
+    c.dlog('folderDel', { folders: o.ids.size, points: o.points.length, shapes: o.shapes.length, routes: o.routes.length });
+  } catch (e) { c.toast(c.errText(e)); }
+  render();
+}
+
+function openMove() {
+  const t = c.t, esc = c.esc, all = fmap();
+  const ul = $('#fm-list'); ul.innerHTML = ''; $('#fm-msg').textContent = '';
+  const add = (label, id, depth) => {
+    const li = document.createElement('li'); li.style.paddingLeft = `${6 + depth * 18}px`; li.innerHTML = label;
+    li.onclick = () => doMove(id); ul.append(li);
+  };
+  add(esc(t('noFolder')), null, 0);
+  const walk = (parent, d) => { for (const fo of childrenOf(all, parent)) { add(`${esc(fo.emoji || '📁')} ${esc(fo.name)}`, fo.id, d); walk(fo.id, d + 1); } };
+  walk(null, 0);
+  $('#dlg-fmove').classList.remove('hidden');
+}
+async function doMove(folder) {
+  const col = tab === 'r' ? 'routes' : tab === 's' ? 'shapes' : 'points';
+  const getObj = id => tab === 'r' ? c.routes.get(id) : tab === 's' ? c.shapes.get(id) : c.points[id];
+  const objs = [...selected].map(getObj).filter(Boolean);
+  if (objs.some(o => !c.canManage(o))) { $('#fm-msg').textContent = c.t('folderCantMove'); return; }
+  try {
+    await c.cloud.moveToFolder(c.group.id, c.user, objs.map(o => ({ col, id: o.id })), folder);
+    c.dlog('folderMove', { n: objs.length, col });
+    $('#dlg-fmove').classList.add('hidden'); selected.clear(); selecting = false; render();
+  } catch (e) { $('#fm-msg').textContent = c.errText(e); }
+}
+
+/** Import: KML folder paths → our folders under the current one; returns index → folder id. */
+async function createImportFolders(paths, msg) {
+  if (!paths.some(p => p?.length)) return () => cur;
+  const all = fmap(), { plan, target } = planImport(all, cur, paths);
+  const idOf = { '': null };
+  const resolve = k => (k in idOf ? idOf[k] : k);
+  for (const [i, p] of plan.entries()) {
+    msg.textContent = `${c.t('working')} 📁 ${i + 1}/${plan.length}`;
+    const parent = resolve(p.parentKey) || null;
+    const depth = (parent ? (all[parent]?.depth || pathOf(all, parent).length) : 0) + 1;
+    const id = await c.cloud.addFolder(c.group.id, c.user, { name: p.name, emoji: '', color: c.PALETTE[(c.folders.count() + i) % c.PALETTE.length], parent, depth, authorName: c.myName() });
+    idOf[p.key] = id; all[id] = { id, name: p.name, parent, depth };
+  }
+  c.dlog('importFolders', { n: plan.length });
+  return i => resolve(target[i] ?? '') || null;
+}
+
+async function exportFolderAs(fmt) {
+  const all = fmap(), root = all[exportFolder]; if (!root) return;
+  const msg = $('#ex-msg'); msg.textContent = c.t('working');
+  const names = s => { const own = s.kind === 'text' ? s.text : (s.label?.text || ''); const ms = c.shapes.measureText(s);
+    return { name: own || c.t('shape_' + s.kind), desc: [ms, `${s.authorName} · ${c.dateTime(s.t)}`].filter(Boolean).join('\n') }; };
+  const at = id => o => c.folders.of(o) === id;
+  const node = id => ({ name: `${all[id].emoji || ''} ${all[id].name}`.trim(), points: Object.values(c.points).filter(at(id)),
+    routes: c.routes.list().filter(at(id)), shapes: c.shapes.list().filter(at(id)), children: childrenOf(all, id).map(f => node(f.id)) });
+  const tree = node(exportFolder), o = subtreeObjs(exportFolder);
+  const base = `${fileBase()}-${root.name.replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 30)}`;
+  try {
+    if (fmt === 'gpx') download(new Blob([pointsRoutesGpx(o.points, o.routes, { name: root.name })], { type: 'application/gpx+xml' }), base + '.gpx');
+    else if (fmt === 'kml') download(new Blob([treeToKml(tree, { names })], { type: 'application/vnd.google-earth.kml+xml' }), base + '.kml');
+    else {
+      const files = { 'doc.kml': treeToKml(tree, { names, photoHref: id => `files/${id}.jpg` }) };
+      const media = o.points.flatMap(p => p.media || []); let i = 0;
+      for (const m of media) {
+        msg.textContent = `${c.t('working')} ${++i}/${media.length}`;
+        const bytes = await c.cloud.loadPhotoBytes(c.group.id, m.id); if (bytes) files[`files/${m.id}.jpg`] = bytes;
+      }
+      download(await makeZip(files), base + '.kmz');
+    }
+    c.dlog('export', { fmt, folder: true, n: o.points.length + o.routes.length + o.shapes.length });
+    msg.textContent = c.t('done');
+  } catch (e) { msg.textContent = c.errText(e); }
 }

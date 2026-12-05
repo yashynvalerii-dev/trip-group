@@ -3,6 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function isGoogle() { return signedIn() && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+    function okFolder(d) { return !('folder' in d) || d.folder == null || (d.folder is string && d.folder.size() <= 40); }
     function isMember(gid) { return exists(/databases/$(database)/documents/groups/$(gid)/members/$(request.auth.uid)); }
     function groupData(gid) { return get(/databases/$(database)/documents/groups/$(gid)).data; }
 
@@ -57,18 +58,19 @@ service cloud.firestore {
             && d.lat is number && d.lat >= -90 && d.lat <= 90
             && d.lng is number && d.lng >= -180 && d.lng <= 180
             && d.t is int
-            && (!('media' in d) || (d.media is list && d.media.size() <= 3));
+            && (!('media' in d) || (d.media is list && d.media.size() <= 3))
+            && okFolder(d);
         }
         function canManage() {
           return resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid;
         }
         allow create: if signedIn() && isMember(gid)
-          && request.resource.data.keys().hasOnly(['authorUid', 'authorName', 'emoji', 'name', 'text', 'lat', 'lng', 't', 'createdAt', 'media'])
+          && request.resource.data.keys().hasOnly(['authorUid', 'authorName', 'emoji', 'name', 'text', 'lat', 'lng', 't', 'createdAt', 'media', 'folder'])
           && request.resource.data.authorUid == request.auth.uid
           && validPoint(request.resource.data);
         // Author or organizer edit emoji, name, text, position and photos; author and time stay.
         allow update: if signedIn() && isMember(gid) && canManage()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['emoji', 'name', 'text', 'lat', 'lng', 'media', 'editedAt', 'editedBy'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['emoji', 'name', 'text', 'lat', 'lng', 'media', 'folder', 'editedAt', 'editedBy'])
           && request.resource.data.editedBy == request.auth.uid
           && validPoint(request.resource.data);
         allow delete: if signedIn() && canManage();
@@ -82,18 +84,43 @@ service cloud.firestore {
             && d.name is string && d.name.size() <= 60
             && d.color is string && d.color.matches('^#[0-9a-f]{6}$')
             && d.pts is list && d.pts.size() >= 2 && d.pts.size() <= 4000
-            && d.t is int && d.dist is int && d.dur is int;
+            && d.t is int && d.dist is int && d.dur is int
+            && okFolder(d);
         }
         allow read: if signedIn() && isMember(gid);
         allow create: if signedIn() && isMember(gid)
-          && request.resource.data.keys().hasOnly(['kind', 'authorUid', 'authorName', 'name', 'color', 'pts', 't', 'dist', 'dur', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['kind', 'authorUid', 'authorName', 'name', 'color', 'pts', 't', 'dist', 'dur', 'createdAt', 'folder'])
           && request.resource.data.authorUid == request.auth.uid
           && validRoute(request.resource.data);
         allow update: if signedIn() && isMember(gid)
           && (resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'color', 'pts', 'dist', 'editedBy', 'editedAt'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'color', 'pts', 'dist', 'folder', 'editedBy', 'editedAt'])
           && request.resource.data.editedBy == request.auth.uid
           && validRoute(request.resource.data);
+        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid);
+      }
+
+      // Folders: one tree for points, routes, shapes; any member creates, author or organizer edits / deletes; ≤ 3 levels.
+      match /folders/{fid} {
+        function validFolder(d) {
+          return d.name is string && d.name.size() > 0 && d.name.size() <= 40
+            && d.emoji is string && d.emoji.size() <= 16
+            && d.color is string && d.color.matches('^#[0-9a-f]{6}$')
+            && d.authorName is string && d.authorName.size() <= 24
+            && d.depth is int && d.depth >= 1 && d.depth <= 3
+            && (d.parent == null ? d.depth == 1
+                : (d.parent is string && get(/databases/$(database)/documents/groups/$(gid)/folders/$(d.parent)).data.depth == d.depth - 1));
+        }
+        allow read: if signedIn() && isMember(gid);
+        allow create: if signedIn() && isMember(gid)
+          && request.resource.data.keys().hasOnly(['name', 'emoji', 'color', 'parent', 'depth', 'authorUid', 'authorName', 't', 'createdAt'])
+          && request.resource.data.authorUid == request.auth.uid && request.resource.data.t is int
+          && validFolder(request.resource.data);
+        allow update: if signedIn() && isMember(gid)
+          && (resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'emoji', 'color', 'editedBy', 'editedAt'])
+          && request.resource.data.editedBy == request.auth.uid
+          && validFolder(request.resource.data);
         allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid);
       }
 
@@ -110,16 +137,17 @@ service cloud.firestore {
             && (!('style' in d) || d.style is map)
             && (!('label' in d) || d.label is map)
             && (!('measure' in d) || d.measure is bool)
-            && (d.kind in ['line', 'polygon', 'rect'] ? 'geo' in d : 'c' in d);
+            && (d.kind in ['line', 'polygon', 'rect'] ? 'geo' in d : 'c' in d)
+            && okFolder(d);
         }
         allow read: if signedIn() && isMember(gid);
         allow create: if signedIn() && isMember(gid)
-          && request.resource.data.keys().hasOnly(['kind', 'authorUid', 'authorName', 'geo', 'c', 'r', 'text', 'style', 'label', 'measure', 't', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['kind', 'authorUid', 'authorName', 'geo', 'c', 'r', 'text', 'style', 'label', 'measure', 't', 'createdAt', 'folder'])
           && request.resource.data.authorUid == request.auth.uid
           && validShape(request.resource.data);
         allow update: if signedIn() && isMember(gid)
           && (resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['geo', 'c', 'r', 'text', 'style', 'label', 'measure', 'editedBy', 'editedAt'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['geo', 'c', 'r', 'text', 'style', 'label', 'measure', 'folder', 'editedBy', 'editedAt'])
           && request.resource.data.editedBy == request.auth.uid
           && validShape(request.resource.data);
         allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid);

@@ -261,7 +261,7 @@ export async function addPoint(code, user, p, photos = []) {
   }
   b.set(pref, {
     authorUid: user.uid, authorName: p.authorName.slice(0, 24), emoji: p.emoji, name: (p.name || '').slice(0, 40), text: p.text.slice(0, 500),
-    lat: round(p.lat), lng: round(p.lng), t: Date.now(), createdAt: fsServerTimestamp(), media,
+    lat: round(p.lat), lng: round(p.lng), t: Date.now(), createdAt: fsServerTimestamp(), media, ...(p.folder ? { folder: p.folder } : {}),
   });
   return queued(b.commit(), 'pointAdd');
 }
@@ -301,7 +301,7 @@ export async function importPoints(code, user, authorName, emoji, items, onProgr
       media.push({ id: mref.id, kind: 'photo', w: ph.w, h: ph.h, thumb: ph.thumb }); ops++;
     }
     b.set(pref, { authorUid: user.uid, authorName: authorName.slice(0, 24), emoji, name: (it.name || '').slice(0, 40), text: it.text.slice(0, 500),
-      lat: round(it.lat), lng: round(it.lng), t: Math.round(it.t || Date.now()), createdAt: fsServerTimestamp(), media });
+      lat: round(it.lat), lng: round(it.lng), t: Math.round(it.t || Date.now()), createdAt: fsServerTimestamp(), media, ...(it.folder ? { folder: it.folder } : {}) });
     ops++; bytes += size; done++;
     onProgress(done);
   }
@@ -349,6 +349,7 @@ export async function addRoute(code, user, r) {
   await queued(setDoc(ref, {
     kind: r.kind, authorUid: user.uid, authorName: r.authorName.slice(0, 24), name: (r.name || '').slice(0, 60), color: r.color,
     pts: cleanPts(r.pts), t: Math.round(r.t || Date.now()), dist: Math.round(r.dist || 0), dur: Math.round(r.dur || 0), createdAt: fsServerTimestamp(),
+    ...(r.folder ? { folder: r.folder } : {}),
   }), 'routeAdd');
   return ref.id;
 }
@@ -381,7 +382,7 @@ export async function addShape(code, user, s) {
   const { collection, doc, setDoc, fsServerTimestamp } = fb.m;
   const ref = doc(collection(fb.db, 'groups', code, 'shapes'));
   return queued(setDoc(ref, { kind: s.kind, authorUid: user.uid, authorName: s.authorName.slice(0, 24), ...shapeFields(s),
-    t: Date.now(), createdAt: fsServerTimestamp() }), 'shapeAdd');
+    t: Date.now(), createdAt: fsServerTimestamp(), ...(s.folder ? { folder: s.folder } : {}) }), 'shapeAdd');
 }
 export async function updateShape(code, user, id, patch) {
   const { doc, updateDoc, fsServerTimestamp } = fb.m;
@@ -395,6 +396,39 @@ export function watchShapes(code, cb) {
   const { collection, onSnapshot } = fb.m;
   return onSnapshot(collection(fb.db, 'groups', code, 'shapes'), { includeMetadataChanges: true },
     s => cb(s.docs.map(d => ({ id: d.id, ...d.data() })), s.docs.filter(d => d.metadata.hasPendingWrites).length), e => warn('shapes', e));
+}
+
+// ---------- folders ----------
+export function watchFolders(code, cb) {
+  const { collection, onSnapshot } = fb.m;
+  return onSnapshot(collection(fb.db, 'groups', code, 'folders'), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => warn('folders', e));
+}
+/** f: { name, emoji, color, parent, depth, authorName } → new id */
+export async function addFolder(code, user, f) {
+  const { collection, doc, setDoc, fsServerTimestamp } = fb.m;
+  const ref = doc(collection(fb.db, 'groups', code, 'folders'));
+  await queued(setDoc(ref, { name: f.name.slice(0, 40), emoji: f.emoji || '', color: f.color, parent: f.parent || null, depth: f.depth,
+    authorUid: user.uid, authorName: f.authorName.slice(0, 24), t: Date.now(), createdAt: fsServerTimestamp() }), 'folderAdd');
+  return ref.id;
+}
+export function updateFolder(code, user, id, patch) {
+  const { doc, updateDoc, fsServerTimestamp } = fb.m;
+  return queued(updateDoc(doc(fb.db, 'groups', code, 'folders', id), {
+    name: patch.name.slice(0, 40), emoji: patch.emoji || '', color: patch.color, editedBy: user.uid, editedAt: fsServerTimestamp() }), 'folderEdit');
+}
+export function deleteFolder(code, id) {
+  const { doc, deleteDoc } = fb.m;
+  return queued(deleteDoc(doc(fb.db, 'groups', code, 'folders', id)), 'folderDel');
+}
+/** Put objects into a folder (null = none). items: [{ col: 'points'|'routes'|'shapes', id }] */
+export async function moveToFolder(code, user, items, folder) {
+  const { doc, writeBatch, fsServerTimestamp } = fb.m;
+  for (let i = 0; i < items.length; i += 400) {
+    const b = writeBatch(fb.db);
+    for (const it of items.slice(i, i + 400))
+      b.update(doc(fb.db, 'groups', code, it.col, it.id), { folder: folder || null, editedBy: user.uid, editedAt: fsServerTimestamp() });
+    await queued(b.commit(), 'folderMove');
+  }
 }
 
 // ---------- positions & tracks ----------

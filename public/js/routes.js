@@ -81,7 +81,7 @@ export function render() {
   const hidden = hiddenSet();
   for (const [id, l] of Object.entries(layers)) if (!routes[id] || hidden.has(id) || draw?.editId === id) { l.remove(); delete layers[id]; }
   for (const r of Object.values(routes)) {
-    if (hidden.has(r.id) || draw?.editId === r.id) continue;
+    if (hidden.has(r.id) || c.folderHides?.(r) || draw?.editId === r.id) { if (layers[r.id]) { layers[r.id].remove(); delete layers[r.id]; } continue; }
     layers[r.id]?.remove();
     const g = L.layerGroup().addTo(c.map);
     const line = L.polyline(r.pts.map(p => [p.lat, p.lng]), { color: r.color, weight: 5, opacity: 0.85 }).addTo(g);
@@ -95,7 +95,7 @@ function popup(r) {
   const t = c.t, esc = c.esc, st = stats(r);
   const can = c.canManage(r);
   return `<div class="pt-pop"><strong>${r.kind === 'rec' ? '⏺' : '〰️'} ${esc(r.name || t(r.kind === 'rec' ? 'track' : 'route'))}</strong>`
-    + `<div class="muted small">${esc(r.authorName)} · ${c.dateTime(r.t)}</div>`
+    + `<div class="muted small">${esc(r.authorName)} · ${c.dateTime(r.t)}</div>` + (c.folderLine?.(r) || '')
     + `<div>${fmtDist(st.dist)}${st.dur ? ` · ${fmtDur(st.dur)}` : ''}${st.kmh ? ` · ${st.kmh} km/h` : ''}${st.climb ? ` · ↗${st.climb.up} m ↘${st.climb.down} m` : ''}</div>`
     + `<div class="row wrap"><button class="btn small" data-rhide="${esc(r.id)}">🙈 ${t('hide')}</button>`
     + (can ? `<button class="btn small" data-rmeta="${esc(r.id)}">✏️ ${t('edit')}</button>`
