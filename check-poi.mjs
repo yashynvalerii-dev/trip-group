@@ -13,3 +13,10 @@ assert.equal(a.area, 'Dorf'); assert.equal(a.hasArea, true); assert.deepEqual(a.
 assert.equal(parseAnswer({}).hasArea, false);
 assert.equal(Object.keys(CATS).length, 14);
 console.log('check-poi OK');
+{
+  const { overpassError } = await import('./public/js/poi.js');
+  const page = '<?xml version="1.0" encoding="UTF-8"?><html><body><p><strong style="color:#FF0000">Error</strong>: line 3: parse error: Unknown type "x" </p></body></html>';
+  assert.equal(overpassError(page, 400), 'line 3: parse error: Unknown type "x"');
+  assert.equal(overpassError('', 429), 'HTTP 429');
+  console.log('check-poi errors OK');
+}

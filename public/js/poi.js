@@ -71,18 +71,29 @@ export function open(ll) {
 }
 
 // ---------- network & cache ----------
+/** Overpass answers errors (busy, rate limit, bad query) as an XML/HTML page, sometimes with status 200. */
+export function overpassError(txt, status) {
+  const m = /<strong[^>]*>\s*Error\s*<\/strong>\s*:?\s*([^<]+)/i.exec(txt) || /<p>\s*([^<]{8,200})<\/p>/i.exec(txt) || /<remark>\s*([^<]+)/i.exec(txt);
+  return (m ? m[1] : `HTTP ${status}`).replace(/\s+/g, ' ').trim().slice(0, 160);
+}
 async function overpass(q) {
-  let err = null;
+  const errs = [];
   for (const url of SERVERS) {
-    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 30000);
+    const host = new URL(url).host, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 30000);
     try {
       const r = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: q }), signal: ctl.signal });
-      if (r.status === 429 || r.status >= 500) throw new Error(`HTTP ${r.status}`);
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return await r.json();
-    } catch (e) { err = e; } finally { clearTimeout(tm); }
+      const txt = await r.text();
+      if (r.ok && /^\s*\{/.test(txt)) {
+        const j = JSON.parse(txt);
+        if (j.remark && /error|timed out|out of memory/i.test(j.remark) && !j.elements?.length) throw new Error(j.remark.slice(0, 160));
+        return j;
+      }
+      throw new Error(overpassError(txt, r.status));
+    } catch (e) { errs.push(`${host}: ${e?.name === 'AbortError' ? 'timeout' : e?.message || e}`); }
+    finally { clearTimeout(tm); }
   }
-  throw err || new Error('overpass');
+  c?.dlog('overpassErr', { errs, q: q.slice(0, 400) });
+  throw new Error(errs.join(' | '));
 }
 const ckey = s => `${s.cat}|${s.name.trim().toLowerCase()}|${s.radius}|${s.at.lat.toFixed(3)},${s.at.lng.toFixed(3)}`;
 function cacheGet(k) { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); const e = o[k]; return e && Date.now() - e.t < TTL ? e.v : null; } catch { return null; } }
@@ -112,7 +123,7 @@ async function find() {
     }
     show(res);
     c.dlog('poiFind', { cat: state.cat || null, named: !!state.name, radius: state.radius, n: res.items.length });
-  } catch (e) { msg.textContent = `${t('poiErr')} (${String(e?.message || e).slice(0, 40)})`; c.dlog('poiErr', { msg: String(e?.message || e).slice(0, 80) }); }
+  } catch (e) { msg.textContent = `${t('poiErr')}\n${String(e?.message || e).slice(0, 300)}`; c.dlog('poiErr', { msg: String(e?.message || e).slice(0, 80) }); }
   busy = false; $('#poi-find').disabled = false;
 }
 
