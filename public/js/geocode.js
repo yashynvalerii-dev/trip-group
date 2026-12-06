@@ -4,6 +4,7 @@
 // one at a time with ≥ 1.1 s between them on this phone, answers kept here for 30 days.
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
 const PHOTON = 'https://photon.komoot.io';
+const FORMATTER = 'https://unpkg.com/@fragaria/address-formatter@7.2.0/dist/umd/address-formatter.js';   // OpenCage address-formatting templates, MIT
 const KEY = 'tg.geocode', TTL = 30 * 86400000, MAX_ENTRIES = 500, GAP = 1100;
 let chain = Promise.resolve(), last = 0;
 
@@ -32,6 +33,34 @@ function cachePut(k, a) {
   } catch {}
 }
 
+/** Parts of a Nominatim `address` for copying: street, house, postcode, place — no venue names, no country. */
+export function parts(a) {
+  if (!a) return null;
+  const road = a.road || a.pedestrian || a.footway || a.path || a.track || a.square || '';
+  const city = a.city || a.town || a.village || a.hamlet || a.municipality || a.isolated_dwelling || '';
+  if (!road && !city) return null;
+  return { road, houseNumber: road ? a.house_number || '' : '', postcode: a.postcode || '', city, state: a.state || '', countryCode: (a.country_code || '').toUpperCase() };
+}
+/** Plain one-line copy text in the country's postal order, e.g. "Hauptstraße 5, 15848 Lindenberg".
+ *  Uses the OpenCage templates when loaded, otherwise the common European order. */
+export function lineOf(p, fmt = null) {
+  if (!p) return '';
+  if (fmt) {
+    try {
+      const comp = Object.fromEntries(Object.entries(p).filter(([, v]) => v));
+      const lines = fmt.format(comp, { output: 'array', fallbackCountryCode: 'DE' }).map(s => String(s).trim()).filter(Boolean);
+      if (lines.length) return lines.join(', ');
+    } catch {}
+  }
+  return [[p.road, p.houseNumber].filter(Boolean).join(' '), [p.postcode, p.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+}
+let fmtLib = null;
+async function formatter() {
+  if (window.addressFormatter) return window.addressFormatter;
+  fmtLib ??= new Promise(ok => { const s = document.createElement('script'); s.src = FORMATTER; s.onload = () => ok(window.addressFormatter || null); s.onerror = () => ok(null); document.head.append(s); });
+  return fmtLib;
+}
+
 /** Short one-line address from Nominatim's `address` object; '' when there is nothing below country level. */
 export function shortAddress(a, name = '') {
   if (!a) return '';
@@ -48,20 +77,25 @@ export function photonAddress(p) {
   return shortAddress({ road: p.street, house_number: p.housenumber, city: p.city, town: p.district, village: p.locality, postcode: p.postcode, state: p.state, country: p.country }, p.name || '');
 }
 
-/** Address of a place, or '' when OSM has none there (or there is no connection). */
-export async function reverse(lat, lng, lang = 'ru') {
-  const k = ckey(lang, lat, lng), hit = cacheGet(k);
+/** Address of a place for pasting into transport / navigation apps: local names, postal order, no venue, no country.
+ *  → { text, name } (text '' when OSM has nothing there, or there is no connection). */
+export async function reverse(lat, lng) {
+  const k = ckey('local', lat, lng), hit = cacheGet(k);
   if (hit) return hit.a;
-  let a = '';
+  let p = null, name = '';
   try {
-    const j = await slot(() => getJson(`${NOMINATIM}/reverse?format=jsonv2&addressdetails=1&zoom=18&lat=${lat.toFixed(6)}&lon=${lng.toFixed(6)}&accept-language=${lang}`));
-    a = shortAddress(j?.address, j?.name);
+    // "xx" matches no translation, so Nominatim answers with the names on the signs (the plain `name` tags).
+    const j = await slot(() => getJson(`${NOMINATIM}/reverse?format=jsonv2&addressdetails=1&zoom=18&lat=${lat.toFixed(6)}&lon=${lng.toFixed(6)}&accept-language=xx`));
+    p = parts(j?.address); name = j?.name && j.name !== p?.road ? j.name : '';
   } catch {
     try {
-      const j = await slot(() => getJson(`${PHOTON}/reverse?lat=${lat.toFixed(6)}&lon=${lng.toFixed(6)}${['en', 'de', 'fr'].includes(lang) ? `&lang=${lang}` : ''}`));
-      a = photonAddress(j?.features?.[0]?.properties);
-    } catch { return ''; }           // offline: not cached, try again later
+      const j = await slot(() => getJson(`${PHOTON}/reverse?lat=${lat.toFixed(6)}&lon=${lng.toFixed(6)}`));
+      const q = j?.features?.[0]?.properties;
+      p = q ? parts({ road: q.street, house_number: q.housenumber, city: q.city || q.locality || q.district, postcode: q.postcode, state: q.state, country_code: q.countrycode }) : null;
+      name = q?.name && q.name !== q.street ? q.name : '';
+    } catch { return { text: '', name: '' }; }           // offline: not cached, try again later
   }
+  const a = { text: lineOf(p, p ? await formatter() : null), name };
   cachePut(k, a);
   return a;
 }

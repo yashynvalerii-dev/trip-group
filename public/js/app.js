@@ -17,7 +17,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.25.0';
+export const VERSION = '0.25.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -105,9 +105,11 @@ async function copyText(txt) {
 async function copyAddress(lat, lng) {
   const ll = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
   toast(t('addrLooking'));
-  const a = await geocode.reverse(lat, lng, getLang());
-  dlog('addrCopy', { found: !!a });
-  if (a) copyText(a); else { toast(t('addrNone')); setTimeout(() => copyText(ll), 1200); }
+  const a = await geocode.reverse(lat, lng);
+  dlog('addrCopy', { found: !!a.text, named: !!a.name });
+  if (!a.text) { toast(t('addrNone')); setTimeout(() => copyText(ll), 1200); return; }
+  try { await navigator.clipboard.writeText(a.text); toast(`${t('copied')}: ${a.text}${a.name ? ` (${a.name})` : ''}`); }
+  catch { prompt(t('copied'), a.text); }
 }
 function openCtxMenu(ll) {
   const el = document.createElement('div'); el.className = 'ctx-menu';
