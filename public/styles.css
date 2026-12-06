@@ -208,3 +208,7 @@ textarea { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; border-
 .al-btn { font-size: 20px; }
 .al-hist { max-height: 35vh; overflow-y: auto; }
 #al-types .btn.active, #al-here.active, #al-pick.active { outline: 2px solid #1e88e5; }
+.ctx-pop .leaflet-popup-content { margin: 8px 10px; }
+.ctx-menu { display: flex; flex-direction: column; gap: 4px; min-width: 190px; }
+.ctx-menu .btn { text-align: left; }
+.leaflet-control-geocoder { box-shadow: 0 1px 5px #0004; }

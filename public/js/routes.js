@@ -120,11 +120,11 @@ function bar(mode) {
   for (const b of ['#rb-undo', '#rb-cancel', '#rb-finish']) $(b).classList.toggle('hidden', mode !== 'draw');
   for (const b of ['#rb-pause', '#rb-stop']) $(b).classList.toggle('hidden', mode !== 'rec');
 }
-export function startDraw(editId) {
+export function startDraw(editId, first = null) {
   if (rec) { c.toast(c.t('recBusy')); return; }
   if (draw) cancelDraw();
   const r = editId ? routes[editId] : null;
-  draw = { pts: r ? r.pts.map(p => ({ lat: p.lat, lng: p.lng })) : [], editId: r?.id || null, color: r?.color || c.myColor(), layer: L.layerGroup().addTo(c.map) };
+  draw = { pts: r ? r.pts.map(p => ({ lat: p.lat, lng: p.lng })) : first ? [{ lat: first.lat, lng: first.lng }] : [], editId: r?.id || null, color: r?.color || c.myColor(), layer: L.layerGroup().addTo(c.map) };
   c.closeOverlays();
   bar('draw'); render(); renderDraw();
   c.dlog('drawStart', { edit: !!r });

@@ -12,11 +12,12 @@ import * as shapes from './shapes.js';
 import * as folders from './folders.js';
 import * as comments from './comments.js';
 import * as alerts from './alerts.js';
+import * as geocode from './geocode.js';
 import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.24.0';
+export const VERSION = '0.25.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -94,6 +95,63 @@ function avatarHtml(m, uid, size = 28) {
   return `<span class="ava" style="background:${validColor(m?.color) ? m.color : colorFor(uid)};width:${size}px;height:${size}px">${esc(name[0]?.toUpperCase() || '?')}</span>`;
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- long-press menu, addresses, search ----------
+async function copyText(txt) {
+  try { await navigator.clipboard.writeText(txt); toast(`${t('copied')}: ${txt}`); }
+  catch { prompt(t('copied'), txt); }
+}
+/** Address from OSM; when there is none (or no connection) the coordinates are copied instead. */
+async function copyAddress(lat, lng) {
+  const ll = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+  toast(t('addrLooking'));
+  const a = await geocode.reverse(lat, lng, getLang());
+  dlog('addrCopy', { found: !!a });
+  if (a) copyText(a); else { toast(t('addrNone')); setTimeout(() => copyText(ll), 1200); }
+}
+function openCtxMenu(ll) {
+  const el = document.createElement('div'); el.className = 'ctx-menu';
+  const item = (label, fn) => { const b = document.createElement('button'); b.className = 'btn small'; b.textContent = label; b.onclick = () => { map.closePopup(); fn(); }; el.append(b); };
+  item(`📍 ${t('ctxPoint')}`, () => openPointDialog({ lat: ll.lat, lng: ll.lng, src: 'map' }));
+  item(`〰️ ${t('ctxRoute')}`, () => routes.startDraw(null, { lat: ll.lat, lng: ll.lng }));
+  item(`🔷 ${t('ctxShape')}`, () => shapes.open());
+  item(`🏠 ${t('ctxAddr')}`, () => copyAddress(ll.lat, ll.lng));
+  item(`📋 ${t('copyCoords')}`, () => copyText(`${ll.lat.toFixed(6)}, ${ll.lng.toFixed(6)}`));
+  L.popup({ closeButton: true, className: 'ctx-pop', autoPanPadding: [20, 60] }).setLatLng(ll).setContent(el).openOn(map);
+  dlog('ctxMenu');
+}
+const GEOCODER_JS = 'https://unpkg.com/leaflet-control-geocoder@3.3.1/dist/Control.Geocoder.js';
+const GEOCODER_CSS = 'https://unpkg.com/leaflet-control-geocoder@3.3.1/dist/Control.Geocoder.css';
+let searchMark = null;
+/** Search by address: the leaflet-control-geocoder control, fed by our throttled and cached Nominatim calls (no suggestions while typing). */
+async function addSearch() {
+  try {
+    if (!L.Control.Geocoder) {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = GEOCODER_CSS; document.head.append(css);
+      await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = GEOCODER_JS; s.onload = ok; s.onerror = bad; document.head.append(s); });
+    }
+    if (!map || !L.Control.Geocoder) return;
+    const geocoder = { geocode: async q => (await geocode.search(q, getLang())).map(r => ({ name: r.name, center: L.latLng(r.lat, r.lng),
+      bbox: r.bbox ? L.latLngBounds([r.bbox[0], r.bbox[2]], [r.bbox[1], r.bbox[3]]) : L.latLngBounds([r.lat, r.lng], [r.lat, r.lng]) })) };
+    let attributed = false;
+    L.Control.geocoder({ geocoder, defaultMarkGeocode: false, collapsed: true, position: 'topleft', placeholder: t('searchPh'), errorMessage: t('searchNone'), showResultIcons: false })
+      .on('startgeocode', () => { if (!attributed) { map.attributionControl.addAttribution(`${t('searchBy')} © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (Nominatim)`); attributed = true; } })
+      .on('markgeocode', e => {
+        const g = e.geocode; map.fitBounds(g.bbox, { maxZoom: 16 });
+        searchMark?.remove();
+        const el = document.createElement('div'); el.className = 'pt-pop';
+        el.innerHTML = `<div class="txt">${esc(g.name)}</div>`;
+        const row = document.createElement('div'); row.className = 'row wrap';
+        const b1 = document.createElement('button'); b1.className = 'btn small primary'; b1.textContent = `📍 ${t('ctxPoint')}`;
+        b1.onclick = () => { map.closePopup(); searchMark?.remove(); openPointDialog({ lat: g.center.lat, lng: g.center.lng, src: 'map', name: g.name.split(',')[0].slice(0, 40), text: g.name }); };
+        const b2 = document.createElement('button'); b2.className = 'btn small'; b2.textContent = '✕';
+        b2.onclick = () => { map.closePopup(); searchMark?.remove(); searchMark = null; };
+        row.append(b1, b2); el.append(row);
+        searchMark = L.marker(g.center, { pmIgnore: true }).addTo(map).bindPopup(el).openPopup();
+        dlog('search', { n: 1 });
+      }).addTo(map);
+  } catch (e) { dlog('searchLoadErr', { msg: String(e?.message || e).slice(0, 100) }); }
+}
 
 // ---------- own look & icon scale ----------
 const hasProfile = () => !!(settings.profTouched || settings.prof?.ava || settings.prof?.emoji || settings.prof?.tag);
@@ -209,16 +267,14 @@ function openMap() {
     cloud.getMapConfig().then(cfg => { mapCfg = cfg; renderLayerList(); if (settings.layer === 'carto') setBaseLayer('carto'); if (wmReady) wikimapia.setConfigKey(cfg.wikimapiaKey); });
     const zoomClass = () => map.getContainer().classList.toggle('z15', map.getZoom() >= 15);
     map.on('zoomend', zoomClass); zoomClass();
-    map.on('contextmenu', e => { if (!pickReturn && !routes.isDrawing() && !shapes.isBusy() && !images.isBusy()) openPointDialog({ lat: e.latlng.lat, lng: e.latlng.lng, src: 'map' }); });
+    map.on('contextmenu', e => { if (!pickReturn && !routes.isDrawing() && !shapes.isBusy() && !images.isBusy()) openCtxMenu(e.latlng); });
+    addSearch();
     map.on('popupopen', e => {
       e.popup.getElement()?.querySelectorAll('[data-photo]').forEach(img => { img.onclick = () => showPhoto(img.dataset.photo, img.src); });
       const cp = e.popup.getElement()?.querySelector('[data-copy]');
-      if (cp) cp.onclick = async () => {
-        const txt = cp.dataset.copy;
-        try { await navigator.clipboard.writeText(txt); toast(`${t('copied')}: ${txt}`); }
-        catch { prompt(t('copyCoords'), txt); }
-        dlog('coordsCopy');
-      };
+      if (cp) cp.onclick = () => { copyText(cp.dataset.copy); dlog('coordsCopy'); };
+      const ad = e.popup.getElement()?.querySelector('[data-addr]');
+      if (ad) ad.onclick = () => { const [la, ln] = ad.dataset.addr.split(',').map(Number); copyAddress(la, ln); };
       alerts.onPopup(e.popup.getElement());
       const cmb = e.popup.getElement()?.querySelector('[data-cm]');
       if (cmb) cmb.onclick = () => {
@@ -445,7 +501,7 @@ function renderPoints() {
       + (p.media?.length ? `<div class="thumbs">${p.media.map(m => `<img src="${esc(m.thumb || '')}" data-photo="${esc(m.id)}" alt="">`).join('')}</div>` : '')
       + `<div class="muted small">${esc(p.authorName)} · ${dateTime(p.t)}</div>` + folderLine(p)
       + `<div class="row">${comments.button('points', p.id)}</div>`
-      + `<div class="row"><button class="btn small" data-copy="${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}">📋 ${t('copyCoords')}</button>`
+      + `<div class="row"><button class="btn small" data-copy="${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}">📋 ${t('copyCoords')}</button><button class="btn small" data-addr="${p.lat.toFixed(6)},${p.lng.toFixed(6)}">🏠 ${t('address')}</button>`
       + `<a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(6)},${p.lng.toFixed(6)}">🗺 Google Maps</a></div>`
       + (group.organizerUid === user.uid ? `<button class="btn small" data-area="${esc(p.id)}">📥 ${t('areaAround')}</button>` : '')
       + (canDel ? `<div class="row"><button class="btn small" data-edit="${esc(p.id)}">✏️ ${t('edit')}</button>`

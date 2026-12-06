@@ -3,10 +3,10 @@
 // - Libraries from CDNs (Leaflet, Firebase SDK, QR, JSZip): pinned versions → cache-first, so the app starts offline.
 // - OSM tiles the user has already viewed: network-first with offline fallback (no pre-download — OSM policy).
 // - Firebase reserved URLs (/__/*) are never touched (dev-hub guide).
-const VERSION = '0.24.0';
+const VERSION = '0.25.0';
 const SHELL = 'tg-shell-' + VERSION, LIBS = 'tg-libs-1', TILES = 'tg-tiles-1';
 const SHELL_FILES = ['/', '/index.html', '/styles.css?v=' + VERSION, '/js/app.js?v=' + VERSION, '/js/geo.js', '/js/i18n.js', '/js/cloud.js',
-  '/js/diag.js', '/js/photo.js', '/js/coords.js', '/js/geofiles.js', '/js/points-manager.js', '/js/routes.js', '/js/layers.js', '/js/offline.js', '/js/shapes.js', '/js/images.js', '/js/kmz.js', '/js/wikimapia.js', '/js/folders.js', '/js/comments.js', '/js/alerts.js',
+  '/js/diag.js', '/js/photo.js', '/js/coords.js', '/js/geofiles.js', '/js/points-manager.js', '/js/routes.js', '/js/layers.js', '/js/offline.js', '/js/shapes.js', '/js/images.js', '/js/kmz.js', '/js/wikimapia.js', '/js/folders.js', '/js/comments.js', '/js/alerts.js', '/js/geocode.js',
   '/manifest.json', '/icon.svg'];
 const FB = 'https://www.gstatic.com/firebasejs/10.14.1/';
 const LIB_FILES = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
@@ -15,7 +15,7 @@ const LIB_FILES = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://
   'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js', 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
   'https://unpkg.com/protomaps-leaflet@5.1.0/dist/protomaps-leaflet.js',
   FB + 'firebase-app.js', FB + 'firebase-auth.js', FB + 'firebase-firestore.js', FB + 'firebase-database.js'];
-const LIB_PREFIXES = ['https://unpkg.com/leaflet@1.9.4/', 'https://unpkg.com/@tmcw/togeojson@5.8.1/', 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/', 'https://unpkg.com/leaflet-distortableimage@0.21.9/', 'https://unpkg.com/leaflet-textpath@1.3.2/', 'https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/', 'https://unpkg.com/protomaps-leaflet@5.1.0/', 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/',
+const LIB_PREFIXES = ['https://unpkg.com/leaflet@1.9.4/', 'https://unpkg.com/@tmcw/togeojson@5.8.1/', 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/', 'https://unpkg.com/leaflet-distortableimage@0.21.9/', 'https://unpkg.com/leaflet-textpath@1.3.2/', 'https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/', 'https://unpkg.com/protomaps-leaflet@5.1.0/', 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/', 'https://unpkg.com/leaflet-control-geocoder@3.3.1/',
   'https://cdn.jsdelivr.net/npm/jszip@3.10.1/', FB];
 const TILE_HOSTS = ['tile.openstreetmap.org'];
 const AREAS = 'https://yashynvalerii-dev.github.io/trip-group-maps/areas/';
