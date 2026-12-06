@@ -13,11 +13,12 @@ import * as folders from './folders.js';
 import * as comments from './comments.js';
 import * as alerts from './alerts.js';
 import * as geocode from './geocode.js';
+import * as poi from './poi.js';
 import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.25.1';
+export const VERSION = '0.26.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -117,6 +118,7 @@ function openCtxMenu(ll) {
   item(`📍 ${t('ctxPoint')}`, () => openPointDialog({ lat: ll.lat, lng: ll.lng, src: 'map' }));
   item(`〰️ ${t('ctxRoute')}`, () => routes.startDraw(null, { lat: ll.lat, lng: ll.lng }));
   item(`🔷 ${t('ctxShape')}`, () => shapes.open());
+  item(`🔎 ${t('ctxFind')}`, () => poi.open(ll));
   item(`🏠 ${t('ctxAddr')}`, () => copyAddress(ll.lat, ll.lng));
   item(`📋 ${t('copyCoords')}`, () => copyText(`${ll.lat.toFixed(6)}, ${ll.lng.toFixed(6)}`));
   L.popup({ closeButton: true, className: 'ctx-pop', autoPanPadding: [20, 60] }).setLatLng(ll).setContent(el).openOn(map);
@@ -359,7 +361,7 @@ function openMap() {
 function closeGroup(reason = 'close') {
   if (group) reporter?.stop(reason);
   unsub.forEach(u => { try { u(); } catch {} }); unsub = [];
-  alerts.clear();
+  alerts.clear(); poi.clear();
   Object.values(trackUnsub).forEach(u => { try { u(); } catch {} }); trackUnsub = {};
   stopGps(); releaseWake();
   members = {}; positions = {}; tracks = {};
@@ -853,6 +855,7 @@ function setupMap() {
   $$('[data-close]').forEach(b => b.onclick = () => b.closest('.panel, .modal').classList.add('hidden'));
   $('#btn-point').onclick = () => openPointDialog(null);
   $('#btn-pm').onclick = () => { togglePanel(null); pm.open(); };
+  poi.init({ get map() { return map; }, t, esc, toast, dlog, distance, openPointDialog, copyText, copyAddress });
   alerts.init({ get map() { return map; }, get user() { return user; }, get group() { return group; }, t, esc, toast, errText, dlog, cloud, dateTime, distance,
     isOrganizer: () => group?.organizerUid === user.uid, myFix: () => (myFix && myFix.acc <= settings.maxAccM ? myFix : null),
     memberName: uid => members[uid]?.name || '', memberCount: () => Object.keys(members).length,
