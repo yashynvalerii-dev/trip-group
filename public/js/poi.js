@@ -19,7 +19,16 @@ export const CATS = {
 };
 export const RADII = [0, 500, 1000, 2000, 5000, 10000];     // 0 = the settlement where the menu was opened
 export const FALLBACK_RADIUS = 2000, LIMIT = 50;
-const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+// Public Overpass servers with browser access (CORS); they are often busy, so Nominatim is the last resort.
+const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.osm.jp/api/interpreter'];
+// Nominatim "special phrases" (English works everywhere) for the same categories.
+export const PHRASES = { supermarket: 'supermarket', shop: 'convenience', pharmacy: 'pharmacy', stop: 'bus stop', station: 'railway station', fuel: 'fuel',
+  food: 'restaurant', toilets: 'toilets', water: 'drinking water', atm: 'atm', health: 'hospital', parking: 'parking', camping: 'camp site', lodging: 'hotel' };
+/** Pure: [w, s, e, n] box of a radius around a point. */
+export function boxAround(lat, lng, r) {
+  const dLat = r / 111320, dLng = r / (111320 * Math.max(0.1, Math.cos(lat * Math.PI / 180)));
+  return [lng - dLng, lat - dLat, lng + dLng, lat + dLat];
+}
 const KEY = 'tg.poi', TTL = 86400000, MAX_ENTRIES = 40;
 
 /** Pure: Overpass QL for a category and / or a name, in an area (settlement) or around a point. */
@@ -79,7 +88,7 @@ export function overpassError(txt, status) {
 async function overpass(q) {
   const errs = [];
   for (const url of SERVERS) {
-    const host = new URL(url).host, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 30000);
+    const host = new URL(url).host, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
     try {
       const r = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: q }), signal: ctl.signal });
       const txt = await r.text();
@@ -116,13 +125,23 @@ async function find() {
   try {
     if (!res) {
       msg.textContent = t('working');
-      let used = state.radius, a = parseAnswer(await overpass(buildQuery({ ...state.at, cat: state.cat, name: state.name, radius: used })));
-      if (!used && !a.hasArea) { used = FALLBACK_RADIUS; a = parseAnswer(await overpass(buildQuery({ ...state.at, cat: state.cat, name: state.name, radius: used }))); }
-      res = { area: a.area, radius: used, items: a.items };
+      let used = state.radius;
+      try {
+        let a = parseAnswer(await overpass(buildQuery({ ...state.at, cat: state.cat, name: state.name, radius: used })));
+        if (!used && !a.hasArea) { used = FALLBACK_RADIUS; a = parseAnswer(await overpass(buildQuery({ ...state.at, cat: state.cat, name: state.name, radius: used }))); }
+        res = { area: a.area, radius: used, items: a.items, src: 'overpass' };
+      } catch (e) {
+        // Overpass servers busy or down → Nominatim inside a box (fewer details, ≤ 40 places).
+        msg.textContent = t('poiFallback');
+        used = used || FALLBACK_RADIUS;
+        const q = [state.name, state.cat ? PHRASES[state.cat] : ''].filter(Boolean).join(' ');
+        const items = await c.searchBox(q, boxAround(state.at.lat, state.at.lng, used), c.lang());
+        res = { area: null, radius: used, items, src: 'nominatim', err: String(e?.message || e).slice(0, 200) };
+      }
       cachePut(k, res);
     }
     show(res);
-    c.dlog('poiFind', { cat: state.cat || null, named: !!state.name, radius: state.radius, n: res.items.length });
+    c.dlog('poiFind', { cat: state.cat || null, named: !!state.name, radius: state.radius, n: res.items.length, src: res.src || 'cache', err: res.err || null });
   } catch (e) { msg.textContent = `${t('poiErr')}\n${String(e?.message || e).slice(0, 300)}`; c.dlog('poiErr', { msg: String(e?.message || e).slice(0, 80) }); }
   busy = false; $('#poi-find').disabled = false;
 }
@@ -143,7 +162,8 @@ function addrOf(tg) {
 function show(res) {
   const t = c.t, esc = c.esc, at = state.at;
   const items = res.items.map(it => ({ ...it, d: c.distance(at, it) })).sort((a, b) => a.d - b.d).slice(0, LIMIT);
-  $('#poi-msg').textContent = `${items.length ? `${t('poiFound')}: ${items.length}` : t('poiNone')} · ${res.radius ? `${t('poiWithin')} ${km(res.radius)}` : res.area || t('poiTown')}`;
+  $('#poi-msg').textContent = `${items.length ? `${t('poiFound')}: ${items.length}` : t('poiNone')} · ${res.radius ? `${t('poiWithin')} ${km(res.radius)}` : res.area || t('poiTown')}`
+    + (res.src === 'nominatim' ? `\n${t('poiViaNominatim')}` : '');
   clear(true);
   layer = L.layerGroup().addTo(c.map);
   if (!c.attributed) { c.map.attributionControl.addAttribution(`${t('poiBy')} © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (Overpass)`); c.attributed = true; }

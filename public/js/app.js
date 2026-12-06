@@ -18,7 +18,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.26.1';
+export const VERSION = '0.26.2';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -855,7 +855,7 @@ function setupMap() {
   $$('[data-close]').forEach(b => b.onclick = () => b.closest('.panel, .modal').classList.add('hidden'));
   $('#btn-point').onclick = () => openPointDialog(null);
   $('#btn-pm').onclick = () => { togglePanel(null); pm.open(); };
-  poi.init({ get map() { return map; }, t, esc, toast, dlog, distance, openPointDialog, copyText, copyAddress });
+  poi.init({ get map() { return map; }, t, esc, toast, dlog, distance, openPointDialog, copyText, copyAddress, searchBox: geocode.searchBox, lang: getLang });
   alerts.init({ get map() { return map; }, get user() { return user; }, get group() { return group; }, t, esc, toast, errText, dlog, cloud, dateTime, distance,
     isOrganizer: () => group?.organizerUid === user.uid, myFix: () => (myFix && myFix.acc <= settings.maxAccM ? myFix : null),
     memberName: uid => members[uid]?.name || '', memberCount: () => Object.keys(members).length,

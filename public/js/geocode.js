@@ -100,6 +100,19 @@ export async function reverse(lat, lng) {
   return a;
 }
 
+/** Places of a kind inside a box (fallback of "Find nearby" when Overpass is down). bbox [w, s, e, n]. Max 40 by policy. */
+export async function searchBox(q, bbox, lang = 'ru') {
+  const vb = bbox.map(v => v.toFixed(5)).join(',');
+  const j = await slot(() => getJson(`${NOMINATIM}/search?format=jsonv2&limit=40&bounded=1&extratags=1&addressdetails=1&viewbox=${vb}&q=${encodeURIComponent(q)}&accept-language=${lang}`, 15000));
+  return (Array.isArray(j) ? j : []).map(x => {
+    const a = x.address || {};
+    return { id: `${x.osm_type}/${x.osm_id}`, lat: +x.lat, lng: +x.lon, tags: { name: x.name || '', ...(x.extratags || {}),
+      ...(a.road ? { 'addr:street': a.road } : {}), ...(a.house_number ? { 'addr:housenumber': a.house_number } : {}),
+      ...(a.postcode ? { 'addr:postcode': a.postcode } : {}), ...((a.city || a.town || a.village) ? { 'addr:city': a.city || a.town || a.village } : {}),
+      [x.category]: x.type } };
+  }).filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lng));
+}
+
 /** Search by text (on the "find" button only — no search-as-you-type). → [{ name, lat, lng, bbox: [s, w, n, e] }] */
 export async function search(q, lang = 'ru') {
   q = String(q || '').trim().slice(0, 200); if (!q) return [];

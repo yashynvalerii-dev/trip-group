@@ -20,3 +20,10 @@ console.log('check-poi OK');
   assert.equal(overpassError('', 429), 'HTTP 429');
   console.log('check-poi errors OK');
 }
+{
+  const { boxAround, PHRASES, CATS } = await import('./public/js/poi.js');
+  const [w, s, e, n] = boxAround(52, 14, 2000);
+  assert.ok(Math.abs((n - s) * 111320 - 4000) < 1); assert.ok(w < 14 && e > 14);
+  assert.deepEqual(Object.keys(PHRASES).sort(), Object.keys(CATS).sort());
+  console.log('check-poi fallback OK');
+}
