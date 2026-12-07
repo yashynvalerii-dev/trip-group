@@ -5,7 +5,10 @@
 // Limit: ~100 requests / 5 min per key — counted here; error 1004 pauses the layer.
 
 const API = 'https://api.wikimapia.org/';
-const CELL_Z = 15, CACHE = 'tg-wm', KEEP_MS = 30 * 86400000, MAX_PER_5MIN = 90, PAGE = 100, MAX_PAGES = 5;
+const CELL_Z = 15, FILTER_CELL_Z = 13,   // a filtered request returns few objects, so it covers a 16× larger cell
+  CACHE = 'tg-wm', KEEP_MS = 30 * 86400000, MAX_PER_5MIN = 60,   // own ceiling, well under Wikimapia's 100 / 5 min per key
+  GAP_MS = 2000, ASK_ABOVE = 8,  // ≥ 2 s between requests; more than 8 new requests for one view → ask first
+  PAGE = 100, MAX_PAGES = 5;
 const SKEY = 'tg.wm', RKEY = 'tg.wm.req';
 export const DEFAULTS = { on: false, key: '', color: '#f5c518', weight: 2, dash: 'solid', fill: 0.1, labels: true, labelZoom: 16,
   fontSize: 12, fontColor: '#212121', look: 'halo', opacity: 1, minZoom: 15 };
@@ -45,7 +48,42 @@ export function parseBox(j) {
 export const recent = (times, now) => times.filter(t => now - t < 300000);
 
 // ---------- state ----------
-let c = null, st = { ...DEFAULTS }, cfgKey = '', group = null, pausedUntil = 0, timer = null, drawnLabels = null;
+let c = null, st = { ...DEFAULTS }, group = null, timer = null, drawnLabels = null;
+let filter = { cats: [], name: '' };   // from wmfilter.js: categories (any of them) and a name part
+export const MAX_FILTER_CATS = 4;
+// Anti-ban belt (owner decision 2026-12-07, after a key was banned): every request goes through one queue —
+// own ceiling 60 / 5 min, ≥ 2 s apart (shared by all tabs of this browser), only while the map stands still, and after
+// Wikimapia answers 1004 the key rests 15 → 30 → 60 min; the pause survives reloads.
+const PKEY = 'tg.wm.pause', LKEY = 'tg.wm.last', PAUSES = [15, 30, 60].map(m => m * 60000);
+function readPause() { try { const p = JSON.parse(localStorage.getItem(PKEY) || 'null'); return p && typeof p === 'object' ? p : { until: +p || 0, level: -1, t: 0 }; } catch { return { until: 0, level: -1, t: 0 }; } }
+let pausedUntil = readPause().until;
+/** Pure: next pause after a 1004 — longer if the last one was within a day. */
+export function nextPause(prev, now) {
+  const level = prev && now - (prev.t || 0) < 86400000 ? Math.min(PAUSES.length - 1, (prev.level ?? -1) + 1) : 0;
+  return { until: now + PAUSES[level], level, t: now };
+}
+function pause() { const p = nextPause(readPause(), Date.now()); pausedUntil = p.until; try { localStorage.setItem(PKEY, JSON.stringify(p)); } catch {} c?.dlog('wmPause', { level: p.level }); }
+let chain = Promise.resolve(), gen = 0;
+/** The only way to Wikimapia. opts.gen: a layer request is dropped if the map moved since it was planned. */
+function guarded(params, opts = {}) {
+  const run = chain.then(async () => {
+    if (opts.gen != null && opts.gen !== gen) { const e = new Error('moved'); e.wmMoved = true; throw e; }
+    if (!key()) { const e = new Error('no key'); e.wmCode = 1000; throw e; }
+    if (Date.now() < pausedUntil || reqTimes().length >= MAX_PER_5MIN) { const e = new Error('limit'); e.wmLimit = true; throw e; }
+    let last = 0; try { last = +localStorage.getItem(LKEY) || 0; } catch {}
+    const wait = last + GAP_MS - Date.now(); if (wait > 0) await new Promise(r => setTimeout(r, wait));
+    if (opts.gen != null && opts.gen !== gen) { const e = new Error('moved'); e.wmMoved = true; throw e; }
+    noteReq(); try { localStorage.setItem(LKEY, String(Date.now())); } catch {} paintCounter();
+    const r = await fetch(`${API}?${new URLSearchParams({ key: key(), format: 'json', language: lang(), ...params })}`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const j = await r.json();
+    if (j?.debug) { const e = new Error(j.debug.message || 'Wikimapia error'); e.wmCode = j.debug.code; if (e.wmCode === 1004) pause(); throw e; }
+    return j;
+  });
+  chain = run.catch(() => {});
+  return run;
+}
+const pauseLeftMin = () => Math.max(1, Math.ceil((pausedUntil - Date.now()) / 60000));
 const objects = new Map();     // id → layer
 const loaded = new Set();      // cell keys present on the map
 const pending = new Set();
@@ -54,7 +92,7 @@ function loadSettings() { try { st = { ...DEFAULTS, ...JSON.parse(localStorage.g
 function saveSettings() { try { localStorage.setItem(SKEY, JSON.stringify(st)); } catch {} }
 const reqTimes = () => { try { return recent(JSON.parse(localStorage.getItem(RKEY) || '[]'), Date.now()); } catch { return []; } };
 function noteReq() { const t = reqTimes(); t.push(Date.now()); try { localStorage.setItem(RKEY, JSON.stringify(t)); } catch {} }
-const key = () => st.key || cfgKey;
+const key = () => st.key;   // personal key only (the old shared group key is no longer used)
 const lang = () => (c.lang() === 'ru' ? 'ru' : 'en');
 const cellKey = cell => `${lang()}/${cell.z}/${cell.x}/${cell.y}`;
 
@@ -63,22 +101,35 @@ export function init(ctx) {
   if (!c.map.getPane('wm')) c.map.createPane('wm').style.zIndex = 380;
   group = L.layerGroup();
   c.map.on('moveend', schedule);
+  c.map.on('movestart zoomstart', () => { gen++; clearTimeout(timer); });
+  $('#wm-load').onclick = () => { askOk = gen; $('#wm-load').classList.add('hidden'); update(); };
   bindDialog();
   apply();
 }
-/** Nearest Wikimapia object (for "What's here?"); null when the layer is off, there is no key or the quota is near. */
-export async function nearest(lat, lng) {
-  if (!st.on || !key() || reqTimes().length >= 80) return null;
-  noteReq();
-  const q = new URLSearchParams({ function: 'place.getnearest', key: key(), lat: lat.toFixed(6), lon: lng.toFixed(6), count: '1', format: 'json', language: lang() });
-  const j = await (await fetch(`${API}?${q}`)).json();
-  const p = j?.places?.[0]; if (!p) return null;
-  return { id: p.id, title: splitLang(p.title || p.name || '').name || p.title || '', dist: Number(p.distance) || null, url: `https://wikimapia.org/${p.id}/${lang()}/` };
+/** A counted call outside the layer (category search) — same queue and limits. */
+export const api = params => guarded(params);
+/** Pure: category search answer → [{ id, name, amount }] (the answer's shape is read defensively). */
+export function parseCategories(j) {
+  const arr = Array.isArray(j) ? j : j?.categories || j?.category || j?.folder || Object.values(j || {}).find(Array.isArray) || [];
+  return arr.map(x => ({ id: x.id != null ? Number(x.id) : null, name: String(x.name || x.title || '').trim(), amount: Number(x.amount) || 0 }))
+    .filter(x => x.name && Number.isFinite(x.id));
 }
-export function setConfigKey(k) { cfgKey = k || ''; if (st.on) schedule(); }
+/** Categories whose name matches the text (one counted request; callers cache). */
+export async function searchCategories(q) {
+  return parseCategories(await api({ function: 'category.getall', name: q, page: '1', count: '20' }));
+}
+export const requestsLeft = () => Math.max(0, MAX_PER_5MIN - reqTimes().length);
+/** Filter from wmfilter.js: { cats: [{ id|null, name }], name } → reload what is on screen (cached cells cost nothing). */
+export function setFilter(f) {
+  filter = { cats: (f?.cats || []).slice(0, MAX_FILTER_CATS), name: String(f?.name || '').trim().toLowerCase() };
+  if (c?.map) restyle();
+}
+export const filterActive = () => filter.cats.length > 0 || !!filter.name;
+export function setConfigKey() { /* the shared group key is no longer used (owner decision 2026-12-07) */ }
 export const isOn = () => st.on;
 export function setOn(on) { st.on = on; saveSettings(); apply(); c.dlog('wmLayer', { on }); }
 function apply() {
+  c.onToggle?.(st.on);
   if (st.on) { if (!c.map.hasLayer(group)) group.addTo(c.map); c.map.attributionControl?.addAttribution(ATTR); schedule(); }
   else { group.remove(); c.map.attributionControl?.removeAttribution(ATTR); }
   const pane = c.map.getPane('wm'); if (pane) pane.style.opacity = String(st.opacity);
@@ -87,55 +138,88 @@ const ATTR = '© <a href="https://wikimapia.org" target="_blank" rel="noopener">
 
 function schedule() { clearTimeout(timer); timer = setTimeout(update, 600); }
 function status(msg) { const el = $('#wm-status'); if (el) el.textContent = msg || ''; if (msg) c.toast(msg); }
+let askOk = -1;   // generation for which the user allowed a big load
 async function update() {
   if (!st.on || !c.map) return;
+  const myGen = gen;
   const z = c.map.getZoom();
+  $('#wm-load')?.classList.add('hidden');
   if (z < st.minZoom) { group.clearLayers(); objects.clear(); loaded.clear(); return; }
   if (!key()) { status(c.t('wmNoKey')); return; }
   // labels appear / disappear at the chosen zoom: redraw from the phone's cache (no requests)
   if (objects.size && drawnLabels !== (st.labels && z >= st.labelZoom)) { group.clearLayers(); objects.clear(); loaded.clear(); }
   const b = c.map.getBounds().pad(0.1);
-  const cells = cellsFor(b.getSouth(), b.getWest(), b.getNorth(), b.getEast());
-  if (!cells) return;
+  const cells = cellsFor(b.getSouth(), b.getWest(), b.getNorth(), b.getEast(), filter.cats.length ? FILTER_CELL_Z : CELL_Z);
+  if (!cells) { status(c.t('wmZoomIn')); return; }
   // drop what is far away (keeps the phone light)
   const keys = new Set(cells.map(cellKey));
   for (const k of [...loaded]) if (!keys.has(k)) { loaded.delete(k); for (const [id, l] of objects) if (l._wmCell === k) { l.remove(); objects.delete(id); } }
+  // what is already on the phone is drawn at once; new requests are counted first
+  let need = 0;
+  for (const cell of cells) {
+    const k = cellKey(cell); if (loaded.has(k)) continue;
+    const parts = await cellCached(cell);
+    if (parts.missing === 0) { draw(k, parts.items); loaded.add(k); } else need += parts.missing;
+  }
+  if (myGen !== gen) return;
+  paintCounter();
+  if (!need) return;
+  if (need > ASK_ABOVE && askOk !== myGen) {
+    const btn = $('#wm-load'); btn.textContent = c.t('wmLoadHere').replace('{n}', need); btn.classList.remove('hidden'); return;
+  }
   for (const cell of cells) {
     const k = cellKey(cell);
     if (loaded.has(k) || pending.has(k)) continue;
+    if (myGen !== gen) break;
     pending.add(k);
-    try { draw(k, await cellData(cell)); loaded.add(k); }
+    try { draw(k, await cellData(cell, myGen)); loaded.add(k); }
     catch (e) {
-      if (e.wmCode === 1004) { pausedUntil = Date.now() + 300000; status(c.t('wmWait')); }
+      pending.delete(k);
+      if (e.wmMoved) break;
+      if (e.wmCode === 1004) status(c.t('wmWaitServer').replace('{m}', pauseLeftMin()));
       else if (e.wmCode === 1000) status(c.t('wmBadKey'));
-      else if (e.wmLimit) status(c.t('wmWait'));
+      else if (e.wmLimit) status(Date.now() < pausedUntil ? c.t('wmWaitServer').replace('{m}', pauseLeftMin()) : c.t('wmWait'));
       else c.dlog('wmErr', { msg: String(e?.message || e).slice(0, 120), code: e.wmCode ?? null });
-      pending.delete(k); break;
+      break;
     }
     pending.delete(k);
   }
   paintCounter();
 }
-async function cellData(cell) {
-  const k = cellKey(cell), url = `/__wm/${k}`;
+/** Cached parts of a cell (no network): { items, missing } — missing = requests the cell still needs. */
+async function cellCached(cell) {
+  const cache = await caches.open(CACHE), all = new Map(); let missing = 0;
+  for (const cat of filter.cats.length ? filter.cats : [null]) {
+    const hit = await cache.match(partUrl(cell, cat));
+    const j = hit ? await hit.json() : null;
+    if (j && Date.now() - j.t < KEEP_MS) j.items.forEach(o => all.set(o.id, o)); else missing++;
+  }
+  return { items: [...all.values()], missing };
+}
+async function cellData(cell, myGen) {
+  if (!filter.cats.length) return cellPart(cell, null, myGen);
+  // any of the chosen categories: one cached request set per category, merged
+  const all = new Map();
+  for (const cat of filter.cats) for (const o of await cellPart(cell, cat, myGen)) all.set(o.id, o);
+  return [...all.values()];
+}
+const catKey = cat => encodeURIComponent(cat.id != null ? `#${cat.id}` : cat.name.toLowerCase());
+const partUrl = (cell, cat) => (cat ? `/__wm/f/${catKey(cat)}/${cellKey(cell)}` : `/__wm/${cellKey(cell)}`);
+async function cellPart(cell, cat, myGen) {
+  const url = partUrl(cell, cat);
   const cache = await caches.open(CACHE);
   const hit = await cache.match(url);
   if (hit) { const j = await hit.json(); if (Date.now() - j.t < KEEP_MS) return j.items; }
-  if (Date.now() < pausedUntil) { const e = new Error('paused'); e.wmLimit = true; throw e; }
   const items = new Map();
   for (let page = 1; page <= MAX_PAGES; page++) {
-    if (reqTimes().length >= MAX_PER_5MIN) { const e = new Error('limit'); e.wmLimit = true; throw e; }
-    noteReq();
-    const q = new URLSearchParams({ function: 'box', key: key(), bbox: cellBbox(cell), format: 'json', language: lang(), page: String(page), count: String(PAGE) });
-    const r = await fetch(`${API}?${q}`);
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const j = await r.json();
+    const j = await guarded({ function: 'box', bbox: cellBbox(cell), page: String(page), count: String(PAGE),
+      ...(cat ? { category: String(cat.id ?? cat.name) } : {}) }, { gen: myGen });
     for (const o of parseBox(j)) items.set(o.id, o);
     if (page * PAGE >= (+j.found || 0)) break;
   }
   const list = [...items.values()];
   await cache.put(url, new Response(JSON.stringify({ t: Date.now(), items: list })));
-  c.dlog('wmCell', { n: list.length });
+  c.dlog('wmCell', { n: list.length, cat: !!cat });
   return list;
 }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[ch]));
@@ -148,6 +232,7 @@ function draw(k, items) {
   drawnLabels = showLabels;
   for (const o of items) {
     if (objects.has(o.id)) continue;
+    if (filter.name && !o.name.toLowerCase().includes(filter.name)) continue;
     const l = o.ring.length >= 3 ? L.polygon(o.ring, styleOf()) : L.circleMarker(o.c, { ...styleOf(), radius: 5, fillOpacity: Math.max(st.fill, 0.6) });
     l._wmCell = k; l._wm = o;
     l.bindPopup(() => popup(o));
@@ -165,7 +250,7 @@ function popup(o) {
 }
 /** Redraw everything already on the phone with new look settings (no requests). */
 function restyle() { group.clearLayers(); objects.clear(); loaded.clear(); const pane = c.map.getPane('wm'); if (pane) pane.style.opacity = String(st.opacity); schedule(); }
-function paintCounter() { const el = $('#wm-count'); if (el) el.textContent = c.t('wmCounter').replace('{n}', reqTimes().length).replace('{max}', 100); }
+function paintCounter() { const el = $('#wm-count'); if (el) el.textContent = c.t('wmCounter').replace('{n}', reqTimes().length).replace('{max}', MAX_PER_5MIN); }
 
 // ---------- settings dialog ----------
 export function openSettings() {
@@ -173,8 +258,8 @@ export function openSettings() {
   $('#wm-key').value = st.key; $('#wm-color').value = st.color; $('#wm-weight').value = String(st.weight); $('#wm-dash').value = st.dash;
   $('#wm-fill').value = String(st.fill); $('#wm-labels').checked = st.labels; $('#wm-lzoom').value = String(st.labelZoom);
   $('#wm-fsize').value = String(st.fontSize); $('#wm-fcolor').value = st.fontColor; $('#wm-look').value = st.look; $('#wm-op').value = String(st.opacity);
-  $('#wm-keyinfo').textContent = st.key ? c.t('wmKeyOwn') : cfgKey ? c.t('wmKeyGroup') : c.t('wmNoKey');
-  paintCounter(); $('#wm-status').textContent = '';
+  $('#wm-keyinfo').innerHTML = st.key ? c.esc(c.t('wmKeyOwn')) : c.t('wmKeyHowTo');
+  paintCounter(); $('#wm-status').textContent = ''; c.onSettings?.();
   $('#dlg-wm').classList.remove('hidden');
 }
 function bindDialog() {

@@ -15,11 +15,12 @@ import * as alerts from './alerts.js';
 import * as geocode from './geocode.js';
 import * as poi from './poi.js';
 import * as whatshere from './whatshere.js';
+import * as wmfilter from './wmfilter.js';
 import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.27.0';
+export const VERSION = '0.29.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -270,7 +271,7 @@ function openMap() {
     if (L.PM) L.PM.setOptIn(true);   // Geoman edits only our own shapes (pmIgnore: false)
     map = L.map('map', { zoomControl: false, attributionControl: true, pmIgnore: false, boxCollector: false }).setView([50.98, 11.03], 13);
     setBaseLayer(settings.layer); applyOverlays();
-    cloud.getMapConfig().then(cfg => { mapCfg = cfg; renderLayerList(); if (settings.layer === 'carto') setBaseLayer('carto'); if (wmReady) wikimapia.setConfigKey(cfg.wikimapiaKey); });
+    cloud.getMapConfig().then(cfg => { mapCfg = cfg; renderLayerList(); if (settings.layer === 'carto') setBaseLayer('carto'); });
     const zoomClass = () => map.getContainer().classList.toggle('z15', map.getZoom() >= 15);
     map.on('zoomend', zoomClass); zoomClass();
     map.on('contextmenu', e => { if (!pickReturn && !routes.isDrawing() && !shapes.isBusy() && !images.isBusy()) openCtxMenu(e.latlng); });
@@ -328,9 +329,10 @@ function openMap() {
     images.init(Object.assign(routesCtx(), { startPick, parseCoords: parseCoordinateText, makeZip, loadZip: loadJSZip, refreshLayers: () => renderLayerList(),
       checkCustom, addCustomLayer, removeCustomLayer, hasCustomLayer: id => settings.customLayers.some(x => x.id === id),
       setLayersBadge: n => { const b = $('#layers-badge'); b.textContent = n > 9 ? '9+' : String(n); b.classList.toggle('hidden', !n); },
-      openAreas: () => offline.open() }));
-    wikimapia.init(Object.assign(routesCtx(), { lang: getLang }));
-    wmReady = true; wikimapia.setConfigKey(mapCfg?.wikimapiaKey);
+      openAreas: () => offline.open(), wmTake: d => wmfilter.take(d), wmHasCopy: mid => wmfilter.hasCopy(mid) }));
+    wikimapia.init(Object.assign(routesCtx(), { lang: getLang, onToggle: on => wmfilter.showControl(on), onSettings: () => wmfilter.paint() }));
+    wmfilter.init(Object.assign(routesCtx(), { lang: getLang, wm: wikimapia }));
+    wmReady = true;
     const oc = routesCtx();   // keeps live getters for group/user
     Object.defineProperties(oc, {
       points: { get: () => points }, myFix: { get: () => (myFix?.acc <= settings.maxAccM ? myFix : null) },
@@ -860,7 +862,7 @@ function setupMap() {
   $('#btn-point').onclick = () => openPointDialog(null);
   $('#btn-pm').onclick = () => { togglePanel(null); pm.open(); };
   whatshere.init({ t, esc, dlog, distance, copyText, openPointDialog, lang: getLang, reverse: geocode.reverse, findNear: ll => poi.open(ll),
-    wmNearest: (la, ln) => wikimapia.nearest(la, ln), myFix: () => (myFix && myFix.acc <= settings.maxAccM ? myFix : null) });
+    myFix: () => (myFix && myFix.acc <= settings.maxAccM ? myFix : null) });
   poi.init({ get map() { return map; }, t, esc, toast, dlog, distance, openPointDialog, copyText, copyAddress, searchBox: geocode.searchBox, lang: getLang });
   alerts.init({ get map() { return map; }, get user() { return user; }, get group() { return group; }, t, esc, toast, errText, dlog, cloud, dateTime, distance,
     isOrganizer: () => group?.organizerUid === user.uid, myFix: () => (myFix && myFix.acc <= settings.maxAccM ? myFix : null),

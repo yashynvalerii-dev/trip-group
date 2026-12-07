@@ -1,6 +1,6 @@
 // "What's here?" (owner decisions 2026-12-07): address and what OSM has at the spot (Nominatim, one request),
 // coordinates in two forms, elevation (Open-Meteo), distance and direction from me, Wikipedia articles within 1 km
-// (interface language first, then the country's language) and — only when that layer is on — the nearest Wikimapia object.
+// (interface language first, then the country's language). Wikimapia is not asked here (owner decision 2026-12-07: keys must not be spent).
 // Loaded only on a tap; answers kept on this phone for 30 days.
 const ELEV = 'https://api.open-meteo.com/v1/elevation';
 const KEY = 'tg.whatshere', TTL = 30 * 86400000, MAX_ENTRIES = 200;
@@ -85,7 +85,7 @@ export async function open(ll) {
     <div class="wh-row"><span>🌐</span><span class="grow">${dec}<br><span class="small muted">${d}</span></span><button class="btn small" data-c="${dec}">📋</button><button class="btn small" data-c="${d}">°′″</button></div>
     <div class="wh-row"><span>⛰</span><span id="wh-elev" class="grow">…</span></div>
     <div class="wh-row"><span>🧭</span><span class="grow">${t('whFromMe')}: ${esc(rel)}</span></div>
-    <div id="wh-wiki"></div><div id="wh-wm"></div>
+    <div id="wh-wiki"></div>
     <div class="row wrap"><button id="wh-point" class="btn small primary">📍 ${t('ctxPoint')}</button><button id="wh-find" class="btn small">🔎 ${t('ctxFind')}</button>
       <a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}">🗺 Google Maps</a></div>
     <p class="muted small">${t('whSources')}</p>`;
@@ -111,9 +111,8 @@ export async function open(ll) {
   $('#wh-elev').textContent = el == null ? '—' : `${Math.round(el)} m ${t('whAsl')}`;
 
   const langs = wikiLangs(c.lang(), w?.cc || '');
-  const [wk, wm] = await Promise.all([wiki(lat, lng, langs), c.wmNearest(lat, lng).catch(() => null)]);
+  const wk = await wiki(lat, lng, langs);
   if (!cur || cur.lat !== lat || cur.lng !== lng) return;
   $('#wh-wiki').innerHTML = wk.length ? `<div class="small"><b>📖 ${t('whWiki')}</b></div>` + wk.map(x => `<div class="small">· <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a> <span class="muted">${km(x.dist)}${x.lang !== c.lang() ? ` · ${x.lang}` : ''}</span></div>`).join('') : '';
-  $('#wh-wm').innerHTML = wm ? `<div class="small"><b>🗺 Wikimapia:</b> <a href="${esc(wm.url)}" target="_blank" rel="noopener">${esc(wm.title)}</a>${wm.dist != null ? ` <span class="muted">${km(wm.dist)}</span>` : ''}</div>` : '';
 }
 const km = m => m == null ? '' : m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`;
