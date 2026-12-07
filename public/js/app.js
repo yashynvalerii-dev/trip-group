@@ -15,12 +15,11 @@ import * as alerts from './alerts.js';
 import * as geocode from './geocode.js';
 import * as poi from './poi.js';
 import * as whatshere from './whatshere.js';
-import * as wmfilter from './wmfilter.js';
 import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.28.2';
+export const VERSION = '0.27.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -329,9 +328,8 @@ function openMap() {
     images.init(Object.assign(routesCtx(), { startPick, parseCoords: parseCoordinateText, makeZip, loadZip: loadJSZip, refreshLayers: () => renderLayerList(),
       checkCustom, addCustomLayer, removeCustomLayer, hasCustomLayer: id => settings.customLayers.some(x => x.id === id),
       setLayersBadge: n => { const b = $('#layers-badge'); b.textContent = n > 9 ? '9+' : String(n); b.classList.toggle('hidden', !n); },
-      openAreas: () => offline.open(), wmTake: d => wmfilter.take(d), wmHasCopy: mid => wmfilter.hasCopy(mid) }));
-    wikimapia.init(Object.assign(routesCtx(), { lang: getLang, onToggle: on => wmfilter.showControl(on), onSettings: () => wmfilter.paint() }));
-    wmfilter.init(Object.assign(routesCtx(), { lang: getLang, wm: wikimapia }));
+      openAreas: () => offline.open() }));
+    wikimapia.init(Object.assign(routesCtx(), { lang: getLang }));
     wmReady = true; wikimapia.setConfigKey(mapCfg?.wikimapiaKey);
     const oc = routesCtx();   // keeps live getters for group/user
     Object.defineProperties(oc, {

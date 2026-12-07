@@ -428,9 +428,8 @@ function markSeen(ids) { const s = seen(); ids.forEach(i => s.add(i)); try { loc
 const isAuthor = d => d?.authorUid === c.user.uid;
 function canManageMap(it) { const d = it.mid ? catalog[it.mid] : null; return !it.mid || (d ? isAuthor(d) : !!it.mine); }
 const unflat = a => [[a[0], a[1]], [a[2], a[3]], [a[4], a[5]], [a[6], a[7]]];
-const kindOf = d => d.kind === 'wmfilter' ? 'wmfilter' : (d.kind || 'file') === 'tiles' ? 'tiles' : /kml|kmz/.test(d.mime || '') ? 'kmz' : 'img';
-const ICON = { img: '🖼', kmz: '📦', tiles: '🔧', wmfilter: '🔽' };
-let catTab = 'maps';      // 'maps' | 'wmf' (Wikimapia filter presets)
+const kindOf = d => (d.kind || 'file') === 'tiles' ? 'tiles' : /kml|kmz/.test(d.mime || '') ? 'kmz' : 'img';
+const ICON = { img: '🖼', kmz: '📦', tiles: '🔧' };
 const tileLayerId = mid => 'cat-' + mid;
 const visibleEntries = () => Object.values(catalog).filter(d => !hiddenHere.has(d.id));
 
@@ -481,9 +480,7 @@ function renderCatalog() {
   $('#cat-quota').textContent = t('catQuota').replace('{used}', usage ? mb(usage.bytes) : '?').replace('{limit}', mb(lim))
     .replace('{n}', inGroup).replace('{per}', per).replace('{max}', mb(maxB));
   const ul = $('#cat-list'); ul.innerHTML = '';
-  $('#cat-tab-maps').classList.toggle('active', catTab === 'maps'); $('#cat-tab-wmf').classList.toggle('active', catTab === 'wmf');
-  document.querySelectorAll('#cat-quota, #cat-add-file, #cat-add-tiles, #cat-areas').forEach(el => el.classList.toggle('hidden', catTab !== 'maps'));
-  const entries = Object.values(catalog).filter(d => (kindOf(d) === 'wmfilter') === (catTab === 'wmf')).sort((a, b) => (b.t || 0) - (a.t || 0));
+  const entries = Object.values(catalog).sort((a, b) => (b.t || 0) - (a.t || 0));
   if (!entries.length) { ul.innerHTML = `<li class="muted">${t('catEmpty')}</li>`; return; }
   const local = Object.fromEntries(list().filter(x => x.mid).map(x => [x.mid, x]));
   const organizer = c.group?.organizerUid === c.user.uid;
@@ -494,22 +491,16 @@ function renderCatalog() {
     const where = d.vis === 'all' ? t('catVisAll') : t('catVisGroups').replace('{n}', (d.gids || [d.gid]).length);
     const state = ready ? '' : ` · ${t('imgSt_' + (d.status || 'error'))}`;
     let act = '';
-    if (k === 'wmfilter') {
-      act = c.wmHasCopy(d.id) ? `<span class="small muted">✓ ${t('wmfHave')}</span><button class="btn small" data-a="take">＋</button>`
-        : `<button class="btn small primary" data-a="take">⬇ ${t('wmfTake')}</button>`;
-      if (isAuthor(d)) act += `<button class="btn small danger" data-a="wdel">🗑</button>`;
-      else if (organizer) act += `<button class="btn small" data-a="hide">${hidden ? '👁' : '🚫'}</button>`;
-    } else if (k === 'tiles') {
+    if (k === 'tiles') {
       const on = c.hasCustomLayer(tileLayerId(d.id));
       act = on ? `<button class="btn small" data-a="tile-off">${t('catDisconnect')}</button>` : `<button class="btn small primary" data-a="tile-on">🔌 ${t('catConnect')}</button>`;
     } else if (loc) {
       act = `<label class="check"><input type="checkbox" data-a="toggle" ${loc.on ? 'checked' : ''}> ✓</label><button class="btn small" data-a="local">⚙</button>`;
     } else if (ready) act = `<button class="btn small primary" data-a="get">⬇ ${mb(d.size || 0)}</button>`;
-    if (k === 'wmfilter') { /* actions set above */ } else if (isAuthor(d)) act += `<button class="btn small" data-a="props">✏️</button>`;
+    if (isAuthor(d)) act += `<button class="btn small" data-a="props">✏️</button>`;
     else if (organizer) act += `<button class="btn small" data-a="hide">${hidden ? '👁' : '🚫'}</button>`;
-    li.innerHTML = `<div class="grow"><div>${ICON[k]} ${k === 'wmfilter' ? esc(d.emoji || '') : ''} <strong>${esc(d.name)}</strong>${!s.has(d.id) && !isAuthor(d) ? ' 🆕' : ''}</div>`
-      + `<div class="muted small">${esc(d.authorName || '')} · ${where}${k === 'wmfilter' ? ` · ${(d.cats || []).length} ${t('wmfCatsShort')}` : k !== 'tiles' ? ` · ${mb(d.size || 0)}` : ''}${state}${hidden ? ` · ${t('catHidden')}` : ''}</div>`
-      + (k === 'wmfilter' ? `<div class="muted small">${esc((d.cats || []).map(x => x.name).join(', ').slice(0, 160))}</div>` : '')
+    li.innerHTML = `<div class="grow"><div>${ICON[k]} <strong>${esc(d.name)}</strong>${!s.has(d.id) && !isAuthor(d) ? ' 🆕' : ''}</div>`
+      + `<div class="muted small">${esc(d.authorName || '')} · ${where}${k !== 'tiles' ? ` · ${mb(d.size || 0)}` : ''}${state}${hidden ? ` · ${t('catHidden')}` : ''}</div>`
       + (k === 'tiles' ? `<div class="muted small">🔧 ${t('catTilesWarn')}</div>` : '') + `</div><div class="row wrap cat-acts">${act}</div>`;
     li.querySelectorAll('[data-a]').forEach(b => {
       const a = b.dataset.a;
@@ -520,8 +511,6 @@ function renderCatalog() {
   }
 }
 async function catAction(a, d, loc) {
-  if (a === 'take') { c.wmTake(d); renderCatalog(); return; }
-  if (a === 'wdel') { if (confirm(c.t('wmfDelShared'))) { try { await c.cloud.deleteMap(d.id); } catch (e) { c.toast(c.errText(e)); } } return; }
   if (a === 'get') { await download(d); renderCatalog(); }
   else if (a === 'local') { $('#dlg-cat').classList.add('hidden'); openDialog(loc.id); }
   else if (a === 'tile-on') { c.addCustomLayer(tileDef(d)); c.toast(`✓ ${d.name}`); c.dlog('tilesOn', {}); renderCatalog(); }
@@ -638,8 +627,6 @@ function bindCatalog() {
   $('#btn-catalog').onclick = openCatalog;
   $('#cat-add-file').onclick = () => { afterImportAsk = true; $('#img-file').click(); };
   $('#cat-add-tiles').onclick = () => openProps({ tiles: true });
-  $('#cat-tab-maps').onclick = () => { catTab = 'maps'; renderCatalog(); };
-  $('#cat-tab-wmf').onclick = () => { catTab = 'wmf'; renderCatalog(); };
   $('#cat-areas').onclick = () => { $('#dlg-cat').classList.add('hidden'); c.openAreas(); };
   $('#cp-save').onclick = saveProps;
   $('#cp-cancel').onclick = () => { $('#dlg-catp').classList.add('hidden'); };

@@ -108,14 +108,6 @@ await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { style: { 
 await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'shapes', 'S2')));
 await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { label: { text: 'Тропа', size: 14 }, measure: true, editedBy: 'U3', editedAt: 3 }));
 await assertFails(updateDoc(doc(a3, 'groups', G, 'shapes', 'S1'), { measure: 'yes', editedBy: 'U3', editedAt: 4 }));
-// Wikimapia filter presets in the catalogue
-const wf = (uid, o = {}) => ({ kind: 'wmfilter', gid: G, gids: [G], vis: 'groups', name: 'Заброшки', corners: [0, 0, 0, 0, 0, 0, 0, 0], emoji: '🏚',
-  cats: [{ id: null, name: 'ruins' }], status: 'ready', authorUid: uid, authorName: 'x', t: 1, ...o });
-await assertSucceeds(setDoc(doc(a3, 'maps', 'WF1'), wf('U3')));
-await assertFails(setDoc(doc(a3, 'maps', 'WF2'), wf('U3', { cats: [] })));
-await assertFails(setDoc(doc(a3, 'maps', 'WF3'), wf('U3', { url: 'https://x' })));
-await assertFails(setDoc(doc(a3, 'maps', 'WF4'), wf('U2')));
-await assertSucceeds(deleteDoc(doc(a3, 'maps', 'WF1')));
 // alerts
 const al = (uid, o = {}) => ({ type: 'danger', text: 'Обвал', lat: 50, lng: 11, authorUid: uid, authorName: 'x', t: Date.now(), active: true, seen: {}, ...o });
 await assertSucceeds(setDoc(doc(a3, 'groups', G, 'alerts', 'A1'), al('U3')));

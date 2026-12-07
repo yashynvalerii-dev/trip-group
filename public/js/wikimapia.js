@@ -5,8 +5,7 @@
 // Limit: ~100 requests / 5 min per key — counted here; error 1004 pauses the layer.
 
 const API = 'https://api.wikimapia.org/';
-const CELL_Z = 15, FILTER_CELL_Z = 13,   // a filtered request returns few objects, so it covers a 16× larger cell
-  CACHE = 'tg-wm', KEEP_MS = 30 * 86400000, MAX_PER_5MIN = 90, PAGE = 100, MAX_PAGES = 5;
+const CELL_Z = 15, CACHE = 'tg-wm', KEEP_MS = 30 * 86400000, MAX_PER_5MIN = 90, PAGE = 100, MAX_PAGES = 5;
 const SKEY = 'tg.wm', RKEY = 'tg.wm.req';
 export const DEFAULTS = { on: false, key: '', color: '#f5c518', weight: 2, dash: 'solid', fill: 0.1, labels: true, labelZoom: 16,
   fontSize: 12, fontColor: '#212121', look: 'halo', opacity: 1, minZoom: 15 };
@@ -46,14 +45,7 @@ export function parseBox(j) {
 export const recent = (times, now) => times.filter(t => now - t < 300000);
 
 // ---------- state ----------
-let c = null, st = { ...DEFAULTS }, cfgKey = '', group = null, timer = null, drawnLabels = null;
-let filter = { cats: [], name: '' };   // from wmfilter.js: categories (any of them) and a name part
-export const MAX_FILTER_CATS = 6;
-// After Wikimapia answers 1004 the key rests; the pause survives a page reload, otherwise a reload asks again and prolongs the block.
-const PKEY = 'tg.wm.pause', PAUSE_MS = 10 * 60000;
-let pausedUntil = (() => { try { return +localStorage.getItem(PKEY) || 0; } catch { return 0; } })();
-function pause() { pausedUntil = Date.now() + PAUSE_MS; try { localStorage.setItem(PKEY, String(pausedUntil)); } catch {} }
-const pauseLeftMin = () => Math.max(1, Math.ceil((pausedUntil - Date.now()) / 60000));
+let c = null, st = { ...DEFAULTS }, cfgKey = '', group = null, pausedUntil = 0, timer = null, drawnLabels = null;
 const objects = new Map();     // id → layer
 const loaded = new Set();      // cell keys present on the map
 const pending = new Set();
@@ -83,39 +75,10 @@ export async function nearest(lat, lng) {
   const p = j?.places?.[0]; if (!p) return null;
   return { id: p.id, title: splitLang(p.title || p.name || '').name || p.title || '', dist: Number(p.distance) || null, url: `https://wikimapia.org/${p.id}/${lang()}/` };
 }
-/** One counted API call (shared by the layer, "What's here?" and the category search). */
-export async function api(params) {
-  if (!key()) { const e = new Error('no key'); e.wmCode = 1000; throw e; }
-  if (Date.now() < pausedUntil || reqTimes().length >= MAX_PER_5MIN) { const e = new Error('limit'); e.wmLimit = true; throw e; }
-  noteReq(); paintCounter();
-  const r = await fetch(`${API}?${new URLSearchParams({ key: key(), format: 'json', language: lang(), ...params })}`);
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const j = await r.json();
-  if (j?.debug) { const e = new Error(j.debug.message || 'Wikimapia error'); e.wmCode = j.debug.code; if (e.wmCode === 1004) pause(); throw e; }
-  return j;
-}
-/** Pure: category search answer → [{ id, name, amount }] (the answer's shape is read defensively). */
-export function parseCategories(j) {
-  const arr = Array.isArray(j) ? j : j?.categories || j?.category || j?.folder || Object.values(j || {}).find(Array.isArray) || [];
-  return arr.map(x => ({ id: x.id != null ? Number(x.id) : null, name: String(x.name || x.title || '').trim(), amount: Number(x.amount) || 0 }))
-    .filter(x => x.name && Number.isFinite(x.id));
-}
-/** Categories whose name matches the text (one counted request; callers cache). */
-export async function searchCategories(q) {
-  return parseCategories(await api({ function: 'category.getall', name: q, page: '1', count: '20' }));
-}
-export const requestsLeft = () => Math.max(0, MAX_PER_5MIN - reqTimes().length);
-/** Filter from wmfilter.js: { cats: [{ id|null, name }], name } → reload what is on screen (cached cells cost nothing). */
-export function setFilter(f) {
-  filter = { cats: (f?.cats || []).slice(0, MAX_FILTER_CATS), name: String(f?.name || '').trim().toLowerCase() };
-  if (c?.map) restyle();
-}
-export const filterActive = () => filter.cats.length > 0 || !!filter.name;
 export function setConfigKey(k) { cfgKey = k || ''; if (st.on) schedule(); }
 export const isOn = () => st.on;
 export function setOn(on) { st.on = on; saveSettings(); apply(); c.dlog('wmLayer', { on }); }
 function apply() {
-  c.onToggle?.(st.on);
   if (st.on) { if (!c.map.hasLayer(group)) group.addTo(c.map); c.map.attributionControl?.addAttribution(ATTR); schedule(); }
   else { group.remove(); c.map.attributionControl?.removeAttribution(ATTR); }
   const pane = c.map.getPane('wm'); if (pane) pane.style.opacity = String(st.opacity);
@@ -132,7 +95,7 @@ async function update() {
   // labels appear / disappear at the chosen zoom: redraw from the phone's cache (no requests)
   if (objects.size && drawnLabels !== (st.labels && z >= st.labelZoom)) { group.clearLayers(); objects.clear(); loaded.clear(); }
   const b = c.map.getBounds().pad(0.1);
-  const cells = cellsFor(b.getSouth(), b.getWest(), b.getNorth(), b.getEast(), filter.cats.length ? FILTER_CELL_Z : CELL_Z);
+  const cells = cellsFor(b.getSouth(), b.getWest(), b.getNorth(), b.getEast());
   if (!cells) return;
   // drop what is far away (keeps the phone light)
   const keys = new Set(cells.map(cellKey));
@@ -143,9 +106,9 @@ async function update() {
     pending.add(k);
     try { draw(k, await cellData(cell)); loaded.add(k); }
     catch (e) {
-      if (e.wmCode === 1004) { pause(); status(c.t('wmWaitServer').replace('{m}', pauseLeftMin())); }
+      if (e.wmCode === 1004) { pausedUntil = Date.now() + 300000; status(c.t('wmWait')); }
       else if (e.wmCode === 1000) status(c.t('wmBadKey'));
-      else if (e.wmLimit) status(Date.now() < pausedUntil ? c.t('wmWaitServer').replace('{m}', pauseLeftMin()) : c.t('wmWait'));
+      else if (e.wmLimit) status(c.t('wmWait'));
       else c.dlog('wmErr', { msg: String(e?.message || e).slice(0, 120), code: e.wmCode ?? null });
       pending.delete(k); break;
     }
@@ -154,15 +117,7 @@ async function update() {
   paintCounter();
 }
 async function cellData(cell) {
-  if (!filter.cats.length) return cellPart(cell, null);
-  // any of the chosen categories: one cached request set per category, merged
-  const all = new Map();
-  for (const cat of filter.cats) for (const o of await cellPart(cell, cat)) all.set(o.id, o);
-  return [...all.values()];
-}
-const catKey = cat => encodeURIComponent(cat.id != null ? `#${cat.id}` : cat.name.toLowerCase());
-async function cellPart(cell, cat) {
-  const k = cellKey(cell), url = cat ? `/__wm/f/${catKey(cat)}/${k}` : `/__wm/${k}`;
+  const k = cellKey(cell), url = `/__wm/${k}`;
   const cache = await caches.open(CACHE);
   const hit = await cache.match(url);
   if (hit) { const j = await hit.json(); if (Date.now() - j.t < KEEP_MS) return j.items; }
@@ -171,8 +126,7 @@ async function cellPart(cell, cat) {
   for (let page = 1; page <= MAX_PAGES; page++) {
     if (reqTimes().length >= MAX_PER_5MIN) { const e = new Error('limit'); e.wmLimit = true; throw e; }
     noteReq();
-    const q = new URLSearchParams({ function: 'box', key: key(), bbox: cellBbox(cell), format: 'json', language: lang(), page: String(page), count: String(PAGE),
-      ...(cat ? { category: String(cat.id ?? cat.name) } : {}) });
+    const q = new URLSearchParams({ function: 'box', key: key(), bbox: cellBbox(cell), format: 'json', language: lang(), page: String(page), count: String(PAGE) });
     const r = await fetch(`${API}?${q}`);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const j = await r.json();
@@ -181,7 +135,7 @@ async function cellPart(cell, cat) {
   }
   const list = [...items.values()];
   await cache.put(url, new Response(JSON.stringify({ t: Date.now(), items: list })));
-  c.dlog('wmCell', { n: list.length, cat: !!cat });
+  c.dlog('wmCell', { n: list.length });
   return list;
 }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[ch]));
@@ -194,7 +148,6 @@ function draw(k, items) {
   drawnLabels = showLabels;
   for (const o of items) {
     if (objects.has(o.id)) continue;
-    if (filter.name && !o.name.toLowerCase().includes(filter.name)) continue;
     const l = o.ring.length >= 3 ? L.polygon(o.ring, styleOf()) : L.circleMarker(o.c, { ...styleOf(), radius: 5, fillOpacity: Math.max(st.fill, 0.6) });
     l._wmCell = k; l._wm = o;
     l.bindPopup(() => popup(o));
@@ -221,7 +174,7 @@ export function openSettings() {
   $('#wm-fill').value = String(st.fill); $('#wm-labels').checked = st.labels; $('#wm-lzoom').value = String(st.labelZoom);
   $('#wm-fsize').value = String(st.fontSize); $('#wm-fcolor').value = st.fontColor; $('#wm-look').value = st.look; $('#wm-op').value = String(st.opacity);
   $('#wm-keyinfo').textContent = st.key ? c.t('wmKeyOwn') : cfgKey ? c.t('wmKeyGroup') : c.t('wmNoKey');
-  paintCounter(); $('#wm-status').textContent = ''; c.onSettings?.();
+  paintCounter(); $('#wm-status').textContent = '';
   $('#dlg-wm').classList.remove('hidden');
 }
 function bindDialog() {
