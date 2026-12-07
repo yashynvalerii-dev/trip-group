@@ -255,7 +255,7 @@ function paintCounter() { const el = $('#wm-count'); if (el) el.textContent = c.
 // ---------- settings dialog ----------
 export function openSettings() {
   c.closeOverlays();
-  $('#wm-key').value = st.key; $('#wm-color').value = st.color; $('#wm-weight').value = String(st.weight); $('#wm-dash').value = st.dash;
+  $('#wm-key').value = st.key; $('#wm-key').type = 'password'; $('#wm-color').value = st.color; $('#wm-weight').value = String(st.weight); $('#wm-dash').value = st.dash;
   $('#wm-fill').value = String(st.fill); $('#wm-labels').checked = st.labels; $('#wm-lzoom').value = String(st.labelZoom);
   $('#wm-fsize').value = String(st.fontSize); $('#wm-fcolor').value = st.fontColor; $('#wm-look').value = st.look; $('#wm-op').value = String(st.opacity);
   $('#wm-keyinfo').innerHTML = st.key ? c.esc(c.t('wmKeyOwn')) : c.t('wmKeyHowTo');
@@ -263,6 +263,7 @@ export function openSettings() {
   $('#dlg-wm').classList.remove('hidden');
 }
 function bindDialog() {
+  $('#wm-key-eye').onclick = () => { const i = $('#wm-key'); i.type = i.type === 'password' ? 'text' : 'password'; };
   $('#wm-save').onclick = () => {
     Object.assign(st, { key: $('#wm-key').value.trim(), color: $('#wm-color').value, weight: +$('#wm-weight').value, dash: $('#wm-dash').value,
       fill: +$('#wm-fill').value, labels: $('#wm-labels').checked, labelZoom: +$('#wm-lzoom').value, fontSize: +$('#wm-fsize').value,

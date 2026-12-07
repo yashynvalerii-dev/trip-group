@@ -8,7 +8,7 @@ const KEY = 'tg.wmFilter', SUGG_KEY = 'tg.wmCats', SUGG_TTL = 30 * 86400000;
 // Defaults use Wikimapia's text category query (English names); the owner edits them freely.
 export const DEFAULT_PRESETS = [
   { id: 'd-aband', emoji: '🏚', name: { ru: 'Заброшки', en: 'Abandoned' }, cats: ['abandoned', 'ruins', 'unfinished building'] },
-  { id: 'd-mil', emoji: '🪖', name: { ru: 'Военное', en: 'Military' }, cats: ['military', 'barracks', 'bunker', 'firing range'] },
+  { id: 'd-mil', emoji: '🎖', name: { ru: 'Военное', en: 'Military' }, cats: ['military', 'barracks', 'bunker', 'firing range'] },
   { id: 'd-castle', emoji: '🏰', name: { ru: 'Замки и руины', en: 'Castles & ruins' }, cats: ['castle', 'fortress', 'ruins', 'manor'] },
   { id: 'd-church', emoji: '⛪', name: { ru: 'Храмы', en: 'Churches' }, cats: ['church', 'monastery', 'chapel'] },
   { id: 'd-hist', emoji: '🏛', name: { ru: 'Памятники и история', en: 'Monuments & history' }, cats: ['monument', 'memorial', 'museum', 'historic'] },
@@ -43,6 +43,7 @@ function load() {
   try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { st = null; }
   st = { mode: 'all', active: null, extra: [], name: '', recent: [], pinned: [], presets: null, ...(st || {}) };
   if (!Array.isArray(st.presets)) st.presets = defaults(c.lang());
+  for (const p of st.presets) if (p.id === 'd-mil' && p.emoji === '🪖') p.emoji = '🎖';   // 🪖 is missing on some Windows fonts
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} }
 function apply() {
