@@ -46,9 +46,14 @@ export function parseBox(j) {
 export const recent = (times, now) => times.filter(t => now - t < 300000);
 
 // ---------- state ----------
-let c = null, st = { ...DEFAULTS }, cfgKey = '', group = null, pausedUntil = 0, timer = null, drawnLabels = null;
+let c = null, st = { ...DEFAULTS }, cfgKey = '', group = null, timer = null, drawnLabels = null;
 let filter = { cats: [], name: '' };   // from wmfilter.js: categories (any of them) and a name part
 export const MAX_FILTER_CATS = 6;
+// After Wikimapia answers 1004 the key rests; the pause survives a page reload, otherwise a reload asks again and prolongs the block.
+const PKEY = 'tg.wm.pause', PAUSE_MS = 10 * 60000;
+let pausedUntil = (() => { try { return +localStorage.getItem(PKEY) || 0; } catch { return 0; } })();
+function pause() { pausedUntil = Date.now() + PAUSE_MS; try { localStorage.setItem(PKEY, String(pausedUntil)); } catch {} }
+const pauseLeftMin = () => Math.max(1, Math.ceil((pausedUntil - Date.now()) / 60000));
 const objects = new Map();     // id → layer
 const loaded = new Set();      // cell keys present on the map
 const pending = new Set();
@@ -86,7 +91,7 @@ export async function api(params) {
   const r = await fetch(`${API}?${new URLSearchParams({ key: key(), format: 'json', language: lang(), ...params })}`);
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const j = await r.json();
-  if (j?.debug) { const e = new Error(j.debug.message || 'Wikimapia error'); e.wmCode = j.debug.code; if (e.wmCode === 1004) pausedUntil = Date.now() + 300000; throw e; }
+  if (j?.debug) { const e = new Error(j.debug.message || 'Wikimapia error'); e.wmCode = j.debug.code; if (e.wmCode === 1004) pause(); throw e; }
   return j;
 }
 /** Pure: category search answer → [{ id, name, amount }] (the answer's shape is read defensively). */
@@ -138,9 +143,9 @@ async function update() {
     pending.add(k);
     try { draw(k, await cellData(cell)); loaded.add(k); }
     catch (e) {
-      if (e.wmCode === 1004) { pausedUntil = Date.now() + 300000; status(c.t('wmWaitServer')); }
+      if (e.wmCode === 1004) { pause(); status(c.t('wmWaitServer').replace('{m}', pauseLeftMin())); }
       else if (e.wmCode === 1000) status(c.t('wmBadKey'));
-      else if (e.wmLimit) status(c.t('wmWait'));
+      else if (e.wmLimit) status(Date.now() < pausedUntil ? c.t('wmWaitServer').replace('{m}', pauseLeftMin()) : c.t('wmWait'));
       else c.dlog('wmErr', { msg: String(e?.message || e).slice(0, 120), code: e.wmCode ?? null });
       pending.delete(k); break;
     }
