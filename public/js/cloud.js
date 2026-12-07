@@ -231,6 +231,15 @@ export async function addTileSource(gid, user, t, authorName, visibility = {}) {
     ...tileFields(t), status: 'ready', authorUid: user.uid, authorName: authorName.slice(0, 24), t: Date.now() }), 'tilesAdd');
   return ref.id;
 }
+/** A Wikimapia filter preset in the catalogue (names and category numbers only). vis: 'all' | 'groups' (this group). */
+export async function shareWmFilter(gid, user, p, authorName, visibility = 'groups') {
+  const { collection, doc, setDoc } = fb.m;
+  const ref = doc(collection(fb.db, 'maps'));
+  const cats = p.cats.slice(0, 30).map(x => ({ id: Number.isFinite(x.id) ? x.id : null, name: String(x.name).slice(0, 60) }));
+  await queued(setDoc(ref, { kind: 'wmfilter', gid, ...vis({ vis: visibility, gids: [gid] }), name: p.name.slice(0, 60), corners: [0, 0, 0, 0, 0, 0, 0, 0],
+    emoji: (p.emoji || '').slice(0, 16), cats, status: 'ready', authorUid: user.uid, authorName: authorName.slice(0, 24), t: Date.now() }), 'wmfShare');
+  return ref.id;
+}
 /** Author edits: name, corners, visibility, tile source fields. */
 export function updateMap(id, user, patch) {
   const { doc, updateDoc } = fb.m;

@@ -345,6 +345,11 @@ service cloud.firestore {
               && request.resource.data.mime in ['image/webp', 'image/jpeg', 'image/png', 'application/vnd.google-earth.kmz', 'application/vnd.google-earth.kml+xml']
               && request.resource.data.size is int && request.resource.data.size > 0 && request.resource.data.size <= 20971520
               && request.resource.data.parts is int && request.resource.data.parts >= 1 && request.resource.data.parts <= 30)
+          || (request.resource.data.kind == 'wmfilter'
+              && request.resource.data.keys().hasOnly(['kind', 'gid', 'gids', 'vis', 'name', 'corners', 'emoji', 'cats', 'status', 'authorUid', 'authorName', 't'])
+              && request.resource.data.status == 'ready'
+              && request.resource.data.emoji is string && request.resource.data.emoji.size() <= 16
+              && request.resource.data.cats is list && request.resource.data.cats.size() >= 1 && request.resource.data.cats.size() <= 30)
           || (request.resource.data.kind == 'tiles'
               && request.resource.data.keys().hasOnly(['kind', 'gid', 'gids', 'vis', 'name', 'corners', 'url', 'subdomains', 'minZoom', 'maxZoom', 'tms', 'overlay', 'attribution', 'status', 'authorUid', 'authorName', 't'])
               && request.resource.data.status == 'ready' && okTiles(request.resource.data)));

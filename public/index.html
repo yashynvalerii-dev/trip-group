@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/vendor.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/leaflet.distortableimage.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.27.0">
+<link rel="stylesheet" href="/styles.css?v=0.28.0">
 </head>
 <body>
 <!-- Loading -->
@@ -304,6 +304,7 @@
   <div id="dlg-cat" class="modal hidden">
     <div class="card cat-card">
       <h2 data-t="catalog"></h2>
+      <div class="row tabs"><button id="cat-tab-maps" class="btn small active" data-t="catTabMaps"></button><button id="cat-tab-wmf" class="btn small" data-t="catTabWmf"></button></div>
       <p id="cat-quota" class="small muted"></p>
       <div class="row wrap">
         <button id="cat-add-file" class="btn small" data-t="catAddFileBtn"></button>
@@ -343,6 +344,19 @@
     <div class="card cat-card">
       <h2>🟨 <span data-t="wmLayer"></span></h2>
       <p class="muted small" data-t="wmAbout"></p>
+      <div class="wmf box">
+        <strong class="small">🔽 <span data-t="wmfTitle"></span></strong>
+        <div class="row wrap small"><label class="check"><input type="radio" name="wmf-mode" value="all"> <span data-t="wmfAll"></span></label>
+          <label class="check"><input type="radio" name="wmf-mode" value="filter"> <span data-t="wmfOnly"></span></label></div>
+        <div id="wmf-presets" class="row wrap"></div>
+        <div class="row wrap"><button id="wmf-new" class="btn small" data-t="wmfNew"></button><button id="wmf-reset" class="btn small" data-t="wmfReset"></button></div>
+        <div id="wmf-chips" class="row wrap"></div>
+        <input id="wmf-q" autocomplete="off" data-tp="wmfQ" enterkeyhint="done">
+        <ul id="wmf-sugg" class="list wmf-sugg"></ul>
+        <div id="wmf-recent" class="row wrap"></div>
+        <input id="wmf-name" maxlength="60" autocomplete="off" data-tp="wmfName">
+        <p id="wmf-info" class="muted small"></p>
+      </div>
       <strong class="small" data-t="wmKey"></strong>
       <input id="wm-key" autocomplete="off" data-tp="wmKeyPh">
       <p id="wm-keyinfo" class="muted small"></p>
@@ -453,6 +467,21 @@
       <button id="ex-gpx" class="btn" data-t="exGpx"></button>
       <p id="ex-msg" class="muted small"></p>
       <button class="btn small" data-close data-t="close"></button>
+    </div>
+  </div>
+
+  <div id="dlg-wmp" class="modal hidden">
+    <div class="card">
+      <h2 data-t="wmfPreset"></h2>
+      <div class="row"><input id="wmp-emoji" maxlength="8" style="width:4em" autocomplete="off"><input id="wmp-name" class="grow" maxlength="40" data-tp="folderName" autocomplete="off"></div>
+      <div class="small"><span data-t="wmfCats"></span>: <span id="wmp-count"></span></div>
+      <div id="wmp-cats" class="row wrap"></div>
+      <input id="wmp-q" autocomplete="off" data-tp="wmfQ" enterkeyhint="done">
+      <ul id="wmp-sugg" class="list wmf-sugg"></ul>
+      <div class="row wrap"><button id="wmp-share" class="btn small" data-t="wmfShareBtn"></button>
+        <select id="wmp-vis"><option value="groups" data-t="wmfVisGroup"></option><option value="all" data-t="catVisAll"></option></select></div>
+      <p id="wmp-msg" class="msg"></p>
+      <div class="row"><button id="wmp-del" class="btn small danger" data-t="deleteBtn"></button><button id="wmp-cancel" class="btn" data-t="cancel"></button><button id="wmp-save" class="btn primary grow" data-t="save"></button></div>
     </div>
   </div>
 
@@ -636,6 +665,6 @@ window.__webpack_dev_server_client__ = class { constructor() {} onOpen() {} onCl
 <script src="https://unpkg.com/leaflet-textpath@1.3.2/leaflet.textpath.js" crossorigin=""></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.27.0"></script>
+<script type="module" src="/js/app.js?v=0.28.0"></script>
 </body>
 </html>
