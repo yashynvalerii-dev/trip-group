@@ -115,8 +115,8 @@ export function parseCategories(j) {
     .filter(x => x.name && Number.isFinite(x.id));
 }
 /** Categories whose name matches the text (one counted request; callers cache). */
-export async function searchCategories(q) {
-  return parseCategories(await api({ function: 'category.getall', name: q, page: '1', count: '20' }));
+export async function searchCategories(q, language) {
+  return parseCategories(await api({ function: 'category.getall', name: q, page: '1', count: '20', ...(language ? { language } : {}) }));
 }
 export const requestsLeft = () => Math.max(0, MAX_PER_5MIN - reqTimes().length);
 /** Filter from wmfilter.js: { cats: [{ id|null, name }], name } → reload what is on screen (cached cells cost nothing). */
@@ -167,12 +167,14 @@ async function update() {
   if (need > ASK_ABOVE && askOk !== myGen) {
     const btn = $('#wm-load'); btn.textContent = c.t('wmLoadHere').replace('{n}', need); btn.classList.remove('hidden'); return;
   }
+  let done = 0, found = 0; const todo = need;
+  progress(c.t('wmProgress').replace('{i}', 0).replace('{n}', todo));
   for (const cell of cells) {
     const k = cellKey(cell);
     if (loaded.has(k) || pending.has(k)) continue;
     if (myGen !== gen) break;
     pending.add(k);
-    try { draw(k, await cellData(cell, myGen)); loaded.add(k); }
+    try { const items = await cellData(cell, myGen, () => progress(c.t('wmProgress').replace('{i}', ++done).replace('{n}', todo))); found += items.length; draw(k, items); loaded.add(k); }
     catch (e) {
       pending.delete(k);
       if (e.wmMoved) break;
@@ -184,7 +186,19 @@ async function update() {
     }
     pending.delete(k);
   }
+  progress('');
+  if (myGen === gen && done) c.toast(found ? c.t('wmFound').replace('{n}', objects.size) : c.t(filter.cats.length ? 'wmNoneFilter' : 'wmNoneHere'));
+  c.dlog('wmLoad', { req: done, found, filter: filter.cats.length });
   paintCounter();
+}
+function progress(msg) { const el = $('#wm-progress'); if (!el) return; el.textContent = msg; el.classList.toggle('hidden', !msg); }
+/** Forget what this phone keeps for the cells on screen and ask again (same queue and limits). */
+export async function refreshHere() {
+  if (!c?.map || !st.on) return;
+  const b = c.map.getBounds().pad(0.1), cells = cellsFor(b.getSouth(), b.getWest(), b.getNorth(), b.getEast(), filter.cats.length ? FILTER_CELL_Z : CELL_Z) || [];
+  const cache = await caches.open(CACHE);
+  for (const cell of cells) for (const cat of filter.cats.length ? filter.cats : [null]) await cache.delete(partUrl(cell, cat));
+  group.clearLayers(); objects.clear(); loaded.clear(); askOk = gen; update();
 }
 /** Cached parts of a cell (no network): { items, missing } — missing = requests the cell still needs. */
 async function cellCached(cell) {
@@ -192,28 +206,31 @@ async function cellCached(cell) {
   for (const cat of filter.cats.length ? filter.cats : [null]) {
     const hit = await cache.match(partUrl(cell, cat));
     const j = hit ? await hit.json() : null;
-    if (j && Date.now() - j.t < KEEP_MS) j.items.forEach(o => all.set(o.id, o)); else missing++;
+    if (j && Date.now() - j.t < keepFor(j)) j.items.forEach(o => all.set(o.id, o)); else missing++;
   }
   return { items: [...all.values()], missing };
 }
-async function cellData(cell, myGen) {
-  if (!filter.cats.length) return cellPart(cell, null, myGen);
+async function cellData(cell, myGen, tick) {
+  if (!filter.cats.length) return cellPart(cell, null, myGen, tick);
   // any of the chosen categories: one cached request set per category, merged
   const all = new Map();
-  for (const cat of filter.cats) for (const o of await cellPart(cell, cat, myGen)) all.set(o.id, o);
+  for (const cat of filter.cats) for (const o of await cellPart(cell, cat, myGen, tick)) all.set(o.id, o);
   return [...all.values()];
 }
+/** An empty answer is kept one day only (so a fixed filter is not stuck on 'nothing' for a month). */
+const keepFor = j => (j.items?.length ? KEEP_MS : 86400000);
 const catKey = cat => encodeURIComponent(cat.id != null ? `#${cat.id}` : cat.name.toLowerCase());
 const partUrl = (cell, cat) => (cat ? `/__wm/f/${catKey(cat)}/${cellKey(cell)}` : `/__wm/${cellKey(cell)}`);
-async function cellPart(cell, cat, myGen) {
+async function cellPart(cell, cat, myGen, tick) {
   const url = partUrl(cell, cat);
   const cache = await caches.open(CACHE);
   const hit = await cache.match(url);
-  if (hit) { const j = await hit.json(); if (Date.now() - j.t < KEEP_MS) return j.items; }
+  if (hit) { const j = await hit.json(); if (Date.now() - j.t < keepFor(j)) return j.items; }
   const items = new Map();
   for (let page = 1; page <= MAX_PAGES; page++) {
     const j = await guarded({ function: 'box', bbox: cellBbox(cell), page: String(page), count: String(PAGE),
       ...(cat ? { category: String(cat.id ?? cat.name) } : {}) }, { gen: myGen });
+    if (page === 1) tick?.();
     for (const o of parseBox(j)) items.set(o.id, o);
     if (page * PAGE >= (+j.found || 0)) break;
   }

@@ -20,3 +20,9 @@ console.log('check-wmfilter OK');
   const d = nextPause(b, 2000 + 2 * 86400000); assert.equal(d.level, 0);
   console.log('check-wmfilter pause OK');
 }
+{
+  const { pickCategory } = await import('./public/js/wmfilter.js');
+  const l = [{ id: 1, name: 'Ruins of castle', amount: 50 }, { id: 2, name: 'ruins', amount: 10 }, { id: 3, name: 'Ruined building', amount: 90 }];
+  assert.equal(pickCategory('Ruins', l).id, 2); assert.equal(pickCategory('xyz', l).id, 3); assert.equal(pickCategory('a', []), null);
+  console.log('check-wmfilter pick OK');
+}

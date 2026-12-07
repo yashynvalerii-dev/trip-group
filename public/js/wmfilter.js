@@ -25,7 +25,8 @@ export const removeCat = (list, cat) => list.filter(x => !sameCat(x, cat));
 export function effective(state) {
   const p = state.presets.find(x => x.id === state.active);
   let out = [];
-  for (const cat of [...(p?.cats || []), ...state.extra]) out = addCat(out, cat);
+  // only real Wikimapia category numbers: words are not understood by Wikimapia (checked 2026-12-08)
+  for (const cat of [...(p?.cats || []), ...state.extra]) if (cat.id != null) out = addCat(out, cat);
   return { cats: out.slice(0, MAX_FILTER_CATS), cut: Math.max(0, out.length - MAX_FILTER_CATS) };
 }
 /** Local suggestions: names containing every typed word, known categories first by use. */
@@ -81,6 +82,9 @@ export function init(ctx) {
   $('#wmp-share').onclick = share;
   $('#wmp-cancel').onclick = () => $('#dlg-wmp').classList.add('hidden');
   apply();
+  // a preset chosen before category numbers were known: find them once the layer is on
+  const p = st.presets.find(x => x.id === st.active);
+  if (st.mode === 'filter' && p?.cats.some(x => x.id == null) && c.wm.isOn()) resolvePreset(p).then(ok => { if (ok) { apply(); paint(); } });
 }
 
 // ---------- smart line ----------
@@ -98,18 +102,18 @@ function bindSuggest(input, ul, pick) {
     const q = input.value.trim(); clearTimeout(timer);
     if (!q) { ul.innerHTML = ''; return; }
     const local = suggestLocal(q, knownCats());
-    show([...local, { id: null, name: q, typed: true }].filter((x, i, a) => a.findIndex(y => sameCat(x, y)) === i));
-    if (q.length < 3 || local.length >= 6 || searched(q)) return;
+    show(local.filter(x => x.id != null));
+    if (q.length < 3 || local.filter(x => x.id != null).length >= 6 || searched(q)) return;
     // ask Wikimapia only after a pause in typing (one counted request, remembered 30 days)
     timer = setTimeout(async () => {
       try {
         const list = await c.wm.searchCategories(q); rememberSearch(q, list);
-        if (input.value.trim() === q) show([...suggestLocal(q, knownCats()), { id: null, name: q, typed: true }].filter((x, i, a) => a.findIndex(y => sameCat(x, y)) === i));
+        if (input.value.trim() === q) show(suggestLocal(q, knownCats()).filter(x => x.id != null));
         c.dlog('wmfSuggest', { n: list.length });
       } catch (e) { c.dlog('wmfSuggestErr', { msg: String(e?.message || e).slice(0, 80) }); }
     }, 800);
   };
-  input.onkeydown = e => { if (e.key === 'Enter' && input.value.trim()) { pick({ id: null, name: input.value.trim() }); input.value = ''; ul.innerHTML = ''; } };
+  input.onkeydown = e => { if (e.key === 'Enter') { const first = ul.querySelector('li'); if (first) first.click(); } };
 }
 function noteUse(cat) { st.recent = [{ id: cat.id ?? null, name: cat.name, amount: cat.amount || 0 }, ...removeCat(st.recent, cat)].slice(0, 10); save(); }
 
@@ -145,9 +149,39 @@ export function paint() {
     rb.append(s);
   }
 }
-function usePreset(id) {
+/** Pure: the best Wikimapia category for a word — exact name first, else the one with most objects. */
+export function pickCategory(word, list) {
+  const w = norm(word);
+  return list.find(x => norm(x.name) === w) || [...list].sort((a, b) => (b.amount || 0) - (a.amount || 0))[0] || null;
+}
+let resolving = false;
+/** Words in a preset → Wikimapia category numbers (one queued search per word, English names; done once, kept). */
+async function resolvePreset(p) {
+  const words = p.cats.filter(x => x.id == null); if (!words.length || resolving) return true;
+  resolving = true;
+  let i = 0, ok = true;
+  try {
+    for (const w of words) {
+      c.toast(c.t('wmfResolving').replace('{i}', ++i).replace('{n}', words.length).replace('{w}', w.name));
+      let best = null;
+      try { best = pickCategory(w.name, await c.wm.searchCategories(w.name, 'en')); }
+      catch (e) { ok = false; c.dlog('wmfResolveErr', { msg: String(e?.message || e).slice(0, 80), code: e.wmCode ?? null }); break; }
+      p.cats = best ? addCat(removeCat(p.cats, w), { id: best.id, name: best.name, amount: best.amount }) : removeCat(p.cats, w);
+      if (best) p.cats = p.cats.map(x => (x.id === best.id ? { ...x, amount: best.amount } : x));
+      save();
+    }
+  } finally { resolving = false; }
+  c.dlog('wmfResolve', { words: words.length, left: p.cats.filter(x => x.id == null).length, n: p.cats.length });
+  if (ok) c.toast(p.cats.length ? c.t('wmfResolved').replace('{c}', p.cats.map(x => x.name).join(', ')) : c.t('wmfResolvedNone'));
+  return ok;
+}
+async function usePreset(id) {
   if (st.active === id && st.mode === 'filter') { st.active = null; if (!st.extra.length) st.mode = 'all'; }
-  else { st.active = id; st.mode = 'filter'; }
+  else {
+    const p = st.presets.find(x => x.id === id);
+    if (p && p.cats.some(x => x.id == null) && !(await resolvePreset(p))) { paint(); return; }   // stopped by the limit: try later
+    st.active = id; st.mode = 'filter';
+  }
   save(); apply(); paint();
   c.dlog('wmfPreset', { std: String(id).startsWith('d-'), on: st.active === id });
 }
@@ -166,7 +200,7 @@ function openEditor(id) {
 function paintEditor() {
   const box = $('#wmp-cats'); box.innerHTML = '';
   for (const cat of editing.cats) {
-    const b = document.createElement('button'); b.className = 'btn small chip on'; b.textContent = `${cat.name} ✕`;
+    const b = document.createElement('button'); b.className = 'btn small chip on'; b.textContent = `${cat.name}${cat.amount ? ` (${cat.amount})` : cat.id == null ? ' ?' : ''} ✕`;
     b.onclick = () => { editing.cats = removeCat(editing.cats, cat); paintEditor(); };
     box.append(b);
   }
@@ -224,6 +258,7 @@ function paintMenu(m) {
   const item = (label, on, fn) => { const b = document.createElement('button'); b.className = 'btn small' + (on ? ' primary' : ''); b.textContent = label; b.onclick = () => { fn(); paintMenu(m); }; m.append(b); };
   item(`🟨 ${t('wmfAll')}`, st.mode === 'all', showAll);
   for (const p of st.presets) item(`${p.emoji} ${p.name}`, st.mode === 'filter' && st.active === p.id, () => usePreset(p.id));
+  item(`↺ ${t('wmfRefresh')}`, false, () => { m.classList.add('hidden'); c.wm.refreshHere(); });
   item(`⚙ ${t('wmfSetup')}`, false, () => { m.classList.add('hidden'); c.wm.openSettings(); });
 }
 function paintControl() {
