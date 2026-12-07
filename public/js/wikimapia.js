@@ -66,6 +66,15 @@ export function init(ctx) {
   bindDialog();
   apply();
 }
+/** Nearest Wikimapia object (for "What's here?"); null when the layer is off, there is no key or the quota is near. */
+export async function nearest(lat, lng) {
+  if (!st.on || !key() || reqTimes().length >= 80) return null;
+  noteReq();
+  const q = new URLSearchParams({ function: 'place.getnearest', key: key(), lat: lat.toFixed(6), lon: lng.toFixed(6), count: '1', format: 'json', language: lang() });
+  const j = await (await fetch(`${API}?${q}`)).json();
+  const p = j?.places?.[0]; if (!p) return null;
+  return { id: p.id, title: splitLang(p.title || p.name || '').name || p.title || '', dist: Number(p.distance) || null, url: `https://wikimapia.org/${p.id}/${lang()}/` };
+}
 export function setConfigKey(k) { cfgKey = k || ''; if (st.on) schedule(); }
 export const isOn = () => st.on;
 export function setOn(on) { st.on = on; saveSettings(); apply(); c.dlog('wmLayer', { on }); }

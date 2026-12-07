@@ -80,13 +80,15 @@ export function photonAddress(p) {
 /** Address of a place for pasting into transport / navigation apps: local names, postal order, no venue, no country.
  *  → { text, name } (text '' when OSM has nothing there, or there is no connection). */
 export async function reverse(lat, lng) {
-  const k = ckey('local', lat, lng), hit = cacheGet(k);
+  const k = ckey('local2', lat, lng), hit = cacheGet(k);
   if (hit) return hit.a;
-  let p = null, name = '';
+  let p = null, name = '', what = null;
   try {
     // "xx" matches no translation, so Nominatim answers with the names on the signs (the plain `name` tags).
-    const j = await slot(() => getJson(`${NOMINATIM}/reverse?format=jsonv2&addressdetails=1&zoom=18&lat=${lat.toFixed(6)}&lon=${lng.toFixed(6)}&accept-language=xx`));
+    const j = await slot(() => getJson(`${NOMINATIM}/reverse?format=jsonv2&addressdetails=1&extratags=1&zoom=18&lat=${lat.toFixed(6)}&lon=${lng.toFixed(6)}&accept-language=xx`));
     p = parts(j?.address); name = j?.name && j.name !== p?.road ? j.name : '';
+    if (j && !j.error) what = { cat: j.category || '', type: j.type || '', name: j.name || '', extra: j.extratags || {}, cc: j.address?.country_code || '',
+      osm: j.osm_type && j.osm_id ? `https://www.openstreetmap.org/${j.osm_type}/${j.osm_id}` : '' };
   } catch {
     try {
       const j = await slot(() => getJson(`${PHOTON}/reverse?lat=${lat.toFixed(6)}&lon=${lng.toFixed(6)}`));
@@ -95,7 +97,7 @@ export async function reverse(lat, lng) {
       name = q?.name && q.name !== q.street ? q.name : '';
     } catch { return { text: '', name: '' }; }           // offline: not cached, try again later
   }
-  const a = { text: lineOf(p, p ? await formatter() : null), name };
+  const a = { text: lineOf(p, p ? await formatter() : null), name, what };
   cachePut(k, a);
   return a;
 }

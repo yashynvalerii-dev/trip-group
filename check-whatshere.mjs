@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+const { dms, bearing, dirName, kindName, wikiLangs } = await import('./public/js/whatshere.js');
+assert.equal(dms(52.5, 'N', 'S'), '52°30′00.0″N'); assert.equal(dms(-13.25, 'E', 'W'), '13°15′00.0″W');
+assert.ok(Math.abs(bearing({ lat: 52, lng: 14 }, { lat: 53, lng: 14 })) < 1e-6);
+assert.equal(dirName(bearing({ lat: 52, lng: 14 }, { lat: 52, lng: 15 }), 'ru'), 'восток');
+assert.equal(dirName(44, 'en'), 'north-east'); assert.equal(dirName(359, 'ru'), 'север');
+assert.equal(kindName({ cat: 'natural', type: 'wood' }, 'ru'), 'Лес');
+assert.equal(kindName({ cat: 'tourism', type: 'camp_site' }, 'en'), 'camp site');
+assert.equal(kindName({ cat: 'building', type: 'yes', extra: { abandoned: 'yes' } }, 'ru'), 'Здание · Заброшено');
+assert.deepEqual(wikiLangs('ru', 'de'), ['ru', 'de']); assert.deepEqual(wikiLangs('en', 'xx'), ['en']);
+console.log('check-whatshere OK');

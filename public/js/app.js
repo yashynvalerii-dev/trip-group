@@ -14,11 +14,12 @@ import * as comments from './comments.js';
 import * as alerts from './alerts.js';
 import * as geocode from './geocode.js';
 import * as poi from './poi.js';
+import * as whatshere from './whatshere.js';
 import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.26.2';
+export const VERSION = '0.27.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -118,6 +119,7 @@ function openCtxMenu(ll) {
   item(`📍 ${t('ctxPoint')}`, () => openPointDialog({ lat: ll.lat, lng: ll.lng, src: 'map' }));
   item(`〰️ ${t('ctxRoute')}`, () => routes.startDraw(null, { lat: ll.lat, lng: ll.lng }));
   item(`🔷 ${t('ctxShape')}`, () => shapes.open());
+  item(`ℹ️ ${t('ctxWhat')}`, () => whatshere.open(ll));
   item(`🔎 ${t('ctxFind')}`, () => poi.open(ll));
   item(`🏠 ${t('ctxAddr')}`, () => copyAddress(ll.lat, ll.lng));
   item(`📋 ${t('copyCoords')}`, () => copyText(`${ll.lat.toFixed(6)}, ${ll.lng.toFixed(6)}`));
@@ -279,6 +281,8 @@ function openMap() {
       if (cp) cp.onclick = () => { copyText(cp.dataset.copy); dlog('coordsCopy'); };
       const ad = e.popup.getElement()?.querySelector('[data-addr]');
       if (ad) ad.onclick = () => { const [la, ln] = ad.dataset.addr.split(',').map(Number); copyAddress(la, ln); };
+      const wh = e.popup.getElement()?.querySelector('[data-wh]');
+      if (wh) wh.onclick = () => { const [la, ln] = wh.dataset.wh.split(',').map(Number); map.closePopup(); whatshere.open({ lat: la, lng: ln }); };
       alerts.onPopup(e.popup.getElement());
       const cmb = e.popup.getElement()?.querySelector('[data-cm]');
       if (cmb) cmb.onclick = () => {
@@ -505,7 +509,7 @@ function renderPoints() {
       + (p.media?.length ? `<div class="thumbs">${p.media.map(m => `<img src="${esc(m.thumb || '')}" data-photo="${esc(m.id)}" alt="">`).join('')}</div>` : '')
       + `<div class="muted small">${esc(p.authorName)} · ${dateTime(p.t)}</div>` + folderLine(p)
       + `<div class="row">${comments.button('points', p.id)}</div>`
-      + `<div class="row"><button class="btn small" data-copy="${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}">📋 ${t('copyCoords')}</button><button class="btn small" data-addr="${p.lat.toFixed(6)},${p.lng.toFixed(6)}">🏠 ${t('address')}</button>`
+      + `<div class="row"><button class="btn small" data-copy="${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}">📋 ${t('copyCoords')}</button><button class="btn small" data-addr="${p.lat.toFixed(6)},${p.lng.toFixed(6)}">🏠 ${t('address')}</button><button class="btn small" data-wh="${p.lat.toFixed(6)},${p.lng.toFixed(6)}">ℹ️</button>`
       + `<a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(6)},${p.lng.toFixed(6)}">🗺 Google Maps</a></div>`
       + (group.organizerUid === user.uid ? `<button class="btn small" data-area="${esc(p.id)}">📥 ${t('areaAround')}</button>` : '')
       + (canDel ? `<div class="row"><button class="btn small" data-edit="${esc(p.id)}">✏️ ${t('edit')}</button>`
@@ -855,6 +859,8 @@ function setupMap() {
   $$('[data-close]').forEach(b => b.onclick = () => b.closest('.panel, .modal').classList.add('hidden'));
   $('#btn-point').onclick = () => openPointDialog(null);
   $('#btn-pm').onclick = () => { togglePanel(null); pm.open(); };
+  whatshere.init({ t, esc, dlog, distance, copyText, openPointDialog, lang: getLang, reverse: geocode.reverse, findNear: ll => poi.open(ll),
+    wmNearest: (la, ln) => wikimapia.nearest(la, ln), myFix: () => (myFix && myFix.acc <= settings.maxAccM ? myFix : null) });
   poi.init({ get map() { return map; }, t, esc, toast, dlog, distance, openPointDialog, copyText, copyAddress, searchBox: geocode.searchBox, lang: getLang });
   alerts.init({ get map() { return map; }, get user() { return user; }, get group() { return group; }, t, esc, toast, errText, dlog, cloud, dateTime, distance,
     isOrganizer: () => group?.organizerUid === user.uid, myFix: () => (myFix && myFix.acc <= settings.maxAccM ? myFix : null),

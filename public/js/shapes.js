@@ -241,7 +241,7 @@ function popupHtml(s) {
   if (ctr) {
     const ll = `${ctr[0].toFixed(6)}, ${ctr[1].toFixed(6)}`;
     h += `<div class="row wrap"><button class="btn small" data-copy="${ll}">📋 ${t('copyCoords')}</button>`
-      + (['circle', 'cmarker', 'text', 'marker'].includes(s.kind) ? `<button class="btn small" data-addr="${ctr[0].toFixed(6)},${ctr[1].toFixed(6)}">🏠 ${t('address')}</button>` : '')
+      + (['circle', 'cmarker', 'text', 'marker'].includes(s.kind) ? `<button class="btn small" data-addr="${ctr[0].toFixed(6)},${ctr[1].toFixed(6)}">🏠 ${t('address')}</button><button class="btn small" data-wh="${ctr[0].toFixed(6)},${ctr[1].toFixed(6)}">ℹ️</button>` : '')
       + `<a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${ctr[0].toFixed(6)},${ctr[1].toFixed(6)}">🗺 Google Maps</a>`
       + (c.isOrganizer?.() ? `<button class="btn small" data-sa="area" data-sid="${esc(s.id)}">📥 ${t('areaAround')}</button>` : '') + `</div>`;
   }
