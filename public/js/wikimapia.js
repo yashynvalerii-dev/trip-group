@@ -5,7 +5,8 @@
 // Limit: ~100 requests / 5 min per key — counted here; error 1004 pauses the layer.
 
 const API = 'https://api.wikimapia.org/';
-const CELL_Z = 15, CACHE = 'tg-wm', KEEP_MS = 30 * 86400000, MAX_PER_5MIN = 90, PAGE = 100, MAX_PAGES = 5;
+const CELL_Z = 15, FILTER_CELL_Z = 13,   // a filtered request returns few objects, so it covers a 16× larger cell
+  CACHE = 'tg-wm', KEEP_MS = 30 * 86400000, MAX_PER_5MIN = 90, PAGE = 100, MAX_PAGES = 5;
 const SKEY = 'tg.wm', RKEY = 'tg.wm.req';
 export const DEFAULTS = { on: false, key: '', color: '#f5c518', weight: 2, dash: 'solid', fill: 0.1, labels: true, labelZoom: 16,
   fontSize: 12, fontColor: '#212121', look: 'halo', opacity: 1, minZoom: 15 };
@@ -126,7 +127,7 @@ async function update() {
   // labels appear / disappear at the chosen zoom: redraw from the phone's cache (no requests)
   if (objects.size && drawnLabels !== (st.labels && z >= st.labelZoom)) { group.clearLayers(); objects.clear(); loaded.clear(); }
   const b = c.map.getBounds().pad(0.1);
-  const cells = cellsFor(b.getSouth(), b.getWest(), b.getNorth(), b.getEast());
+  const cells = cellsFor(b.getSouth(), b.getWest(), b.getNorth(), b.getEast(), filter.cats.length ? FILTER_CELL_Z : CELL_Z);
   if (!cells) return;
   // drop what is far away (keeps the phone light)
   const keys = new Set(cells.map(cellKey));
@@ -137,7 +138,7 @@ async function update() {
     pending.add(k);
     try { draw(k, await cellData(cell)); loaded.add(k); }
     catch (e) {
-      if (e.wmCode === 1004) { pausedUntil = Date.now() + 300000; status(c.t('wmWait')); }
+      if (e.wmCode === 1004) { pausedUntil = Date.now() + 300000; status(c.t('wmWaitServer')); }
       else if (e.wmCode === 1000) status(c.t('wmBadKey'));
       else if (e.wmLimit) status(c.t('wmWait'));
       else c.dlog('wmErr', { msg: String(e?.message || e).slice(0, 120), code: e.wmCode ?? null });
