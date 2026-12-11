@@ -13,3 +13,10 @@ assert.equal(resolvePath('a/b', '../c/./x%20y.png'), 'a/c/x y.png');
 assert.equal(resolvePath('', 'https://example.com/x.png'), null);
 assert.equal(mimeOf('t/a.JPG'), 'image/jpeg'); assert.equal(mimeOf('x.tif'), null);
 console.log('check-kmz OK');
+{
+  const fs = await import('node:fs');
+  const css = fs.readFileSync('./public/styles.css', 'utf8');
+  // Leaflet positions .leaflet-marker-icon with transform: a `scale` there moves the icon away from its place
+  for (const rule of css.split('}')) if (/leaflet-marker-icon|\.kmz-ic\s*[,{]/.test(rule.split('{')[0] || '') && /\bscale\s*:/.test(rule)) throw new Error('scale on a positioned marker: ' + rule.trim().slice(0, 80));
+  console.log('check-kmz no-scale-on-marker OK');
+}

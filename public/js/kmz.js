@@ -191,7 +191,10 @@ export function makeLayer(item, { tileUrl, features, icons = {}, opacity = 1, pa
       fillColor: p.fill || p.stroke || '#e53935', fillOpacity: (p['fill-opacity'] ?? 0.25) * opacity }; },
     pointToLayer: (f, ll) => {
       const u = icons[f.properties?._iconPath];
-      if (u) return L.marker(ll, { pmIgnore: true, opacity, icon: L.icon({ className: 'kmz-ic', iconUrl: u, iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -12] }) });
+      // The picture sits inside a wrapper: Leaflet positions the wrapper with a CSS transform, and the size slider
+      // scales only the picture (scaling the wrapper scaled its position too — icons drifted away, v0.21.1–v0.29.2).
+      if (u) return L.marker(ll, { pmIgnore: true, opacity, icon: L.divIcon({ className: 'kmz-ic', iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -12],
+        html: `<img class="kmz-img" src="${esc(u)}" alt="">` }) });
       return L.circleMarker(ll, { pmIgnore: true, radius: 6, color: '#fff', weight: 2, fillColor: f.properties?.['icon-color'] || f.properties?.stroke || '#1e88e5', fillOpacity: opacity });
     },
     onEachFeature: (f, l) => l.bindPopup(() => popup(f), { maxWidth: Math.min(360, Math.round(window.innerWidth * 0.8)), minWidth: 180 }),

@@ -174,7 +174,8 @@ textarea { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; border-
 .sl-prev { font-weight: 700; min-width: 2em; text-align: center; text-shadow: 0 0 3px #fff; }
 #sl-size.bad { border-color: #e53935; }
 /* icon size slider: `scale` composes with Leaflet's own positioning transform; all these icons are centred on their point */
-.mk, .pt, .leaflet-marker-icon.kmz-ic { scale: var(--mk-k, 1); transform-origin: 50% 50%; }
+.mk, .pt, .kmz-ic .kmz-img { scale: var(--mk-k, 1); transform-origin: 50% 50%; }   /* never on .leaflet-marker-icon itself: Leaflet places it with transform */
+.kmz-img { width: 28px; height: 28px; display: block; }
 .mk .pin .emo { font-size: 20px; line-height: 1; }
 .mk .lbl i { font-style: italic; color: #455a64; }
 .ava.emo { display: inline-flex; align-items: center; justify-content: center; }
