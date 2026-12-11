@@ -36,5 +36,16 @@
     "commentsOpen": 3,
     "commentAdd": 1,
     "vis": 3
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [],
+    "backFromCache": [],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 0,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": []
   }
 }

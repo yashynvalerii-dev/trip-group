@@ -40,5 +40,16 @@
     "shapeAdd": 1,
     "scale": 1,
     "shapeLabel": 2
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [],
+    "backFromCache": [],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 0,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": []
   }
 }

@@ -35,5 +35,16 @@
     "fix": 4,
     "wmLayer": 3,
     "vis": 7
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [],
+    "backFromCache": [],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 0,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": []
   }
 }

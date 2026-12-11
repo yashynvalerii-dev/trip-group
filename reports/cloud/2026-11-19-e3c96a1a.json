@@ -31,5 +31,16 @@
   "membersMax": 0,
   "stop": null,
   "errors": {},
-  "types": {}
+  "types": {},
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [],
+    "backFromCache": [],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 0,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": []
+  }
 }
