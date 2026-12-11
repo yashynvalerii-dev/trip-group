@@ -1,7 +1,7 @@
 import { t, getLang, setLang, LANGS } from './i18n.js';
 import { distance, shouldSend, makeCode, isCode, trackSegments, isStale, ageMinutes, presence, fmtDuration, HEARTBEAT_MS, displayName, colorFor, deviceLabel } from './geo.js';
 import * as cloud from './cloud.js';
-import { createReporter } from './diag.js';
+import { createReporter, ringPush, ringSave, ringExport } from './diag.js';
 import { compressPhoto, compressAvatar, iconScale } from './photo.js';
 import { parseCoordinateText } from './coords.js';
 import * as pm from './points-manager.js';
@@ -20,7 +20,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.29.4';
+export const VERSION = '0.29.5';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -42,11 +42,12 @@ let tracks = {};           // uid -> [points]
 let map = null, markers = {}, trackLayers = {};
 let watchId = null, lastSent = null, myFix = null, connected = true, gpsState = 'wait';
 let fittedOnce = false;
-let reporter = null, lastFixT = 0, deviceInfo = '';
+let reporter = null, lastFixT = 0, deviceInfo = '', discT = 0;   // discT: since when the server is out of reach
 let wakeLock = null;
 let points = {}, pointMarkers = {}, pointDraft = null, draftPhotos = [];
 const PRESET = ['⛺', '💧', '⚠️', '👁', '🍄', '🚗', '🔥', '🚻', '🅿️', '❓'];
-const dlog = (type, data) => reporter?.log(type, data);
+// Inside a map session events go to the report (and the local journal); before it (entry steps) to the journal only.
+const dlog = (type, data) => { if (reporter?.active()) reporter.log(type, data); else ringPush({ t: Date.now(), type, ...(data || {}) }); };
 
 // ---------- i18n ----------
 function applyI18n() {
@@ -253,15 +254,18 @@ function setupHome() {
 async function enterGroup(code, alreadyJoined = false) {
   $('#home-msg').textContent = '';
   $('#loading-text').textContent = t('joining'); show('scr-loading');
+  const t0 = Date.now();
+  dlog('enter', { step: 'start', joined: alreadyJoined, online: navigator.onLine, vis: document.visibilityState });
   try {
     const g = alreadyJoined ? await cloud.getGroup(code) : await cloud.joinGroup(user, code, await myProfile());
+    dlog('enter', { step: g ? 'ok' : 'notFound', ms: Date.now() - t0, cache: !!g?._fromCache });
     if (!g) { await showHome(); $('#home-msg').textContent = t('groupNotFound'); return; }
     group = g;
     history.replaceState(null, '', `/?g=${code}`);
     openMap();
     if (validColor(settings.color)) cloud.setMemberColor(user, code, settings.color).catch(e => dlog('cloudErr', { where: 'color', code: e?.code || null }));
     if (hasProfile()) cloud.setMemberProfile(user, code, settings.prof).catch(e => dlog('cloudErr', { where: 'profile', code: e?.code || null }));
-  } catch (e) { await showHome(); $('#home-msg').textContent = errText(e); }
+  } catch (e) { dlog('enter', { step: 'error', ms: Date.now() - t0, code: e?.code || null, msg: String(e?.message || e).slice(0, 160) }); await showHome(); $('#home-msg').textContent = errText(e); }
 }
 
 function openMap() {
@@ -309,7 +313,7 @@ function openMap() {
   fittedOnce = false;
   reporter?.start({ build: VERSION, device: deviceInfo, provider: cloud.isGoogle(user) ? 'google' : 'anon',
     organizer: group.organizerUid === user.uid, lang: getLang(), online: navigator.onLine,
-    standalone: matchMedia('(display-mode: standalone)').matches, settings: { ...settings } });
+    standalone: matchMedia('(display-mode: standalone)').matches, settings: (({ prof, customLayers, ...rest }) => rest)(settings) });
   unsub.push(cloud.watchMembers(group.id, list => {
     members = Object.fromEntries(list.map(m => [m.uid, m]));
     dlog('members', { n: list.length });
@@ -356,7 +360,10 @@ function openMap() {
   cloud.replayTrackQueue(user.uid);
   setTimeout(() => routes.resumeIfAny(), 800);
   unsub.push(cloud.watchPositions(group.id, p => { positions = p; renderAll(); if (!fittedOnce) fitAll(); }));
-  unsub.push(cloud.watchConnection(c => { connected = c; dlog('conn', { on: c }); renderStatus(); }));
+  unsub.push(cloud.watchConnection(c => {
+    if (c !== connected) dlog('conn', { on: c, offMs: c && discT ? Date.now() - discT : null });
+    discT = c ? 0 : discT || Date.now(); connected = c; renderStatus();
+  }));
   startGps();
   requestWake();
   unsub.push((() => { const i = setInterval(renderAll, 15000); return () => clearInterval(i); })());
@@ -477,7 +484,7 @@ function renderStatus() {
   else if (gpsState === 'error') { msg = t('gpsError'); bad = true; }
   else if (gpsState === 'coarse') msg = `${t('gpsCoarse')} · ±${Math.round(myFix?.acc || 0)} m`;
   else if (gpsState === 'ok') msg = `${t('sending')} · ±${Math.round(myFix?.acc || 0)} m${wakeLock && !wakeLock.released ? ' · ☀' : ''}`;
-  if (!connected) { msg = t('offline'); bad = true; }
+  if (!connected) { msg = discT ? `${t('offline')} · ${fmtDuration((Date.now() - discT) / 60000, durUnits())}` : t('offline'); bad = true; }
   const pend = pendPoints + pendRoutes + pendShapes + (cloud.pendingTrack?.() || 0);
   if (pend) msg += ` · ⏳ ${pend} ${t('pending')}`;
   el.textContent = msg; el.classList.toggle('bad', bad);
@@ -993,6 +1000,27 @@ function setupMap() {
   wk.onchange = () => { settings.wake = wk.checked; saveSettings(); if (settings.wake) requestWake(); else releaseWake(); renderStatus(); };
   const dg = $('#chk-diag'); dg.checked = settings.diag;
   dg.onchange = () => { settings.diag = dg.checked; saveSettings(); };
+  // "Send report": marks the moment and uploads this session's report now; the short number goes to the developer in chat.
+  $('#diag-send').onclick = async () => {
+    const m = $('#diag-msg');
+    if (!settings.diag) { m.textContent = t('diagEnableFirst'); return; }
+    if (!reporter?.active()) { m.textContent = t('diagOpenGroup'); return; }
+    dlog('userReport', { online: navigator.onLine, conn: connected, vis: document.visibilityState });
+    m.textContent = t('working');
+    await reporter.flush();
+    const st = reporter.status();
+    m.textContent = st.error ? `${t('diagSendFail')} (${st.error})` : `${t('diagSent')}: ${String(st.id).slice(0, 8)}`;
+  };
+  // "Download report": the journal of the last 24 h on this device (no coordinates) as a file — to pass on via a messenger.
+  $('#diag-dl').onclick = async () => {
+    const data = { schema: 'TRIPGROUP_DIAG_LOCAL_V1', build: VERSION, device: deviceInfo, exportedAt: new Date().toISOString(),
+      session: reporter?.status?.().id?.slice(0, 8) || null, events: ringExport() };
+    const name = `tripgroup-diag-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`;
+    const file = new File([JSON.stringify(data)], name, { type: 'application/json' });
+    dlog('diagExport', { n: data.events.length });
+    try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
 }
 function closeGroupKeepNothing() { stopGps(); }
 
@@ -1005,12 +1033,14 @@ async function boot() {
   deviceInfo = (await myDevice());
   reporter = createReporter({ backend: cloud.diagBackend, build: VERSION, enabled: () => settings.diag,
     onStatus: st => { $('#diag-status').textContent = `${t('diagStatus')}: ${st.sent}/${st.total}${st.error ? ' · ' + st.error : ''}`; } });
+  cloud.setDiagSink((type, data) => dlog(type, data));
+  setInterval(() => { if (!connected) renderStatus(); }, 30000);
   cloud.setErrorSink((where, e) => dlog('cloudErr', { where, code: e?.code || null, msg: String(e?.message || e).slice(0, 200) }));
   addEventListener('error', e => dlog('jsErr', { msg: String(e.message).slice(0, 300), src: String(e.filename || '').split('/').pop(), line: e.lineno }));
   addEventListener('unhandledrejection', e => dlog('jsErr', { msg: String(e.reason?.message || e.reason).slice(0, 300) }));
   addEventListener('online', () => { dlog('net', { online: true }); reporter.flush(); });
   addEventListener('offline', () => dlog('net', { online: false }));
-  addEventListener('pagehide', () => { dlog('pagehide'); reporter.flush(); });
+  addEventListener('pagehide', () => { dlog('pagehide'); reporter.flush(); ringSave(); });
   document.addEventListener('visibilitychange', () => {
     dlog('vis', { hidden: document.hidden });
     if (document.hidden) reporter.flush(); else requestWake();

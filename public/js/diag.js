@@ -41,6 +41,22 @@ export async function planCommits(remote, events, { finished = false, build = nu
   return commits;
 }
 
+// ---------- local journal (owner decision 2026-12-11) ----------
+// The same events also go to a journal on this device: last 24 h, ≤ 1.5 MB, kept across reloads, also from before a group
+// is opened (entry steps). It is what "Download report" saves when sending is impossible. No coordinates, as everywhere here.
+const RING_KEY = 'tg.diagRing', RING_MS = 24 * 3600000, RING_CHARS = 1500000;
+let ring = null, ringTimer = null;
+function loadRing() { if (ring) return; try { ring = JSON.parse(localStorage.getItem(RING_KEY) || '[]'); if (!Array.isArray(ring)) ring = []; } catch { ring = []; } }
+/** Pure: keep the last day and at most `chars` of JSON (oldest go first). */
+export function trimRing(list, now, chars = RING_CHARS, ms = RING_MS) {
+  let out = list.filter(e => now - (e.t || 0) < ms), s = JSON.stringify(out);
+  while (s.length > chars && out.length) { out = out.slice(Math.ceil(out.length / 10)); s = JSON.stringify(out); }
+  return out;
+}
+export function ringSave() { if (!ring) return; clearTimeout(ringTimer); ringTimer = null; ring = trimRing(ring, Date.now()); try { localStorage.setItem(RING_KEY, JSON.stringify(ring)); } catch {} }
+export function ringPush(e) { loadRing(); ring.push(e); if (!ringTimer) ringTimer = setTimeout(ringSave, 10000); }
+export function ringExport() { loadRing(); ring = trimRing(ring, Date.now()); return ring.slice(); }
+
 /** One report per map session. backend = { getRoot(id), commit(id, root, parts) }. */
 export function createReporter({ backend, build, enabled = () => true, onStatus = () => {} }) {
   let id = null, events = [], seq = 0, startedAt = null, timer = null, queue = Promise.resolve();
@@ -49,7 +65,8 @@ export function createReporter({ backend, build, enabled = () => true, onStatus 
   function log(type, data = {}) {
     if (!id || finished) return;
     if (events.length >= MAX_EVENTS) return;
-    events.push({ seq: ++seq, t: Date.now(), type, ...data });
+    const e = { seq: ++seq, t: Date.now(), type, ...data };
+    events.push(e); ringPush({ ...e, sid: id.slice(0, 8) });
   }
   function flush(final = false) {
     queue = queue.then(async () => {
@@ -90,5 +107,6 @@ export function createReporter({ backend, build, enabled = () => true, onStatus 
       finished = true;
     },
     status: () => ({ id, sent: uploadedSeq, total: seq, error: lastError }),
+    active: () => !!id && !finished,
   };
 }

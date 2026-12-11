@@ -7,6 +7,35 @@ let fb = null; // { app, auth, db, rtdb, m: {...modules} }
 let errorSink = () => {};
 export function setErrorSink(fn) { errorSink = fn; }
 function warn(where, e) { console.warn(where, e?.code, e?.message); errorSink(where, e); }
+// Diagnostics of the link with the server (owner decision 2026-12-11): listener starts / errors, data from the
+// server or only from the phone's memory, slow write confirmations. Names only — no ids, no contents.
+let diagSink = () => {};
+export function setDiagSink(fn) { diagSink = fn; }
+const snapState = {};
+/** Pure: short listener name from a reference or query ("groups/x/points" → "points"). */
+export function refName(ref) {
+  const p = ref?.path || ref?._query?.path?.canonicalString?.() || ref?._query?.path?.segments?.join('/') || '';
+  return String(p).split('/').filter(Boolean).pop() || 'query';
+}
+function wrapOnSnapshot(orig) {
+  return (ref, ...args) => {
+    const name = refName(ref);
+    const iNext = args.findIndex(a => typeof a === 'function');
+    if (iNext < 0) return orig(ref, ...args);
+    const next = args[iNext], err = typeof args[iNext + 1] === 'function' ? args[iNext + 1] : null;
+    diagSink('listen', { name });
+    const a2 = [...args];
+    a2[iNext] = s => {
+      const cache = !!s?.metadata?.fromCache, pend = !!s?.metadata?.hasPendingWrites;
+      const prev = snapState[name];
+      if (!prev || prev.cache !== cache) diagSink('snap', { name, cache, pend, n: s?.size ?? (s?.exists?.() ? 1 : 0), after: prev ? Date.now() - prev.t : null });
+      snapState[name] = { cache, t: Date.now() };
+      next(s);
+    };
+    a2[iNext + 1] = e => { diagSink('listenErr', { name, code: e?.code || null }); if (err) err(e); };
+    return orig(ref, ...a2);
+  };
+}
 
 /** Wait for the server, but not forever: offline writes are already applied locally (and persisted),
  *  so after `ms` we report 'queued'. A later failure is reported to the error sink. */
@@ -14,7 +43,9 @@ export function queued(promise, where = 'write', ms = 1500) {
   return new Promise((resolve, reject) => {
     let done = false;
     const timer = setTimeout(() => { if (!done) { done = true; resolve('queued'); } }, ms);
-    promise.then(v => { if (!done) { done = true; clearTimeout(timer); resolve(v ?? 'ok'); } },
+    const t0 = Date.now();
+    promise.then(v => { const dt = Date.now() - t0; if (dt > 3000) diagSink('ack', { where, ms: dt });
+      if (!done) { done = true; clearTimeout(timer); resolve(v ?? 'ok'); } },
       e => { if (!done) { done = true; clearTimeout(timer); reject(e); } else warn(where, e); });
   });
 }
@@ -49,6 +80,7 @@ export async function initCloud() {
          // Firestore and Realtime Database export some functions with the same name (serverTimestamp, query,
          // startAt…): the RTDB ones win in `m`; Firestore-only code uses fsServerTimestamp.
          m: { ...authM, ...fsM, ...dbM, rtRef: dbM.ref, rtSet: dbM.set, rtGet: dbM.get, fsServerTimestamp: fsM.serverTimestamp, fsQuery: fsM.query, fsWhere: fsM.where } };
+  fb.m.onSnapshot = wrapOnSnapshot(fsM.onSnapshot);
   return fb;
 }
 
@@ -82,18 +114,29 @@ export async function createGroup(user, name, code, profile) {
   return code;
 }
 
+/** A document from the server, but if the server does not answer within `ms` — from the phone's memory
+ *  (offline entry into a known group must work; owner 2026-12-11: never leave the user on "Joining…"). */
+async function getFast(ref, ms = 6000) {
+  const { getDoc, getDocFromCache } = fb.m;
+  const server = getDoc(ref);
+  const timeout = new Promise(r => setTimeout(() => r('slow'), ms));
+  const first = await Promise.race([server.then(s => ({ s }), e => ({ e })), timeout]);
+  if (first !== 'slow' && !first.e) return { s: first.s, cache: !!first.s.metadata?.fromCache };
+  try { const s = await getDocFromCache(ref); diagSink('cacheRead', { name: refName(ref), why: first === 'slow' ? 'slow' : first.e?.code || 'err' }); return { s, cache: true }; }
+  catch { if (first !== 'slow' && first.e) throw first.e; const s = await server; return { s, cache: !!s.metadata?.fromCache }; }
+}
 export async function getGroup(code) {
-  const { doc, getDoc } = fb.m;
-  const s = await getDoc(doc(fb.db, 'groups', code));
-  return s.exists() ? { id: s.id, ...s.data() } : null;
+  const { doc } = fb.m;
+  const { s, cache } = await getFast(doc(fb.db, 'groups', code));
+  return s.exists() ? { id: s.id, ...s.data(), _fromCache: cache } : null;
 }
 
 export async function joinGroup(user, code, profile) {
-  const { doc, setDoc, getDoc, fsServerTimestamp: serverTimestamp } = fb.m;
+  const { doc, setDoc, fsServerTimestamp: serverTimestamp } = fb.m;
   const g = await getGroup(code);
   if (!g) return null;
   let member = false;
-  try { member = (await getDoc(doc(fb.db, 'groups', code, 'members', user.uid))).exists(); } catch {}
+  try { member = (await getFast(doc(fb.db, 'groups', code, 'members', user.uid))).s.exists(); } catch {}
   if (!member) {
     await queued(setDoc(doc(fb.db, 'groups', code, 'members', user.uid), { ...profile, joinedAt: serverTimestamp() }), 'join');
     await queued(setDoc(doc(fb.db, 'users', user.uid, 'groups', code), { name: g.name, joinedAt: serverTimestamp() }), 'join');
@@ -433,7 +476,8 @@ export function seeAlert(code, user, id) {
 }
 export function deleteAlert(code, id) {
   const { doc, deleteDoc } = fb.m;
-  return queued(deleteDoc(doc(fb.db, 'groups', code, 'alerts', id)), 'alertDel');
+  // only used for cleaning up old ended alerts: two phones may race for the same one, so failures are not errors
+  return deleteDoc(doc(fb.db, 'groups', code, 'alerts', id));
 }
 
 // ---------- comments ----------

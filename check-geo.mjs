@@ -82,3 +82,12 @@ console.log('check-geo OK');
   assert.equal(fmtDuration(426 * 1440, u), '1 г 2 мес');
   console.log('check-geo duration OK');
 }
+{
+  const { trimRing } = await import('./public/js/diag.js');
+  const now = 1e12, ev = Array.from({ length: 100 }, (_, i) => ({ t: now - i * 1000, type: 'x', pad: 'y'.repeat(100) }));
+  if (trimRing([...ev, { t: now - 2 * 86400000 }], now).length !== 100) throw new Error('ring age');
+  const small = trimRing(ev, now, 3000); if (JSON.stringify(small).length > 3000 || !small.length) throw new Error('ring size');
+  const { refName } = await import('./public/js/cloud.js');
+  if (refName({ path: 'groups/AB/points' }) !== 'points' || refName({ _query: { path: { segments: ['groups', 'x', 'alerts'] } } }) !== 'alerts' || refName(null) !== 'query') throw new Error('refName');
+  console.log('check-geo diag OK');
+}

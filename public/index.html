@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/vendor.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/leaflet.distortableimage.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.29.4">
+<link rel="stylesheet" href="/styles.css?v=0.29.5">
 </head>
 <body>
 <!-- Loading -->
@@ -152,6 +152,8 @@
     <label class="check"><input type="checkbox" id="chk-wake"> <span data-t="keepScreen"></span></label>
     <label class="check"><input type="checkbox" id="chk-diag"> <span data-t="diagSend"></span></label>
     <p class="muted small" id="diag-status"></p>
+    <div class="row wrap"><button id="diag-send" class="btn small" data-t="diagSendNow"></button><button id="diag-dl" class="btn small" data-t="diagDownload"></button></div>
+    <p class="muted small" id="diag-msg"></p>
     <div class="langs"></div>
     <button id="btn-leave" class="btn danger" data-t="leave"></button>
     <p class="muted small" id="build"></p>
@@ -667,6 +669,6 @@ window.__webpack_dev_server_client__ = class { constructor() {} onOpen() {} onCl
 <script src="https://unpkg.com/leaflet-textpath@1.3.2/leaflet.textpath.js" crossorigin=""></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.29.4"></script>
+<script type="module" src="/js/app.js?v=0.29.5"></script>
 </body>
 </html>
