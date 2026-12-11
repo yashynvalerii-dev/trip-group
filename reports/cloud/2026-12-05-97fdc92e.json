@@ -1,0 +1,45 @@
+{
+  "id": "97fdc92e",
+  "date": "2026-12-05",
+  "build": "0.24.0",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": false,
+  "minutes": 6.9,
+  "events": 73,
+  "gps": {
+    "fixes": 55,
+    "sent": 1,
+    "accMedian": 3,
+    "accP90": 6,
+    "accMax": 23,
+    "dtMedianMs": 5042,
+    "dtMaxMs": 140425,
+    "gapsOver60s": 1,
+    "movedKm": 0
+  },
+  "hidden": 1,
+  "offline": 1,
+  "membersMax": 4,
+  "stop": null,
+  "errors": {
+    "jsErr::Cannot read properties of null (reading 'remove')": 2
+  },
+  "types": {
+    "start": 1,
+    "conn": 3,
+    "wake": 3,
+    "members": 1,
+    "fix": 55,
+    "jsErr": 2,
+    "layer": 1,
+    "alertNotifPerm": 1,
+    "danger": 2,
+    "alertEnd": 2,
+    "vis": 2
+  }
+}

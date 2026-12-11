@@ -1,0 +1,44 @@
+{
+  "id": "aac2d7b2",
+  "date": "2026-12-06",
+  "build": "0.26.0",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": false,
+  "minutes": 9.5,
+  "events": 65,
+  "gps": {
+    "fixes": 35,
+    "sent": 1,
+    "accMedian": 4,
+    "accP90": 13,
+    "accMax": 24,
+    "dtMedianMs": 5048,
+    "dtMaxMs": 334807,
+    "gapsOver60s": 2,
+    "movedKm": 0
+  },
+  "hidden": 2,
+  "offline": 2,
+  "membersMax": 4,
+  "stop": "close",
+  "errors": {
+    "poiErr::Unexpected token '<', \"<?xml vers\"... is not valid JSON": 4
+  },
+  "types": {
+    "start": 1,
+    "conn": 5,
+    "wake": 6,
+    "members": 1,
+    "fix": 35,
+    "ctxMenu": 2,
+    "poiErr": 4,
+    "vis": 4,
+    "shapeDel": 6,
+    "stop": 1
+  }
+}

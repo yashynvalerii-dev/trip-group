@@ -1,0 +1,41 @@
+{
+  "id": "94a83fe1",
+  "date": "2026-12-09",
+  "build": "0.29.2",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": "SM-N976B · Android · Chrome",
+  "provider": "google",
+  "organizer": false,
+  "standalone": false,
+  "minutes": 2.2,
+  "events": 86,
+  "gps": {
+    "fixes": 75,
+    "sent": 6,
+    "accMedian": 6,
+    "accP90": 16,
+    "accMax": 35,
+    "dtMedianMs": 716,
+    "dtMaxMs": 77502,
+    "gapsOver60s": 1,
+    "movedKm": 0.13
+  },
+  "hidden": 1,
+  "offline": 0,
+  "membersMax": 4,
+  "stop": "leave",
+  "errors": {},
+  "types": {
+    "start": 1,
+    "conn": 1,
+    "wake": 3,
+    "members": 1,
+    "fix": 75,
+    "vis": 2,
+    "scale": 1,
+    "leave": 1,
+    "stop": 1
+  }
+}

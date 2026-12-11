@@ -1,0 +1,39 @@
+{
+  "id": "7301667e",
+  "date": "2026-11-16",
+  "build": "0.9.0",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": "iOS · Chrome",
+  "provider": "google",
+  "organizer": false,
+  "standalone": false,
+  "minutes": 9.1,
+  "events": 327,
+  "gps": {
+    "fixes": 316,
+    "sent": 2,
+    "accMedian": 3,
+    "accP90": 6,
+    "accMax": 17,
+    "dtMedianMs": 1000,
+    "dtMaxMs": 106258,
+    "gapsOver60s": 1,
+    "movedKm": 0.01
+  },
+  "hidden": 1,
+  "offline": 1,
+  "membersMax": 3,
+  "stop": "close",
+  "errors": {},
+  "types": {
+    "start": 1,
+    "conn": 3,
+    "wake": 2,
+    "members": 2,
+    "fix": 316,
+    "vis": 2,
+    "stop": 1
+  }
+}

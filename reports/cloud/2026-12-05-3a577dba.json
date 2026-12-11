@@ -1,0 +1,43 @@
+{
+  "id": "3a577dba",
+  "date": "2026-12-05",
+  "build": "0.21.2",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": "Windows · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": false,
+  "minutes": 30.3,
+  "events": 37,
+  "gps": {
+    "fixes": 5,
+    "sent": 0,
+    "accMedian": 50000,
+    "accP90": 50000,
+    "accMax": 50000,
+    "dtMedianMs": 107168,
+    "dtMaxMs": 1520349,
+    "gapsOver60s": 3,
+    "movedKm": 0
+  },
+  "hidden": 4,
+  "offline": 0,
+  "membersMax": 4,
+  "stop": "close",
+  "errors": {},
+  "types": {
+    "start": 1,
+    "conn": 1,
+    "wake": 10,
+    "members": 1,
+    "fix": 5,
+    "wmLayer": 1,
+    "scale": 7,
+    "shapeLabel": 1,
+    "coordsCopy": 1,
+    "vis": 8,
+    "stop": 1
+  }
+}

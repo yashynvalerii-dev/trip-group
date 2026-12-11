@@ -1,0 +1,41 @@
+{
+  "id": "eb682cfa",
+  "date": "2026-12-03",
+  "build": "0.19.0",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "iOS · Chrome",
+  "provider": "google",
+  "organizer": false,
+  "standalone": false,
+  "minutes": 290.7,
+  "events": 1635,
+  "gps": {
+    "fixes": 1600,
+    "sent": 6,
+    "accMedian": 8,
+    "accP90": 18,
+    "accMax": 22,
+    "dtMedianMs": 1001,
+    "dtMaxMs": 13603248,
+    "gapsOver60s": 3,
+    "movedKm": 0.75
+  },
+  "hidden": 5,
+  "offline": 6,
+  "membersMax": 4,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "conn": 13,
+    "wake": 6,
+    "members": 1,
+    "fix": 1600,
+    "layer": 1,
+    "vis": 10,
+    "pointAdd": 1,
+    "drawStart": 2
+  }
+}

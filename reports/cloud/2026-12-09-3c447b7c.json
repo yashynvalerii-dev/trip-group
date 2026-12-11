@@ -1,0 +1,40 @@
+{
+  "id": "3c447b7c",
+  "date": "2026-12-09",
+  "build": "0.29.2",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "iOS · Chrome",
+  "provider": "google",
+  "organizer": false,
+  "standalone": false,
+  "minutes": 182.7,
+  "events": 1944,
+  "gps": {
+    "fixes": 1915,
+    "sent": 118,
+    "accMedian": 4,
+    "accP90": 8,
+    "accMax": 19,
+    "dtMedianMs": 1000,
+    "dtMaxMs": 8522533,
+    "gapsOver60s": 2,
+    "movedKm": 1.72
+  },
+  "hidden": 4,
+  "offline": 2,
+  "membersMax": 4,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "conn": 5,
+    "wake": 9,
+    "fix": 1915,
+    "members": 2,
+    "gather": 2,
+    "alertSeen": 2,
+    "vis": 8
+  }
+}

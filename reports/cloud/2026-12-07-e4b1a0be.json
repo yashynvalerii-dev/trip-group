@@ -1,0 +1,48 @@
+{
+  "id": "e4b1a0be",
+  "date": "2026-12-07",
+  "build": "0.29.0",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": "Windows · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": false,
+  "minutes": 27,
+  "events": 182,
+  "gps": {
+    "fixes": 24,
+    "sent": 0,
+    "accMedian": 50000,
+    "accP90": 50000,
+    "accMax": 50000,
+    "dtMedianMs": 45949,
+    "dtMaxMs": 280705,
+    "gapsOver60s": 8,
+    "movedKm": 0
+  },
+  "hidden": 29,
+  "offline": 0,
+  "membersMax": 4,
+  "stop": "close",
+  "errors": {
+    "wmErr::Wikimapia error": 27,
+    "gpsErr::3": 1
+  },
+  "types": {
+    "start": 1,
+    "conn": 1,
+    "wake": 60,
+    "members": 1,
+    "fix": 24,
+    "vis": 58,
+    "wmfPreset": 4,
+    "wmLayer": 1,
+    "wmErr": 27,
+    "layer": 1,
+    "wmCell": 2,
+    "gpsErr": 1,
+    "stop": 1
+  }
+}

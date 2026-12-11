@@ -1,0 +1,41 @@
+{
+  "id": "8a3dfe07",
+  "date": "2026-11-17",
+  "build": "0.11.0",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": false,
+  "minutes": 3.7,
+  "events": 82,
+  "gps": {
+    "fixes": 72,
+    "sent": 1,
+    "accMedian": 5,
+    "accP90": 8,
+    "accMax": 25,
+    "dtMedianMs": 3385,
+    "dtMaxMs": 6030,
+    "gapsOver60s": 0,
+    "movedKm": 0
+  },
+  "hidden": 1,
+  "offline": 0,
+  "membersMax": 2,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "conn": 1,
+    "wake": 2,
+    "members": 1,
+    "fix": 72,
+    "layer": 1,
+    "pointAdd": 1,
+    "pointEdit": 2,
+    "vis": 1
+  }
+}

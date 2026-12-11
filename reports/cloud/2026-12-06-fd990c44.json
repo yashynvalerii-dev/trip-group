@@ -1,0 +1,43 @@
+{
+  "id": "fd990c44",
+  "date": "2026-12-06",
+  "build": "0.25.0",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "Windows · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": false,
+  "minutes": 433.9,
+  "events": 150,
+  "gps": {
+    "fixes": 28,
+    "sent": 0,
+    "accMedian": 50000,
+    "accP90": 50000,
+    "accMax": 50000,
+    "dtMedianMs": 72531,
+    "dtMaxMs": 6676963,
+    "gapsOver60s": 14,
+    "movedKm": 0
+  },
+  "hidden": 28,
+  "offline": 0,
+  "membersMax": 4,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "conn": 1,
+    "wake": 56,
+    "members": 1,
+    "fix": 28,
+    "vis": 55,
+    "addrCopy": 1,
+    "ctxMenu": 4,
+    "pointDel": 1,
+    "drawStart": 1,
+    "routeSave": 1
+  }
+}
