@@ -66,6 +66,18 @@ export function summarize(id, root, {events, problems, ok}) {
     offline: events.filter(e => (e.type === 'conn' && e.on === false) || (e.type === 'net' && e.online === false)).length,
     membersMax: Math.max(0, ...events.filter(e => e.type === 'members').map(e => e.n)),
     stop: events.find(e => e.type === 'stop')?.reason || null, errors, types,
+    // link with the server (v0.29.5+): listeners, data only from the phone's memory, slow confirmations, entry steps, user reports
+    link: {
+      listenErrs: events.filter(e => e.type === 'listenErr').map(e => `${e.name}:${e.code}`).slice(0, 20),
+      cacheOnly: events.filter(e => e.type === 'snap' && e.cache).map(e => e.name).slice(0, 30),
+      backFromCache: events.filter(e => e.type === 'snap' && !e.cache && Number.isFinite(e.after)).map(e => ({ name: e.name, afterS: Math.round(e.after / 1000) })).slice(0, 30),
+      slowAcks: events.filter(e => e.type === 'ack').length,
+      ackMaxS: Math.round(Math.max(0, ...events.filter(e => e.type === 'ack').map(e => e.ms)) / 1000),
+      offMaxS: Math.round(Math.max(0, ...events.filter(e => e.type === 'conn' && e.on && Number.isFinite(e.offMs)).map(e => e.offMs)) / 1000),
+      cacheReads: events.filter(e => e.type === 'cacheRead').map(e => `${e.name}:${e.why}`).slice(0, 10),
+      enter: events.filter(e => e.type === 'enter').map(e => `${e.step}${Number.isFinite(e.ms) ? ':' + Math.round(e.ms / 100) / 10 + 's' : ''}${e.cache ? ':cache' : ''}${e.code ? ':' + e.code : ''}`).slice(0, 10),
+      userReports: events.filter(e => e.type === 'userReport').map(e => new Date(e.t).toISOString().slice(0, 16)),
+    },
   };
 }
 export function assertSafe(obj) {
@@ -73,14 +85,30 @@ export function assertSafe(obj) {
   for (const re of [/"(lat|lon|latitude|longitude|ownerUid|uid|email)"\s*:/i, /[\w.+-]@[a-z0-9-]+\.[a-z]{2,}/i, /\b\d{1,3}\.\d{5,}\b/])
     if (re.test(text)) throw Error(`privacy check failed: ${re}`);
 }
+// Retention (owner decision 2026-12-11): reports older than 60 days are deleted from Firestore. Needs a delete right
+// for the reader's service account; without it the reader only says so and carries on reading.
+export const KEEP_DAYS = 60;
+export const tooOld = (root, now = Date.now()) => !!root.startedAt && now - Date.parse(root.startedAt) > KEEP_DAYS * 86400000;
+async function remove(fetchImpl, token, path) {
+  const r = await fetchImpl(`${BASE}/${path}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+  if (!r.ok) throw Error(`delete ${r.status}`);
+}
 export async function run({fetchImpl = fetch, token = process.env.FIRESTORE_TOKEN, outDir = 'reports/cloud'} = {}) {
   if (!token) throw Error('FIRESTORE_TOKEN missing');
   mkdirSync(outDir, {recursive: true});
   const index = [];
+  let deleted = 0, noRight = false;
   for (const root of await listAll(fetchImpl, token, COLLECTION, 100)) {
+    if (tooOld(root) && !noRight) {
+      try {
+        for (const p of await listAll(fetchImpl, token, `${COLLECTION}/${root.id}/parts`)) await remove(fetchImpl, token, `${COLLECTION}/${root.id}/parts/${p.id}`);
+        await remove(fetchImpl, token, `${COLLECTION}/${root.id}`); deleted++; continue;
+      } catch (e) { noRight = true; console.log(`retention: cannot delete (${e.message}) — grant the reader a delete right`); }
+    }
     const s = summarize(root.id, root, assemble(root, await listAll(fetchImpl, token, `${COLLECTION}/${root.id}/parts`)));
     assertSafe(s); writeFileSync(`${outDir}/${s.date}-${s.id}.json`, JSON.stringify(s, null, 2) + '\n'); index.push(s);
   }
+  if (deleted) console.log(`retention: ${deleted} report(s) older than ${KEEP_DAYS} days deleted`);
   writeFileSync(`${outDir}/INDEX.json`, JSON.stringify(index.map(({types, ...x}) => x), null, 2) + '\n');
   return index;
 }

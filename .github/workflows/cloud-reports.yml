@@ -1,4 +1,4 @@
-# Trip Group: read diag_reports (read-only, Workload Identity, no keys). Started by pushing .github/cloud-reports-request.json.
+# Trip Group: read diag_reports (Workload Identity, no keys); deletes reports older than 60 days when allowed. Started by pushing .github/cloud-reports-request.json.
 name: Cloud reports (read-only)
 on:
   push:
