@@ -20,7 +20,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.29.3';
+export const VERSION = '0.29.4';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 

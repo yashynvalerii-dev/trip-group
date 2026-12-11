@@ -1,7 +1,7 @@
 // "Attention" alerts (owner decisions 2026-12-05): any member sends one at their GPS place or a place on the map,
 // with a type and a short text; it lives until its author or the organizer ends it. Others get waves on the map,
 // a banner, vibration, a short sound and (if allowed, while the app is alive) a system notification; they answer "👍 I see".
-// One alert per 2 minutes from one person; history of the last 24 h; one tap turns an alert into a point.
+// No pause between alerts (owner 2026-12-11: the 2-minute limit is removed); history of the last 24 h; one tap turns an alert into a point.
 export const TYPES = {
   danger: { emoji: '⚠️', color: '#e53935' }, look: { emoji: '👀', color: '#1e88e5' },
   stop: { emoji: '🛑', color: '#fb8c00' }, gather: { emoji: '📣', color: '#43a047' },
@@ -159,15 +159,12 @@ function paintPlace() {
 }
 async function send() {
   const t = c.t, msg = $('#al-msg');
-  const left = waitLeft(lsGet('tg.alLast', 0), Date.now());
-  if (left) { msg.textContent = `${t('alWait')} ${Math.ceil(left / 1000)} s`; return; }
   const f = c.myFix(), at = draft.place || (f ? { lat: f.lat, lng: f.lng } : null);
   if (!at) { msg.textContent = t('noFix'); return; }
   if (!confirm(`${t('alSendAsk')}\n${TYPES[draft.type].emoji} ${t('al_' + draft.type)}${draft.text ? `: ${draft.text}` : ''}`)) return;
   const btn = $('#al-send'); btn.disabled = true;
   try {
     await c.cloud.addAlert(c.group.id, c.user, { type: draft.type, text: draft.text.trim().slice(0, MAX_TEXT), lat: at.lat, lng: at.lng, authorName: c.myName() });
-    lsSet('tg.alLast', Date.now());
     c.dlog('alertOut', { type: draft.type, onMap: !!draft.place, len: draft.text.length });
     $('#dlg-alert').classList.add('hidden'); c.toast(t('alSent'));
   } catch (e) { msg.textContent = c.errText(e); }
