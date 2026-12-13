@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+const { buildStyle, pick, kindOf, DEFAULTS, CATS } = await import('./public/js/osmobj.js');
+const s = buildStyle(DEFAULTS);
+assert.equal(s.sources.omt.url, 'https://tiles.openfreemap.org/planet');
+assert.ok(s.layers.every(l => l.source === 'omt'));
+assert.ok(s.layers.filter(l => !l.id.endsWith('-o')).every(l => Object.entries(l.paint).filter(([k]) => /opacity/.test(k)).every(([, v]) => v === 0)), 'invisible by default');
+const o = buildStyle({ ...DEFAULTS, outlines: true, cats: ['building'] });
+assert.deepEqual(o.layers.map(l => l.id), ['building-building', 'building-building-o']);
+assert.equal(o.layers[1].paint['line-opacity'], DEFAULTS.opacity); assert.equal(o.layers[0].paint['fill-opacity'], 0);
+const f = [{ sourceLayer: 'landcover', properties: { class: 'wood' } }, { sourceLayer: 'building', properties: {} }, { sourceLayer: 'poi', properties: { name: 'Kiosk', class: 'shop', subclass: 'kiosk' } }];
+assert.equal(pick(f, Object.keys(CATS)).sourceLayer, 'poi');
+assert.equal(pick(f, ['landcover', 'building']).sourceLayer, 'building');
+assert.equal(pick(f, ['water']), null);
+assert.equal(kindOf(f[0], 'ru'), 'Лес'); assert.equal(kindOf(f[1], 'ru'), 'Здание');
+assert.equal(kindOf({ sourceLayer: 'transportation', properties: { class: 'path' } }, 'ru'), 'Тропа');
+assert.equal(kindOf({ sourceLayer: 'poi', properties: { class: 'shop', subclass: 'kiosk' } }, 'en'), 'kiosk');
+console.log('check-osmobj OK');

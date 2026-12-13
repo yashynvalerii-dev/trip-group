@@ -16,11 +16,12 @@ import * as geocode from './geocode.js';
 import * as poi from './poi.js';
 import * as whatshere from './whatshere.js';
 import * as wmfilter from './wmfilter.js';
+import * as osmobj from './osmobj.js';
 import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.29.5';
+export const VERSION = '0.30.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -336,6 +337,8 @@ function openMap() {
       openAreas: () => offline.open(), wmTake: d => wmfilter.take(d), wmHasCopy: mid => wmfilter.hasCopy(mid) }));
     wikimapia.init(Object.assign(routesCtx(), { lang: getLang, onToggle: on => wmfilter.showControl(on), onSettings: () => wmfilter.paint() }));
     wmfilter.init(Object.assign(routesCtx(), { lang: getLang, wm: wikimapia }));
+    osmobj.init(Object.assign(routesCtx(), { lang: getLang, openPointDialog, copyAddress, whatsHere: ll => whatshere.open(ll),
+      isBusy: () => !!pickReturn || routes.isDrawing() || shapes.isBusy() || images.isBusy() }));
     wmReady = true;
     const oc = routesCtx();   // keeps live getters for group/user
     Object.defineProperties(oc, {
@@ -665,6 +668,13 @@ function renderLayerList() {
     r.innerHTML = `<label class="check grow"><input type="checkbox" ${wikimapia.isOn() ? 'checked' : ''}> <span>🟨 ${t('wmLayer')}</span></label><button class="btn small">⚙</button>`;
     r.querySelector('input').onchange = e => wikimapia.setOn(e.target.checked);
     r.querySelector('button').onclick = () => wikimapia.openSettings();
+    ob.append(r);
+  }
+  {   // OSM objects overlay (OpenFreeMap vector tiles): switch + its settings
+    const r = document.createElement('div'); r.className = 'row img-row';
+    r.innerHTML = `<label class="check grow"><input type="checkbox" ${osmobj.isOn() ? 'checked' : ''}> <span>🔎 ${t('ooLayer')}</span></label><button class="btn small">⚙</button>`;
+    r.querySelector('input').onchange = e => osmobj.setOn(e.target.checked);
+    r.querySelector('button').onclick = () => osmobj.openSettings();
     ob.append(r);
   }
   for (const c of ov) {
