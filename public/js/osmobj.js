@@ -100,9 +100,11 @@ async function apply() {
   if (!want) { if (gl && c.map.hasLayer(gl)) gl.remove(); clearHl(); return; }
   try { await libs(); } catch (e) { c.toast(c.t('ooLoadErr')); c.dlog('osmObjErr', { msg: String(e?.message || e).slice(0, 120) }); return; }
   if (!gl) gl = L.maplibreGL({ style: buildStyle(st), pane: 'osmObj', interactive: false, attribution: ATTR });
-  if (!c.map.hasLayer(gl) && st.on && c.map.getZoom() >= MIN_ZOOM) gl.addTo(c.map);
+  // the binding builds a fresh MapLibre map from options.style each time the layer is added (e.g. after zooming out
+  // below 15 and back), so the current style must be there, not the one from the first start
+  if (!c.map.hasLayer(gl) && st.on && c.map.getZoom() >= MIN_ZOOM) { gl.options.style = buildStyle(st); gl.addTo(c.map); }
 }
-function restyle() { if (gl) { try { gl.getMaplibreMap().setStyle(buildStyle(st)); } catch {} } }
+function restyle() { if (!gl) return; gl.options.style = buildStyle(st); if (c.map.hasLayer(gl)) { try { gl.getMaplibreMap().setStyle(gl.options.style); } catch {} } }
 
 function clearHl() { hl?.remove(); hl = null; }
 function onClick(e) {
