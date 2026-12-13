@@ -55,7 +55,7 @@ input, select { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; bo
 .mk.stale .lbl { color: #777; }
 .li-stale { opacity: .55; }
 .panel label.check { display: flex; align-items: center; gap: 8px; color: var(--fg); }
-.panel label.check input { width: auto; }
+
 .ver { color: var(--muted); font-size: .75rem; text-align: center; margin: 0; }
 .field { display: grid; gap: 6px; font-size: .9rem; color: var(--muted); }
 .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -237,6 +237,17 @@ textarea { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; border-
 .tabs .btn.active { background: #e3f0ff; border-color: #1e88e5; }
 .wm-load { position: absolute; left: 50%; transform: translateX(-50%); bottom: 70px; z-index: 1000; box-shadow: 0 2px 8px #0005; }
 .wm-progress { position: absolute; left: 50%; transform: translateX(-50%); bottom: 110px; z-index: 1000; background: #fffbe6; border: 1px solid #f5c518; border-radius: 10px; padding: 5px 10px; font-size: 13px; box-shadow: 0 1px 5px #0003; }
-#oo-cats { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-#dlg-oo .check { display: flex; align-items: center; gap: 6px; text-align: left; }
 #oo-color { width: 44px; height: 30px; padding: 0; }
+/* Checkboxes everywhere: box on the left, text right after it, one tidy line (the generic `input { width: 100% }`
+   stretched them and spread rows apart). */
+input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; flex: none; margin: 0; padding: 0; accent-color: var(--accent, #1f6f4a); }
+label.check { display: flex; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; cursor: pointer; }
+label.check > span { flex: 1; text-align: left; }
+.check-list { display: flex; flex-direction: column; border: 1px solid #e0e6e2; border-radius: 12px; overflow: hidden; text-align: left; }
+.check-list label.check { padding: 11px 12px; border-bottom: 1px solid #eef2ef; }
+.check-list label.check:last-child { border-bottom: none; }
+.check-list label.check:active { background: #f3f7f4; }
+#dlg-oo .card { text-align: left; }
+#dlg-oo h2, #dlg-oo .about { text-align: center; }
+.oo-style { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: center; }
+#oo-color { width: 48px; height: 40px; padding: 2px; }
