@@ -85,7 +85,7 @@ export function overpassError(txt, status) {
   const m = /<strong[^>]*>\s*Error\s*<\/strong>\s*:?\s*([^<]+)/i.exec(txt) || /<p>\s*([^<]{8,200})<\/p>/i.exec(txt) || /<remark>\s*([^<]+)/i.exec(txt);
   return (m ? m[1] : `HTTP ${status}`).replace(/\s+/g, ' ').trim().slice(0, 160);
 }
-async function overpass(q) {
+export async function overpass(q) {
   const errs = [];
   for (const url of SERVERS) {
     const host = new URL(url).host, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);

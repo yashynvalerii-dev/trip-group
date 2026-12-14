@@ -250,3 +250,14 @@ label.check > span { flex: 1; text-align: left; }
 #dlg-oo h2, #dlg-oo .about { text-align: center; }
 .oo-style { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: center; }
 #oo-color { width: 48px; height: 40px; padding: 2px; }
+.zoom-badge { background: #fffd; border-radius: 6px; padding: 1px 6px; font-size: 12px; font-weight: 600; box-shadow: 0 1px 3px #0003; margin-bottom: 4px !important; }
+.od-load { bottom: 150px; }
+.od-tags { border-collapse: collapse; width: 100%; font-size: 12px; margin: 4px 0; }
+.od-tags td { border-top: 1px solid #eee; padding: 3px 4px; vertical-align: top; word-break: break-word; }
+.od-tags td:first-child { width: 42%; }
+.od-k { font-family: ui-monospace, monospace; color: #1a4fd8; }
+.od-pop { max-height: 55vh; overflow-y: auto; min-width: 230px; }
+.od-near summary { cursor: pointer; padding: 3px 0; }
+#dlg-od .card { text-align: left; } #dlg-od h2, #dlg-od .about { text-align: center; }
+.od-style { display: grid; grid-template-columns: auto 1fr 1fr 1fr; gap: 8px; align-items: center; }
+#od-color { width: 48px; height: 40px; padding: 2px; }

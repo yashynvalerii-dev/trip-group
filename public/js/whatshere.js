@@ -85,7 +85,7 @@ export async function open(ll) {
     <div class="wh-row"><span>🌐</span><span class="grow">${dec}<br><span class="small muted">${d}</span></span><button class="btn small" data-c="${dec}">📋</button><button class="btn small" data-c="${d}">°′″</button></div>
     <div class="wh-row"><span>⛰</span><span id="wh-elev" class="grow">…</span></div>
     <div class="wh-row"><span>🧭</span><span class="grow">${t('whFromMe')}: ${esc(rel)}</span></div>
-    <div id="wh-wiki"></div>
+    <div id="wh-wiki"></div><div id="wh-osm"></div>
     <div class="row wrap"><button id="wh-point" class="btn small primary">📍 ${t('ctxPoint')}</button><button id="wh-find" class="btn small">🔎 ${t('ctxFind')}</button>
       <a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}">🗺 Google Maps</a></div>
     <p class="muted small">${t('whSources')}</p>`;
@@ -111,6 +111,8 @@ export async function open(ll) {
   $('#wh-elev').textContent = el == null ? '—' : `${Math.round(el)} m ${t('whAsl')}`;
 
   const langs = wikiLangs(c.lang(), w?.cc || '');
+  c.osmNear?.(lat, lng).then(h => { if (cur && cur.lat === lat && cur.lng === lng) $('#wh-osm').innerHTML = h; })
+    .catch(() => { if (cur && cur.lat === lat && cur.lng === lng) $('#wh-osm').innerHTML = `<div class="small muted">🧩 ${t('odBusy')}</div>`; });
   const wk = await wiki(lat, lng, langs);
   if (!cur || cur.lat !== lat || cur.lng !== lng) return;
   $('#wh-wiki').innerHTML = wk.length ? `<div class="small"><b>📖 ${t('whWiki')}</b></div>` + wk.map(x => `<div class="small">· <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a> <span class="muted">${km(x.dist)}${x.lang !== c.lang() ? ` · ${x.lang}` : ''}</span></div>`).join('') : '';

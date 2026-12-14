@@ -17,11 +17,12 @@ import * as poi from './poi.js';
 import * as whatshere from './whatshere.js';
 import * as wmfilter from './wmfilter.js';
 import * as osmobj from './osmobj.js';
+import * as osmdata from './osmdata.js';
 import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.30.3';
+export const VERSION = '0.31.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -339,6 +340,7 @@ function openMap() {
     wmfilter.init(Object.assign(routesCtx(), { lang: getLang, wm: wikimapia }));
     osmobj.init(Object.assign(routesCtx(), { lang: getLang, openPointDialog, copyAddress, whatsHere: ll => whatshere.open(ll),
       isBusy: () => !!pickReturn || routes.isDrawing() || shapes.isBusy() || images.isBusy() }));
+    osmdata.init(Object.assign(routesCtx(), { lang: getLang, openPointDialog, whatsHere: ll => whatshere.open(ll), renderLayers: renderLayerList }));
     wmReady = true;
     const oc = routesCtx();   // keeps live getters for group/user
     Object.defineProperties(oc, {
@@ -677,6 +679,13 @@ function renderLayerList() {
     r.querySelector('button').onclick = () => osmobj.openSettings();
     ob.append(r);
   }
+  {   // raw OSM data with all tags (Overpass): switch + its settings
+    const r = document.createElement('div'); r.className = 'row img-row';
+    r.innerHTML = `<label class="check grow"><input type="checkbox" ${osmdata.isOn() ? 'checked' : ''}> <span>🧩 ${t('odLayer')}</span></label><button class="btn small">⚙</button>`;
+    r.querySelector('input').onchange = e => osmdata.setOn(e.target.checked);
+    r.querySelector('button').onclick = () => osmdata.openSettings();
+    ob.append(r);
+  }
   for (const c of ov) {
     const l = document.createElement('label'); l.className = 'check';
     l.innerHTML = `<input type="checkbox" ${settings.overlays.includes(c.id) ? 'checked' : ''}> <span>🔧 ${esc(c.name)}</span>`;
@@ -879,6 +888,7 @@ function setupMap() {
   $('#btn-point').onclick = () => openPointDialog(null);
   $('#btn-pm').onclick = () => { togglePanel(null); pm.open(); };
   whatshere.init({ t, esc, dlog, distance, copyText, openPointDialog, lang: getLang, reverse: geocode.reverse, findNear: ll => poi.open(ll),
+    osmNear: (la, ln) => osmdata.nearHtml(la, ln),
     myFix: () => (myFix && myFix.acc <= settings.maxAccM ? myFix : null) });
   poi.init({ get map() { return map; }, t, esc, toast, dlog, distance, openPointDialog, copyText, copyAddress, searchBox: geocode.searchBox, lang: getLang });
   alerts.init({ get map() { return map; }, get user() { return user; }, get group() { return group; }, t, esc, toast, errText, dlog, cloud, dateTime, distance,
