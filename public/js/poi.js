@@ -85,8 +85,11 @@ export function overpassError(txt, status) {
   const m = /<strong[^>]*>\s*Error\s*<\/strong>\s*:?\s*([^<]+)/i.exec(txt) || /<p>\s*([^<]{8,200})<\/p>/i.exec(txt) || /<remark>\s*([^<]+)/i.exec(txt);
   return (m ? m[1] : `HTTP ${status}`).replace(/\s+/g, ' ').trim().slice(0, 160);
 }
-export async function overpass(q) {
-  const errs = [];
+/** opts.emptyIsSuspicious: an empty answer is tried on the next server too (a public server with a broken or stale
+ *  database answers "nothing" — seen 15.12 for whole town cells); if all are empty, the empty answer is returned.
+ *  The answer carries _meta { server, errs, base } for diagnostics. */
+export async function overpass(q, opts = {}) {
+  const errs = []; let empty = null;
   for (const url of SERVERS) {
     const host = new URL(url).host, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
     try {
@@ -95,12 +98,15 @@ export async function overpass(q) {
       if (r.ok && /^\s*\{/.test(txt)) {
         const j = JSON.parse(txt);
         if (j.remark && /error|timed out|out of memory/i.test(j.remark) && !j.elements?.length) throw new Error(j.remark.slice(0, 160));
+        j._meta = { server: host, errs: [...errs], base: j.osm3s?.timestamp_osm_base || null };
+        if (opts.emptyIsSuspicious && !j.elements?.length) { errs.push(`${host}: empty (${j._meta.base || 'no base'})`); empty = j; continue; }
         return j;
       }
       throw new Error(overpassError(txt, r.status));
     } catch (e) { errs.push(`${host}: ${e?.name === 'AbortError' ? 'timeout' : e?.message || e}`); }
     finally { clearTimeout(tm); }
   }
+  if (empty) { empty._meta.errs = errs; return empty; }
   c?.dlog('overpassErr', { errs, q: q.slice(0, 400) });
   throw new Error(errs.join(' | '));
 }

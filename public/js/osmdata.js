@@ -97,7 +97,8 @@ function apply() {
 }
 async function cached(cell) {
   const cache = await caches.open(CACHE), hit = await cache.match(`/__osmd/${CELL_Z}/${cell.x}/${cell.y}`);
-  if (!hit) return null; const j = await hit.json(); return Date.now() - j.t < TTL ? j.els : null;
+  if (!hit) return null; const j = await hit.json();
+  return Date.now() - j.t < TTL && j.els?.length ? j.els : null;   // an empty cell (old v0.31.0 entries) counts as not loaded
 }
 function viewCells() { const b = c.map.getBounds(); return cellsFor(b.getSouth(), b.getWest(), b.getNorth(), b.getEast()); }
 async function paintButton() {
@@ -117,17 +118,20 @@ async function loadHere() {
   if (busy) return;
   const cells = viewCells(); if (!cells) { c.toast(c.t('odZoomIn')); return; }
   busy = true; $('#od-load').classList.add('hidden');
-  const cache = await caches.open(CACHE); let n = 0, done = 0;
+  const cache = await caches.open(CACHE); let n = 0, done = 0; const meta = [];
   try {
     for (const cell of cells) {
       const k = `${cell.x}/${cell.y}`; if (drawn.has(k)) continue;
       c.toast(`${c.t('working')} ${++done}/${cells.length}`);
-      const els = (await overpass(boxQuery(cell.bbox))).elements || [];
+      const j = await overpass(boxQuery(cell.bbox), { emptyIsSuspicious: true });
+      const els = j.elements || [];
+      meta.push({ server: j._meta?.server, base: j._meta?.base, errs: j._meta?.errs, n: els.length });
+      if (!els.length) continue;   // an empty answer is not kept: the next press asks again
       await cache.put(`/__osmd/${CELL_Z}/${cell.x}/${cell.y}`, new Response(JSON.stringify({ t: Date.now(), els })));
       draw(k, els); n += els.length;
     }
-    c.dlog('osmDataLoad', { cells: done, n });
-    c.toast(c.t('odLoaded').replace('{n}', n));
+    c.dlog('osmDataLoad', { cells: done, n, meta: meta.slice(0, 6) });
+    c.toast(n ? c.t('odLoaded').replace('{n}', n) : `${c.t('odEmpty')} (${[...new Set(meta.map(m => m.server))].join(', ')})`);
   } catch (e) { c.toast(c.t('odBusy')); c.dlog('osmDataErr', { msg: String(e?.message || e).slice(0, 200) }); }
   busy = false; paintButton();
 }
