@@ -9,20 +9,20 @@
   "provider": "google",
   "organizer": false,
   "standalone": false,
-  "minutes": 112,
-  "events": 2946,
+  "minutes": 113.3,
+  "events": 3101,
   "gps": {
-    "fixes": 2910,
-    "sent": 180,
+    "fixes": 3063,
+    "sent": 191,
     "accMedian": 4,
     "accP90": 5,
     "accMax": 135,
     "dtMedianMs": 541,
     "dtMaxMs": 2434992,
     "gapsOver60s": 4,
-    "movedKm": 4.54
+    "movedKm": 4.65
   },
-  "hidden": 6,
+  "hidden": 7,
   "offline": 4,
   "membersMax": 4,
   "stop": null,
@@ -30,10 +30,10 @@
   "types": {
     "start": 1,
     "conn": 7,
-    "wake": 13,
+    "wake": 14,
     "members": 1,
-    "fix": 2910,
-    "vis": 12,
+    "fix": 3063,
+    "vis": 13,
     "net": 2
   },
   "link": {

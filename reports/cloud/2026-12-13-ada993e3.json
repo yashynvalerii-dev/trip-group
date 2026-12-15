@@ -1,0 +1,80 @@
+{
+  "id": "ada993e3",
+  "date": "2026-12-13",
+  "build": "0.30.2",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": "Windows · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": false,
+  "minutes": 4.5,
+  "events": 59,
+  "gps": {
+    "fixes": 4,
+    "sent": 0,
+    "accMedian": 100000,
+    "accP90": 100000,
+    "accMax": 100000,
+    "dtMedianMs": 64021,
+    "dtMaxMs": 146168,
+    "gapsOver60s": 2,
+    "movedKm": 0
+  },
+  "hidden": 3,
+  "offline": 0,
+  "membersMax": 4,
+  "stop": "close",
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 8,
+    "snap": 14,
+    "members": 1,
+    "fix": 4,
+    "folderVis": 1,
+    "vis": 6,
+    "osmObjSettings": 2,
+    "osmObjTap": 7,
+    "folderMove": 1,
+    "stop": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "members",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 0,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": []
+  }
+}

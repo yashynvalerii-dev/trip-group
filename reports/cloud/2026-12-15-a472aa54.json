@@ -1,0 +1,112 @@
+{
+  "id": "a472aa54",
+  "date": "2026-12-15",
+  "build": "0.31.0",
+  "status": "OPEN",
+  "ok": false,
+  "problems": [
+    "parts 10 != partCount 9",
+    "hash chain mismatch",
+    "last seq 421 != uploadedSeq 419"
+  ],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": false,
+  "minutes": 13.3,
+  "events": 421,
+  "gps": {
+    "fixes": 338,
+    "sent": 5,
+    "accMedian": 3,
+    "accP90": 4,
+    "accMax": 18,
+    "dtMedianMs": 996,
+    "dtMaxMs": 287706,
+    "gapsOver60s": 2,
+    "movedKm": 0.05
+  },
+  "hidden": 4,
+  "offline": 3,
+  "membersMax": 4,
+  "stop": null,
+  "errors": {
+    "wmfResolveErr::1000": 1
+  },
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 8,
+    "snap": 21,
+    "members": 1,
+    "fix": 338,
+    "osmData": 4,
+    "layer": 3,
+    "osmDataLoad": 1,
+    "osmObj": 3,
+    "wmLayer": 2,
+    "wmfResolveErr": 1,
+    "wmfResolve": 1,
+    "osmObjTap": 7,
+    "ctxMenu": 1,
+    "whatsHere": 2,
+    "osmDataSettings": 1,
+    "vis": 7,
+    "conn": 6
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "members",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "areas",
+        "afterS": 1
+      },
+      {
+        "name": "points",
+        "afterS": 272
+      },
+      {
+        "name": "shapes",
+        "afterS": 272
+      },
+      {
+        "name": "routes",
+        "afterS": 272
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 281,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": []
+  }
+}
