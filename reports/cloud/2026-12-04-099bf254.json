@@ -68,6 +68,23 @@
     "offMaxS": 0,
     "cacheReads": [],
     "enter": [],
-    "userReports": []
+    "userReports": [],
+    "osm": [
+      {
+        "type": "pointAdd",
+        "src": "coords"
+      },
+      {
+        "type": "pointDel"
+      },
+      {
+        "type": "pointAdd",
+        "src": "map"
+      },
+      {
+        "type": "pointAdd",
+        "src": "map"
+      }
+    ]
   }
 }

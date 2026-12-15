@@ -50,6 +50,24 @@
     "offMaxS": 0,
     "cacheReads": [],
     "enter": [],
-    "userReports": []
+    "userReports": [],
+    "osm": [
+      {
+        "type": "poiErr",
+        "msg": "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+      },
+      {
+        "type": "poiErr",
+        "msg": "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+      },
+      {
+        "type": "poiErr",
+        "msg": "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+      },
+      {
+        "type": "poiErr",
+        "msg": "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+      }
+    ]
   }
 }

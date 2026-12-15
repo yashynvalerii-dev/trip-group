@@ -79,6 +79,22 @@
     "offMaxS": 0,
     "cacheReads": [],
     "enter": [],
-    "userReports": []
+    "userReports": [],
+    "osm": [
+      {
+        "type": "osmData",
+        "on": true
+      },
+      {
+        "type": "osmDataSettings",
+        "on": true,
+        "near": true
+      },
+      {
+        "type": "osmDataLoad",
+        "cells": 4,
+        "n": 0
+      }
+    ]
   }
 }

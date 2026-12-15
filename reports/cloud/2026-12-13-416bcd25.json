@@ -148,6 +148,7 @@
     "offMaxS": 58,
     "cacheReads": [],
     "enter": [],
-    "userReports": []
+    "userReports": [],
+    "osm": []
   }
 }

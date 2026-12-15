@@ -3,12 +3,8 @@
   "date": "2026-12-15",
   "build": "0.31.0",
   "status": "OPEN",
-  "ok": false,
-  "problems": [
-    "parts 10 != partCount 9",
-    "hash chain mismatch",
-    "last seq 421 != uploadedSeq 419"
-  ],
+  "ok": true,
+  "problems": [],
   "device": "S200 Ultra · Android · Chrome",
   "provider": "google",
   "organizer": true,
@@ -107,6 +103,46 @@
     "offMaxS": 281,
     "cacheReads": [],
     "enter": [],
-    "userReports": []
+    "userReports": [],
+    "osm": [
+      {
+        "type": "osmData",
+        "on": true
+      },
+      {
+        "type": "osmDataLoad",
+        "cells": 4,
+        "n": 0
+      },
+      {
+        "type": "osmObj",
+        "on": true
+      },
+      {
+        "type": "osmObj",
+        "on": false
+      },
+      {
+        "type": "osmData",
+        "on": false
+      },
+      {
+        "type": "osmDataSettings",
+        "on": true,
+        "near": true
+      },
+      {
+        "type": "osmData",
+        "on": false
+      },
+      {
+        "type": "osmData",
+        "on": true
+      },
+      {
+        "type": "osmObj",
+        "on": true
+      }
+    ]
   }
 }

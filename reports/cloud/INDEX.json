@@ -39,7 +39,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -80,7 +81,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -121,7 +123,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -162,7 +165,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -206,7 +210,24 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointAdd",
+          "src": "coords"
+        },
+        {
+          "type": "pointDel"
+        },
+        {
+          "type": "pointAdd",
+          "src": "map"
+        },
+        {
+          "type": "pointAdd",
+          "src": "map"
+        }
+      ]
     }
   },
   {
@@ -249,7 +270,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -290,7 +312,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -331,7 +354,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -372,7 +396,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -413,7 +438,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -454,7 +480,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -495,7 +522,35 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointAdd",
+          "src": "gps"
+        },
+        {
+          "type": "pointDel"
+        },
+        {
+          "type": "pointAdd",
+          "src": "map"
+        },
+        {
+          "type": "pointDel"
+        },
+        {
+          "type": "pointAdd",
+          "src": "map"
+        },
+        {
+          "type": "pointAdd",
+          "src": "map"
+        },
+        {
+          "type": "pointAdd",
+          "src": "map"
+        }
+      ]
     }
   },
   {
@@ -536,7 +591,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -577,7 +633,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -618,7 +675,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -659,7 +717,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -700,7 +759,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -741,7 +801,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -782,7 +843,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -823,7 +885,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -864,7 +927,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -905,7 +969,13 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointAdd",
+          "src": "map"
+        }
+      ]
     }
   },
   {
@@ -946,7 +1016,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -1016,7 +1087,18 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "osmObjSettings"
+        },
+        {
+          "type": "osmObjSettings"
+        },
+        {
+          "type": "osmObjSettings"
+        }
+      ]
     }
   },
   {
@@ -1057,7 +1139,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -1098,7 +1181,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -1139,7 +1223,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -1180,7 +1265,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -1223,7 +1309,69 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "overpassErr",
+          "errs": [
+            "overpass-api.de: Failed to fetch",
+            "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+            "overpass.osm.jp: Failed to fetch"
+          ]
+        },
+        {
+          "type": "poiFind",
+          "cat": "station",
+          "n": 1,
+          "src": "nominatim",
+          "err": "overpass-api.de: Failed to fetch | overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7 | overpass.osm.jp: Failed to fetch"
+        },
+        {
+          "type": "overpassErr",
+          "errs": [
+            "overpass-api.de: Failed to fetch",
+            "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+            "overpass.osm.jp: Failed to fetch"
+          ]
+        },
+        {
+          "type": "poiFind",
+          "cat": "supermarket",
+          "n": 9,
+          "src": "nominatim",
+          "err": "overpass-api.de: Failed to fetch | overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7 | overpass.osm.jp: Failed to fetch"
+        },
+        {
+          "type": "overpassErr",
+          "errs": [
+            "overpass-api.de: Failed to fetch",
+            "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+            "overpass.osm.jp: Failed to fetch"
+          ]
+        },
+        {
+          "type": "poiFind",
+          "cat": "supermarket",
+          "n": 18,
+          "src": "nominatim",
+          "err": "overpass-api.de: Failed to fetch | overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7 | overpass.osm.jp: Failed to fetch"
+        },
+        {
+          "type": "overpassErr",
+          "errs": [
+            "overpass-api.de: Failed to fetch",
+            "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+            "overpass.osm.jp: Failed to fetch"
+          ]
+        },
+        {
+          "type": "poiFind",
+          "cat": "stop",
+          "n": 37,
+          "src": "nominatim",
+          "err": "overpass-api.de: Failed to fetch | overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7 | overpass.osm.jp: Failed to fetch"
+        }
+      ]
     }
   },
   {
@@ -1264,7 +1412,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -1305,7 +1454,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -1371,7 +1521,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -1412,7 +1563,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -1453,7 +1605,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -1494,7 +1647,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -1535,7 +1689,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -1578,7 +1733,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -1619,7 +1775,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -1660,7 +1817,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -1703,7 +1861,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -1744,7 +1903,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -1785,7 +1945,12 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointDel"
+        }
+      ]
     }
   },
   {
@@ -1828,7 +1993,46 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "poiFind",
+          "cat": "food",
+          "n": 40,
+          "src": "overpass",
+          "err": null
+        },
+        {
+          "type": "overpassErr",
+          "errs": [
+            "overpass-api.de: Failed to fetch",
+            "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+            "overpass.osm.jp: Failed to fetch"
+          ]
+        },
+        {
+          "type": "poiFind",
+          "cat": "food",
+          "n": 0,
+          "src": "nominatim",
+          "err": "overpass-api.de: Failed to fetch | overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7 | overpass.osm.jp: Failed to fetch"
+        },
+        {
+          "type": "overpassErr",
+          "errs": [
+            "overpass-api.de: Failed to fetch",
+            "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+            "overpass.osm.jp: Failed to fetch"
+          ]
+        },
+        {
+          "type": "poiFind",
+          "cat": "food",
+          "n": 0,
+          "src": "nominatim",
+          "err": "overpass-api.de: Failed to fetch | overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7 | overpass.osm.jp: Failed to fetch"
+        }
+      ]
     }
   },
   {
@@ -1969,7 +2173,8 @@
       "offMaxS": 58,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2010,7 +2215,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2051,7 +2257,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2092,7 +2299,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2133,7 +2341,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2174,7 +2383,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2215,7 +2425,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2285,7 +2496,22 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "osmObjSettings"
+        },
+        {
+          "type": "osmObj",
+          "on": true
+        },
+        {
+          "type": "osmObjSettings"
+        },
+        {
+          "type": "osmObjSettings"
+        }
+      ]
     }
   },
   {
@@ -2326,7 +2552,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2367,7 +2594,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2408,7 +2636,12 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointAdd"
+        }
+      ]
     }
   },
   {
@@ -2449,7 +2682,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2490,7 +2724,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2531,7 +2766,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2572,7 +2808,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2613,7 +2850,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2654,7 +2892,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2695,7 +2934,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2736,7 +2976,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2777,7 +3018,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2818,7 +3060,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2859,7 +3102,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2900,7 +3144,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -2941,7 +3186,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -3011,7 +3257,23 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "osmData",
+          "on": true
+        },
+        {
+          "type": "osmDataSettings",
+          "on": true,
+          "near": true
+        },
+        {
+          "type": "osmDataLoad",
+          "cells": 4,
+          "n": 0
+        }
+      ]
     }
   },
   {
@@ -3052,7 +3314,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -3093,7 +3356,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -3134,7 +3398,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -3175,7 +3440,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -3216,7 +3482,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -3257,7 +3524,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -3298,7 +3566,37 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointAdd",
+          "src": "map"
+        },
+        {
+          "type": "pointDel"
+        },
+        {
+          "type": "pointEdit",
+          "src": "map"
+        },
+        {
+          "type": "pointEdit",
+          "src": "map"
+        },
+        {
+          "type": "pointAdd",
+          "src": "map"
+        },
+        {
+          "type": "pointDel"
+        },
+        {
+          "type": "pointDel"
+        },
+        {
+          "type": "pointDel"
+        }
+      ]
     }
   },
   {
@@ -3368,7 +3666,17 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "osmObj",
+          "on": false
+        },
+        {
+          "type": "osmObj",
+          "on": true
+        }
+      ]
     }
   },
   {
@@ -3409,7 +3717,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -3450,7 +3759,12 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointDel"
+        }
+      ]
     }
   },
   {
@@ -3538,7 +3852,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -3579,7 +3894,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -3620,7 +3936,12 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointDel"
+        }
+      ]
     }
   },
   {
@@ -3664,7 +3985,42 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "overpassErr",
+          "errs": [
+            "overpass-api.de: Failed to fetch",
+            "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7"
+          ]
+        },
+        {
+          "type": "poiErr",
+          "msg": "overpass-api.de: Failed to fetch | overpass.private.coffee: runtime error: open6"
+        },
+        {
+          "type": "overpassErr",
+          "errs": [
+            "overpass-api.de: Failed to fetch",
+            "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7"
+          ]
+        },
+        {
+          "type": "poiErr",
+          "msg": "overpass-api.de: Failed to fetch | overpass.private.coffee: runtime error: open6"
+        },
+        {
+          "type": "overpassErr",
+          "errs": [
+            "overpass-api.de: Failed to fetch",
+            "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7"
+          ]
+        },
+        {
+          "type": "poiErr",
+          "msg": "overpass-api.de: Failed to fetch | overpass.private.coffee: runtime error: open6"
+        }
+      ]
     }
   },
   {
@@ -3705,7 +4061,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -3746,7 +4103,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -3787,7 +4145,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -3828,7 +4187,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -3869,7 +4229,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -3910,7 +4271,13 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointAdd",
+          "src": "map"
+        }
+      ]
     }
   },
   {
@@ -3951,7 +4318,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -3992,7 +4360,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4033,7 +4402,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4074,7 +4444,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4115,7 +4486,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4156,7 +4528,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4197,7 +4570,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4238,7 +4612,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4279,7 +4654,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4322,7 +4698,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4363,7 +4740,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4404,7 +4782,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4445,7 +4824,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4486,7 +4866,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4527,7 +4908,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4568,7 +4950,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4609,7 +4992,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4650,7 +5034,13 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointEdit",
+          "src": "point"
+        }
+      ]
     }
   },
   {
@@ -4691,7 +5081,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4732,7 +5123,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4773,7 +5165,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4816,7 +5209,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4857,7 +5251,21 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointAdd",
+          "src": "map"
+        },
+        {
+          "type": "pointEdit",
+          "src": "point"
+        },
+        {
+          "type": "pointEdit",
+          "src": "point"
+        }
+      ]
     }
   },
   {
@@ -4898,7 +5306,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4939,7 +5348,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -4980,7 +5390,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5021,7 +5432,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5062,7 +5474,15 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointDel"
+        },
+        {
+          "type": "pointDel"
+        }
+      ]
     }
   },
   {
@@ -5103,7 +5523,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5144,7 +5565,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5185,7 +5607,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5226,7 +5649,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5267,7 +5691,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5310,7 +5735,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5351,7 +5777,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5392,7 +5819,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5433,7 +5861,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5474,7 +5903,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5515,7 +5945,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5556,7 +5987,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5599,7 +6031,12 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointDel"
+        }
+      ]
     }
   },
   {
@@ -5640,7 +6077,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5681,7 +6119,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5722,7 +6161,13 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointAdd",
+          "src": "map"
+        }
+      ]
     }
   },
   {
@@ -5763,7 +6208,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5806,7 +6252,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5847,7 +6294,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -5855,12 +6303,8 @@
     "date": "2026-12-15",
     "build": "0.31.0",
     "status": "OPEN",
-    "ok": false,
-    "problems": [
-      "parts 10 != partCount 9",
-      "hash chain mismatch",
-      "last seq 421 != uploadedSeq 419"
-    ],
+    "ok": true,
+    "problems": [],
     "device": "S200 Ultra · Android · Chrome",
     "provider": "google",
     "organizer": true,
@@ -5938,7 +6382,47 @@
       "offMaxS": 281,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "osmData",
+          "on": true
+        },
+        {
+          "type": "osmDataLoad",
+          "cells": 4,
+          "n": 0
+        },
+        {
+          "type": "osmObj",
+          "on": true
+        },
+        {
+          "type": "osmObj",
+          "on": false
+        },
+        {
+          "type": "osmData",
+          "on": false
+        },
+        {
+          "type": "osmDataSettings",
+          "on": true,
+          "near": true
+        },
+        {
+          "type": "osmData",
+          "on": false
+        },
+        {
+          "type": "osmData",
+          "on": true
+        },
+        {
+          "type": "osmObj",
+          "on": true
+        }
+      ]
     }
   },
   {
@@ -5981,7 +6465,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -6022,7 +6507,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -6063,7 +6549,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -6104,7 +6591,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -6145,7 +6633,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -6186,7 +6675,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -6227,7 +6717,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -6268,7 +6759,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -6311,7 +6803,25 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "poiErr",
+          "msg": "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+        },
+        {
+          "type": "poiErr",
+          "msg": "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+        },
+        {
+          "type": "poiErr",
+          "msg": "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+        },
+        {
+          "type": "poiErr",
+          "msg": "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+        }
+      ]
     }
   },
   {
@@ -6352,7 +6862,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -6418,7 +6929,15 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "osmObjSettings"
+        },
+        {
+          "type": "osmObjSettings"
+        }
+      ]
     }
   },
   {
@@ -6459,7 +6978,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -6500,7 +7020,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -6541,7 +7062,13 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointAdd",
+          "src": "coords"
+        }
+      ]
     }
   },
   {
@@ -6582,7 +7109,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -6623,7 +7151,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -6664,7 +7193,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -6705,7 +7235,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -6746,7 +7277,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -6787,7 +7319,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -6980,7 +7513,20 @@
       "offMaxS": 30403,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "osmObjSettings"
+        },
+        {
+          "type": "osmObj",
+          "on": false
+        },
+        {
+          "type": "osmObj",
+          "on": true
+        }
+      ]
     }
   },
   {
@@ -7021,7 +7567,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7062,7 +7609,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7103,7 +7651,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7144,7 +7693,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7185,7 +7735,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7226,7 +7777,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7267,7 +7819,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7308,7 +7861,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7349,7 +7903,13 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointEdit",
+          "src": "point"
+        }
+      ]
     }
   },
   {
@@ -7390,7 +7950,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7431,7 +7992,15 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointAdd"
+        },
+        {
+          "type": "pointDel"
+        }
+      ]
     }
   },
   {
@@ -7474,7 +8043,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7515,7 +8085,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7556,7 +8127,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7597,7 +8169,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7638,7 +8211,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7679,7 +8253,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7720,7 +8295,34 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointAdd",
+          "src": "map"
+        },
+        {
+          "type": "pointDel"
+        },
+        {
+          "type": "pointAdd",
+          "src": "map"
+        },
+        {
+          "type": "pointDel"
+        },
+        {
+          "type": "pointAdd",
+          "src": "map"
+        },
+        {
+          "type": "pointDel"
+        },
+        {
+          "type": "pointAdd",
+          "src": "map"
+        }
+      ]
     }
   },
   {
@@ -7761,7 +8363,23 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointAdd",
+          "src": "map"
+        },
+        {
+          "type": "pointDel"
+        },
+        {
+          "type": "pointAdd",
+          "src": "map"
+        },
+        {
+          "type": "pointDel"
+        }
+      ]
     }
   },
   {
@@ -7802,7 +8420,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7843,7 +8462,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7909,7 +8529,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7950,7 +8571,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -7991,7 +8613,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8032,7 +8655,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8073,7 +8697,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8114,7 +8739,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8155,7 +8781,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8200,7 +8827,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8244,7 +8872,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8285,7 +8914,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8326,7 +8956,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8367,7 +8998,15 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointDel"
+        },
+        {
+          "type": "pointDel"
+        }
+      ]
     }
   },
   {
@@ -8408,7 +9047,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8449,7 +9089,17 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointAdd",
+          "src": "coords"
+        },
+        {
+          "type": "pointEdit",
+          "src": "point"
+        }
+      ]
     }
   },
   {
@@ -8490,7 +9140,13 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointAdd",
+          "src": "map"
+        }
+      ]
     }
   },
   {
@@ -8533,7 +9189,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8574,7 +9231,24 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointDel"
+        },
+        {
+          "type": "pointDel"
+        },
+        {
+          "type": "pointDel"
+        },
+        {
+          "type": "pointDel"
+        },
+        {
+          "type": "pointDel"
+        }
+      ]
     }
   },
   {
@@ -8615,7 +9289,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8656,7 +9331,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8697,7 +9373,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8738,7 +9415,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8779,7 +9457,13 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointAdd",
+          "src": "map"
+        }
+      ]
     }
   },
   {
@@ -8820,7 +9504,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8861,7 +9546,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8902,7 +9588,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   },
   {
@@ -8943,7 +9630,12 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointDel"
+        }
+      ]
     }
   },
   {
@@ -8984,7 +9676,17 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": [
+        {
+          "type": "pointAdd",
+          "src": "gps"
+        },
+        {
+          "type": "pointAdd",
+          "src": "map"
+        }
+      ]
     }
   },
   {
@@ -9058,7 +9760,8 @@
       "offMaxS": 0,
       "cacheReads": [],
       "enter": [],
-      "userReports": []
+      "userReports": [],
+      "osm": []
     }
   }
 ]

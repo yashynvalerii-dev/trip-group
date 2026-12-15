@@ -75,6 +75,16 @@
     "offMaxS": 0,
     "cacheReads": [],
     "enter": [],
-    "userReports": []
+    "userReports": [],
+    "osm": [
+      {
+        "type": "osmObj",
+        "on": false
+      },
+      {
+        "type": "osmObj",
+        "on": true
+      }
+    ]
   }
 }

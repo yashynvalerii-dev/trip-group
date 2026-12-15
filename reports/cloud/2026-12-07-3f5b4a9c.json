@@ -50,6 +50,45 @@
     "offMaxS": 0,
     "cacheReads": [],
     "enter": [],
-    "userReports": []
+    "userReports": [],
+    "osm": [
+      {
+        "type": "poiFind",
+        "cat": "food",
+        "n": 40,
+        "src": "overpass",
+        "err": null
+      },
+      {
+        "type": "overpassErr",
+        "errs": [
+          "overpass-api.de: Failed to fetch",
+          "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+          "overpass.osm.jp: Failed to fetch"
+        ]
+      },
+      {
+        "type": "poiFind",
+        "cat": "food",
+        "n": 0,
+        "src": "nominatim",
+        "err": "overpass-api.de: Failed to fetch | overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7 | overpass.osm.jp: Failed to fetch"
+      },
+      {
+        "type": "overpassErr",
+        "errs": [
+          "overpass-api.de: Failed to fetch",
+          "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+          "overpass.osm.jp: Failed to fetch"
+        ]
+      },
+      {
+        "type": "poiFind",
+        "cat": "food",
+        "n": 0,
+        "src": "nominatim",
+        "err": "overpass-api.de: Failed to fetch | overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7 | overpass.osm.jp: Failed to fetch"
+      }
+    ]
   }
 }

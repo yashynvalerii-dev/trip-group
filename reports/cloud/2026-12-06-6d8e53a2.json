@@ -51,6 +51,41 @@
     "offMaxS": 0,
     "cacheReads": [],
     "enter": [],
-    "userReports": []
+    "userReports": [],
+    "osm": [
+      {
+        "type": "overpassErr",
+        "errs": [
+          "overpass-api.de: Failed to fetch",
+          "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7"
+        ]
+      },
+      {
+        "type": "poiErr",
+        "msg": "overpass-api.de: Failed to fetch | overpass.private.coffee: runtime error: open6"
+      },
+      {
+        "type": "overpassErr",
+        "errs": [
+          "overpass-api.de: Failed to fetch",
+          "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7"
+        ]
+      },
+      {
+        "type": "poiErr",
+        "msg": "overpass-api.de: Failed to fetch | overpass.private.coffee: runtime error: open6"
+      },
+      {
+        "type": "overpassErr",
+        "errs": [
+          "overpass-api.de: Failed to fetch",
+          "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7"
+        ]
+      },
+      {
+        "type": "poiErr",
+        "msg": "overpass-api.de: Failed to fetch | overpass.private.coffee: runtime error: open6"
+      }
+    ]
   }
 }

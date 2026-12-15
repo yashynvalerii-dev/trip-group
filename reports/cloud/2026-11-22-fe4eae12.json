@@ -46,6 +46,16 @@
     "offMaxS": 0,
     "cacheReads": [],
     "enter": [],
-    "userReports": []
+    "userReports": [],
+    "osm": [
+      {
+        "type": "pointAdd",
+        "src": "gps"
+      },
+      {
+        "type": "pointAdd",
+        "src": "map"
+      }
+    ]
   }
 }
