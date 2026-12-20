@@ -14,12 +14,13 @@ service cloud.firestore {
       allow create: if isGoogle()
         && gid.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{8}$')
         && request.resource.data.organizerUid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['name', 'organizerUid', 'createdAt', 'expiresAt', 'saved'])
+        && request.resource.data.keys().hasOnly(['name', 'organizerUid', 'createdAt', 'expiresAt', 'saved', 'approval'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 60
         && request.resource.data.saved == false;
       // Organizer may rename, mark saved, hand over the role (new organizer must already be a member).
       allow update: if signedIn() && resource.data.organizerUid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'saved', 'organizerUid', 'expiresAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'saved', 'organizerUid', 'expiresAt', 'approval'])
+        && request.resource.data.get('approval', false) is bool
         && exists(/databases/$(database)/documents/groups/$(gid)/members/$(request.resource.data.organizerUid));
       allow delete: if false;
 
@@ -33,6 +34,9 @@ service cloud.firestore {
         allow create, update: if signedIn() && request.auth.uid == uid
           && exists(/databases/$(database)/documents/groups/$(gid))
           && !exists(/databases/$(database)/documents/groups/$(gid)/bans/$(uid))
+          // entry by approval (owner 2026-12-20): a new member needs the organizer's approval when it is switched on
+          && (resource != null || !groupData(gid).get('approval', false)
+              || exists(/databases/$(database)/documents/groups/$(gid)/approved/$(uid)))
           && request.resource.data.keys().hasOnly(['name', 'photo', 'provider', 'device', 'joinedAt', 'color', 'ava', 'emoji', 'tag'])
           && (!('ava' in request.resource.data) || request.resource.data.ava == null
               || (request.resource.data.ava is string && request.resource.data.ava.size() <= 24000
@@ -45,6 +49,30 @@ service cloud.firestore {
               || (request.resource.data.color is string && request.resource.data.color.matches('^#[0-9a-f]{6}$')))
           && request.resource.data.name is string && request.resource.data.name.size() <= 24
           && request.resource.data.provider in ['google', 'anon'];
+        allow delete: if signedIn() && (request.auth.uid == uid || groupData(gid).organizerUid == request.auth.uid);
+      }
+
+      // Entry by approval (owner 2026-12-20): a newcomer leaves a request; the organizer approves (approved/{uid}),
+      // declines (deletes the request) or blocks. Requests and approvals are seen by their owner and the organizer.
+      match /requests/{uid} {
+        allow read: if signedIn() && (request.auth.uid == uid || groupData(gid).organizerUid == request.auth.uid);
+        allow create: if signedIn() && request.auth.uid == uid
+          && exists(/databases/$(database)/documents/groups/$(gid))
+          && !exists(/databases/$(database)/documents/groups/$(gid)/bans/$(uid))
+          && !exists(/databases/$(database)/documents/groups/$(gid)/members/$(uid))
+          && request.resource.data.keys().hasOnly(['name', 'device', 'provider', 't'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 24
+          && request.resource.data.get('device', '') is string && request.resource.data.get('device', '').size() <= 80
+          && request.resource.data.provider in ['google', 'anon']
+          && request.resource.data.t is int;
+        allow update: if false;
+        allow delete: if signedIn() && (request.auth.uid == uid || groupData(gid).organizerUid == request.auth.uid);
+      }
+      match /approved/{uid} {
+        allow read: if signedIn() && (request.auth.uid == uid || groupData(gid).organizerUid == request.auth.uid);
+        allow create: if signedIn() && groupData(gid).organizerUid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t is int;
+        allow update: if false;
         allow delete: if signedIn() && (request.auth.uid == uid || groupData(gid).organizerUid == request.auth.uid);
       }
 

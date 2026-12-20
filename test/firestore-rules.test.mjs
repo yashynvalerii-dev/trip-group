@@ -159,6 +159,22 @@ await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'bans', 'U9')));            
 await assertSucceeds(setDoc(doc(a9, 'groups', G, 'members', 'U9'), { name: 'Злой', provider: 'anon' }));
 await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'members', 'U9')));                              // organizer removes
 await assertFails(deleteDoc(doc(a3, 'groups', G, 'members', 'U2')));                                 // member cannot
+// entry by approval (owner 2026-12-20); U2 organizer
+const a7 = anon('U7');
+await assertFails(updateDoc(doc(a3, 'groups', G), { approval: true }));                                  // only organizer
+await assertSucceeds(updateDoc(doc(a2, 'groups', G), { approval: true }));
+await assertFails(setDoc(doc(a7, 'groups', G, 'members', 'U7'), { name: 'Новый', provider: 'anon' }));    // needs approval
+await assertSucceeds(updateDoc(doc(a3, 'groups', G, 'members', 'U3'), { name: 'U3 new' }));              // existing member unaffected
+await assertSucceeds(setDoc(doc(a7, 'groups', G, 'requests', 'U7'), { name: 'Новый', device: 'iPhone', provider: 'anon', t: 1 }));
+await assertFails(setDoc(doc(a3, 'groups', G, 'requests', 'U3'), { name: 'x', provider: 'anon', t: 1 }));  // already a member
+await assertFails(getDoc(doc(a3, 'groups', G, 'requests', 'U7')));                                      // not organizer
+await assertSucceeds(getDoc(doc(a2, 'groups', G, 'requests', 'U7')));
+await assertFails(setDoc(doc(a7, 'groups', G, 'approved', 'U7'), { t: 1 }));                             // cannot approve self
+await assertSucceeds(setDoc(doc(a2, 'groups', G, 'approved', 'U7'), { t: 1 }));
+await assertSucceeds(getDoc(doc(a7, 'groups', G, 'approved', 'U7')));
+await assertSucceeds(setDoc(doc(a7, 'groups', G, 'members', 'U7'), { name: 'Новый', provider: 'anon' }));
+await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'requests', 'U7')));
+await assertSucceeds(updateDoc(doc(a2, 'groups', G), { approval: false }));
 // comment photos (owner 2026-12-20): up to 3, photo-only comment allowed, media linked by commentId
 const cph = (uid, cid, o = {}) => ({ commentId: cid, authorUid: uid, kind: 'photo', mime: 'image/jpeg', w: 10, h: 10, bytes: Bytes.fromUint8Array(new Uint8Array(100)), t: 1, ...o });
 const thumbs = n => Array.from({ length: n }, (_, i) => ({ id: 'CM' + i, kind: 'photo', w: 10, h: 10, thumb: 'data:' }));

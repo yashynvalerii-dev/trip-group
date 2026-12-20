@@ -4,7 +4,7 @@
       "$gid": {
         ".read": "auth != null && data.child(auth.uid).exists()",
         "$uid": {
-          ".write": "auth != null && ((auth.uid === $uid && !root.child('ban').child($gid).child($uid).exists()) || (root.child('org').child($gid).val() === auth.uid && !newData.exists()))",
+          ".write": "auth != null && ((auth.uid === $uid && !root.child('ban').child($gid).child($uid).exists() && (root.child('appr').child($gid).val() !== true || data.exists())) || root.child('org').child($gid).val() === auth.uid)",
           ".validate": "newData.val() === true"
         }
       }
@@ -80,6 +80,13 @@
           ".write": "auth != null && root.child('org').child($gid).val() === auth.uid",
           ".validate": "newData.val() === true"
         }
+      }
+    },
+    "appr": {
+      "$gid": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('org').child($gid).val() === auth.uid",
+        ".validate": "newData.isBoolean()"
       }
     }
   }
