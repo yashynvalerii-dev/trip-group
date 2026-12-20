@@ -57,6 +57,18 @@ export function newestUnread(col, oid) {
   let n = 0; for (const x of list(col, oid)) if (x.t > last && x.authorUid !== c.user.uid && x.t > n) n = x.t;
   return n;
 }
+/** Everything counts as read on this phone (owner 2026-12-20: button under the dot colours in Settings). → how many objects. */
+export function markAllRead() {
+  let n = 0;
+  for (const [k, l] of Object.entries(byKey)) {
+    const [col, oid] = k.split('/');
+    if (unread(col, oid)) n++;
+    read[k] = Math.max(read[k] || 0, ...l.map(x => x.t));
+  }
+  try { localStorage.setItem(rkey(), JSON.stringify(read)); } catch {}
+  c.onRead?.();
+  return n;
+}
 function markRead(col, oid) {
   const l = list(col, oid); if (!l.length) return;
   read[key(col, oid)] = Math.max(...l.map(x => x.t));

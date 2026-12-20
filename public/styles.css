@@ -288,3 +288,4 @@ label.check > span { flex: 1; text-align: left; }
   border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 12px solid var(--c, #2a7fff);
   filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
 .mk.stale .nose { display: none; }
+#cm-allread { margin-top: 6px; }

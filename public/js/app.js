@@ -24,7 +24,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.34.0';
+export const VERSION = '0.34.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -1022,6 +1022,11 @@ function inviteLink() { return `${location.origin}/?g=${group.id}`; }
 function setupMap() {
   $('#btn-back').onclick = () => { history.replaceState(null, '', '/'); showHome(); };
   $('#btn-members').onclick = () => togglePanel('#panel-members');
+  $('#cm-allread').onclick = () => {
+    if (!confirm(t('cmAllReadAsk'))) return;
+    const n = comments.markAllRead(); dlog('cmAllRead', { n });
+    toast(`${t('cmAllReadDone')}: ${n}`);
+  };
   $('#kick-dup').onclick = () => doKick(false);
   $('#kick-block').onclick = () => doKick(true);
   $('#btn-settings').onclick = () => { togglePanel('#panel-settings'); cmdots.paintSettings($('#cmdot-tiers'), { t, esc, settings, save: saveSettings }); };
