@@ -131,12 +131,15 @@ service cloud.firestore {
       match /comments/{cid} {
         allow read: if signedIn() && isMember(gid);
         allow create: if signedIn() && isMember(gid)
-          && request.resource.data.keys().hasOnly(['col', 'oid', 'authorUid', 'authorName', 'text', 't', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['col', 'oid', 'authorUid', 'authorName', 'text', 't', 'createdAt', 'media'])
           && request.resource.data.authorUid == request.auth.uid
           && request.resource.data.col in ['points', 'routes', 'shapes']
           && request.resource.data.oid is string && request.resource.data.oid.size() > 0 && request.resource.data.oid.size() <= 40
           && request.resource.data.authorName is string && request.resource.data.authorName.size() <= 24
-          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+          && (!('media' in request.resource.data) || (request.resource.data.media is list && request.resource.data.media.size() <= 3))
+          // text may be empty only when the comment carries photos
+          && request.resource.data.text is string && request.resource.data.text.size() <= 500
+          && (request.resource.data.text.size() > 0 || request.resource.data.get('media', []).size() > 0)
           && request.resource.data.t is int;
         allow update: if signedIn() && isMember(gid) && resource.data.authorUid == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited', 'editedAt'])
@@ -204,18 +207,24 @@ service cloud.firestore {
       match /media/{mid} {
         allow read: if signedIn() && isMember(gid);
         allow create: if signedIn() && isMember(gid)
-          && request.resource.data.keys().hasOnly(['pointId', 'authorUid', 'kind', 'mime', 'w', 'h', 'bytes', 't'])
+          && request.resource.data.keys().hasOnly(['pointId', 'commentId', 'authorUid', 'kind', 'mime', 'w', 'h', 'bytes', 't'])
           && request.resource.data.authorUid == request.auth.uid
           && request.resource.data.kind == 'photo' && request.resource.data.mime == 'image/jpeg'
           && request.resource.data.bytes is bytes && request.resource.data.bytes.size() <= 500000
           && request.resource.data.w is int && request.resource.data.h is int
-          && request.resource.data.pointId is string && request.resource.data.pointId.size() <= 40;
+          // a photo belongs to a point (pointId) or to a comment (commentId) — exactly one of them
+          && (('pointId' in request.resource.data) != ('commentId' in request.resource.data))
+          && request.resource.data.get('pointId', '') is string && request.resource.data.get('pointId', '').size() <= 40
+          && request.resource.data.get('commentId', '') is string && request.resource.data.get('commentId', '').size() <= 40;
         allow update: if false;
-        // Media author, organizer, or the author of the point it belongs to.
+        // Media author, organizer, the author of the point it belongs to, or any member once its comment is gone (cleanup).
         allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid
           || groupData(gid).organizerUid == request.auth.uid
-          || (exists(/databases/$(database)/documents/groups/$(gid)/points/$(resource.data.pointId))
-              && get(/databases/$(database)/documents/groups/$(gid)/points/$(resource.data.pointId)).data.authorUid == request.auth.uid));
+          || ('pointId' in resource.data
+              && exists(/databases/$(database)/documents/groups/$(gid)/points/$(resource.data.pointId))
+              && get(/databases/$(database)/documents/groups/$(gid)/points/$(resource.data.pointId)).data.authorUid == request.auth.uid)
+          || ('commentId' in resource.data && isMember(gid)
+              && !exists(/databases/$(database)/documents/groups/$(gid)/comments/$(resource.data.commentId))));
       }
     }
 

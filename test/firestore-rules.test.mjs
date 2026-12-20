@@ -147,6 +147,22 @@ await assertFails(deleteDoc(doc(a3, 'groups', G, 'comments', 'C2')));           
 await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'comments', 'C2')));                        // author + organizer (U2)
 await assertSucceeds(setDoc(doc(a2, 'groups', G, 'comments', 'C7'), cm('U2', { oid: 'GONE' })));
 await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'comments', 'C7')));                        // object gone → cleanup
+// comment photos (owner 2026-12-20): up to 3, photo-only comment allowed, media linked by commentId
+const cph = (uid, cid, o = {}) => ({ commentId: cid, authorUid: uid, kind: 'photo', mime: 'image/jpeg', w: 10, h: 10, bytes: Bytes.fromUint8Array(new Uint8Array(100)), t: 1, ...o });
+const thumbs = n => Array.from({ length: n }, (_, i) => ({ id: 'CM' + i, kind: 'photo', w: 10, h: 10, thumb: 'data:' }));
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'comments', 'CP1'), cm('U3', { text: '', media: thumbs(2) })));   // photos only
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'comments', 'CP2'), cm('U3', { media: thumbs(3) })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'comments', 'CP3'), cm('U3', { media: thumbs(4) })));                // max 3
+await assertFails(setDoc(doc(a3, 'groups', G, 'comments', 'CP4'), cm('U3', { text: '', media: [] })));             // empty
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'media', 'CM1'), cph('U3', 'CP1')));
+await assertFails(setDoc(doc(a3, 'groups', G, 'media', 'CM2'), cph('U3', 'CP1', { pointId: 'P9' })));           // not both
+await assertFails(setDoc(doc(a3, 'groups', G, 'media', 'CM3'), cph('U3', 'x'.repeat(41))));
+await assertSucceeds(setDoc(doc(a2, 'groups', G, 'comments', 'CP5'), cm('U2', { media: thumbs(1) })));
+await assertSucceeds(setDoc(doc(a2, 'groups', G, 'media', 'CM5'), cph('U2', 'CP5')));
+await assertFails(deleteDoc(doc(a3, 'groups', G, 'media', 'CM5')));                                             // comment still there, not author
+await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'comments', 'CP5')));
+await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'media', 'CM5')));                                           // comment gone → any member cleans up
+await assertSucceeds(deleteDoc(doc(a3, 'groups', G, 'media', 'CM1')));                                           // own
 // folders
 const fo = (uid, o = {}) => ({ name: 'Поход', emoji: '🥾', color: '#43a047', parent: null, depth: 1, authorUid: uid, authorName: 'x', t: 1, ...o });
 await assertSucceeds(setDoc(doc(a3, 'groups', G, 'folders', 'F1'), fo('U3')));
