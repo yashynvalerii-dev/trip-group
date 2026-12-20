@@ -24,13 +24,13 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.34.1';
+export const VERSION = '0.35.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 // ---------- settings (per device) ----------
 const settings = (() => {
-  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true, recAlt: false, scale: 30, prof: { ava: '', emoji: '', tag: '' }, layer: 'osm', customLayers: [], overlays: [] };
+  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true, recAlt: false, scale: 30, prof: { ava: '', emoji: '', tag: '' }, nose: { dir: 'nose', colour: 'member', size: 'normal' }, layer: 'osm', customLayers: [], overlays: [] };
   try { return { ...d, ...JSON.parse(localStorage.getItem('tg.settings') || '{}') }; } catch { return d; }
 })();
 function saveSettings() { try { localStorage.setItem('tg.settings', JSON.stringify(settings)); } catch {} }
@@ -440,7 +440,7 @@ function renderAll() {
       const label = esc(m.name) + (m.tag ? ` <i>${esc(m.tag)}</i>` : '') + presenceText(pr, ' · ');
       const inner = m.ava ? `<img src="${esc(m.ava)}" alt="">` : m.emoji ? `<span class="emo">${esc(m.emoji)}</span>` : m.photo ? `<img src="${encodeURI(m.photo)}" alt="" referrerpolicy="no-referrer">` : esc((m.name || '?')[0].toUpperCase());
       const hd = uid === user.uid ? (stale ? null : heading.current()) : heading.shownHeading(p, now, stale);
-      const nose = `<div class="nose${hd == null ? ' hidden' : ''}" style="--c:${memberColor(uid)};transform:rotate(${hd || 0}deg)"></div>`;
+      const nose = heading.facingSvg(settings.nose, hd, memberColor(uid), 36, uid);
       const html = `<div class="mk${uid === user.uid ? ' me' : ''}${stale ? ' stale' : ''}">${nose}<div class="pin" style="background:${memberColor(uid)}">${inner}</div><div class="lbl">${label}</div></div>`;
       const icon = L.divIcon({ html, className: '', iconSize: [36, 36], iconAnchor: [18, 18] });
       if (!markers[uid]) markers[uid] = L.marker([p.lat, p.lng], { icon }).addTo(map);
@@ -1174,6 +1174,11 @@ function setupMap() {
   op.onchange = () => { settings.trackOpacity = +op.value; saveSettings(); renderAll(); };
   const wd = $('#sel-width'); wd.value = String(settings.trackWidth);
   wd.onchange = () => { settings.trackWidth = +wd.value; saveSettings(); renderAll(); };
+  // direction look (owner 2026-12-20, as in Quest Game): nose / beam / line, colour, size
+  for (const [id, key] of [['#sel-nose-dir', 'dir'], ['#sel-nose-col', 'colour'], ['#sel-nose-size', 'size']]) {
+    const el = $(id); el.value = heading.normLook(settings.nose)[key];
+    el.onchange = () => { settings.nose = { ...heading.normLook(settings.nose), [key]: el.value }; saveSettings(); renderAll(); };
+  }
   const ts = $('#sel-style'); ts.value = settings.trackStyle;
   ts.onchange = () => { settings.trackStyle = ts.value; saveSettings(); renderAll(); };
   const jg = $('#chk-gaps'); jg.checked = settings.joinGaps;

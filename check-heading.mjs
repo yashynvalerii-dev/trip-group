@@ -14,3 +14,10 @@ assert.equal(shownHeading({ hd: 90, hdT: 0 }, SHOW_MAX_AGE_MS + 1, false), null)
 assert.equal(shownHeading({ hd: 90, hdT: 0 }, 0, true), null);                    // out of touch
 assert.equal(shownHeading({ lat: 1 }, 0, false), null);
 console.log('PASS heading');
+import { facingSvg, normLook } from './public/js/heading.js';
+assert.deepEqual(normLook({ dir: 'x', colour: 'red', size: 'huge' }), { dir: 'nose', colour: 'member', size: 'normal' });
+assert.match(facingSvg({ dir: 'beam' }, 90, '#123456', 36, 'u/1'), /radialGradient id="tgb-u1"/);
+assert.match(facingSvg({ dir: 'line', colour: 'blue' }, 10, '#123456', 36, 'u'), /stroke="#1c7ed6"/);
+assert.match(facingSvg({}, null, '#123456', 36, 'u'), /class="nose hidden"/);
+assert.match(facingSvg({}, 45, '#123456', 36, 'u'), /fill="#123456".*|rotate\(45deg\)/s);
+console.log('PASS heading look');

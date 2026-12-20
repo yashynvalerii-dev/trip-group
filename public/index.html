@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/vendor.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/leaflet.distortableimage.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.34.1">
+<link rel="stylesheet" href="/styles.css?v=0.35.0">
 </head>
 <body>
 <!-- Loading -->
@@ -141,6 +141,14 @@
         <option value="7200000">120</option><option value="Infinity"></option>
       </select></label>
     <div class="field"><span data-t="trackColor"></span><div id="track-colors" class="swatches"></div></div>
+    <div class="row">
+      <label class="grow"><span data-t="noseDir"></span>
+        <select id="sel-nose-dir"><option value="nose" data-t="noseNose"></option><option value="beam" data-t="noseBeam"></option><option value="line" data-t="noseLine"></option></select></label>
+      <label class="grow"><span data-t="noseCol"></span>
+        <select id="sel-nose-col"><option value="member" data-t="noseColMember"></option><option value="blue" data-t="colBlue"></option><option value="orange" data-t="colOrange"></option><option value="green" data-t="colGreen"></option><option value="violet" data-t="colViolet"></option></select></label>
+      <label class="grow"><span data-t="noseSize"></span>
+        <select id="sel-nose-size"><option value="small" data-t="sizeSmall"></option><option value="normal" data-t="sizeNormal"></option><option value="large" data-t="sizeLarge"></option></select></label>
+    </div>
     <div class="row">
       <label class="grow"><span data-t="trackOpacity"></span>
         <select id="sel-opacity"><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option><option value="0.3">30%</option></select></label>
@@ -724,6 +732,6 @@ window.__webpack_dev_server_client__ = class { constructor() {} onOpen() {} onCl
 <script src="https://unpkg.com/leaflet-textpath@1.3.2/leaflet.textpath.js" crossorigin=""></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.34.1"></script>
+<script type="module" src="/js/app.js?v=0.35.0"></script>
 </body>
 </html>
