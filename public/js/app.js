@@ -11,6 +11,7 @@ import * as offline from './offline.js';
 import * as shapes from './shapes.js';
 import * as folders from './folders.js';
 import * as comments from './comments.js';
+import * as cmdots from './cmdots.js';
 import * as alerts from './alerts.js';
 import * as geocode from './geocode.js';
 import * as poi from './poi.js';
@@ -22,7 +23,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.31.5';
+export const VERSION = '0.31.6';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -342,6 +343,7 @@ function openMap() {
       isBusy: () => !!pickReturn || routes.isDrawing() || shapes.isBusy() || images.isBusy() }));
     osmdata.init(Object.assign(routesCtx(), { lang: getLang, openPointDialog, whatsHere: ll => whatshere.open(ll), renderLayers: renderLayerList }));
     wmReady = true;
+    cmdots.init(Object.assign(routesCtx(), { points: () => points, routes, shapes, comments }));
     const oc = routesCtx();   // keeps live getters for group/user
     Object.defineProperties(oc, {
       points: { get: () => points }, myFix: { get: () => (myFix?.acc <= settings.maxAccM ? myFix : null) },
@@ -360,8 +362,8 @@ function openMap() {
   unsub.push(cloud.watchAlerts(group.id, list => alerts.setAlerts(list)));
   unsub.push(cloud.watchComments(group.id, list => { comments.setComments(list); renderPoints(); pm.refresh(); }));
   unsub.push(cloud.watchFolders(group.id, list => { folders.setFolders(list); refreshMapObjects(); pm.refresh(); }));
-  unsub.push(cloud.watchShapes(group.id, (list, pending) => { pendShapes = pending; renderStatus(); shapes.setShapes(list); pm.refresh(); }));
-  unsub.push(cloud.watchRoutes(group.id, (list, pending) => { pendRoutes = pending; renderStatus(); routes.setRoutes(list); pm.refresh(); }));
+  unsub.push(cloud.watchShapes(group.id, (list, pending) => { pendShapes = pending; renderStatus(); shapes.setShapes(list); dotsRender(); pm.refresh(); }));
+  unsub.push(cloud.watchRoutes(group.id, (list, pending) => { pendRoutes = pending; renderStatus(); routes.setRoutes(list); dotsRender(); pm.refresh(); }));
   cloud.replayTrackQueue(user.uid);
   setTimeout(() => routes.resumeIfAny(), 800);
   unsub.push(cloud.watchPositions(group.id, p => { positions = p; renderAll(); if (!fittedOnce) fitAll(); }));
@@ -531,7 +533,10 @@ function renderPoints() {
     if (!pointMarkers[p.id]) pointMarkers[p.id] = L.marker([p.lat, p.lng], { icon, zIndexOffset: -100 }).addTo(map).bindPopup(pop);
     else { pointMarkers[p.id].setIcon(icon); pointMarkers[p.id].setPopupContent(pop); }
   }
+  dotsRender();
 }
+/** Unread-comment dots; shapes and routes may not be ready yet on the first call. */
+function dotsRender() { if (routesReady) try { cmdots.render(); } catch (e) { dlog('cmdotsErr', { msg: String(e?.message || e).slice(0, 80) }); } }
 
 // ---------- point editor (create / edit) ----------
 const canManage = p => p.authorUid === user.uid || group?.organizerUid === user.uid;
@@ -794,10 +799,10 @@ function folderLine(o) {
   const f = folders.of(o); if (!f) return '';
   return `<div class="small fld-line">📁 ${folders.pathOf(Object.fromEntries(folders.list().map(x => [x.id, x])), f).map(x => esc(`${x.emoji || ''} ${x.name}`.trim())).join(' › ')}</div>`;
 }
-function refreshMapObjects() { renderPoints(); try { routes.render(); } catch {} try { shapes.render(); } catch {} }
+function refreshMapObjects() { try { routes.render(); } catch {} try { shapes.render(); } catch {} renderPoints(); }
 function routesCtx() {
   return {
-    folderLine, folderHides: o => folders.hides(o), cmButton: (col, id) => comments.button(col, id),
+    folderLine, folderHides: o => folders.hides(o), cmButton: (col, id) => comments.button(col, id), afterHide: () => dotsRender(),
     map, get group() { return group; }, get user() { return user; }, settings, t, esc, toast, errText, dlog, cloud, PALETTE, dateTime,
     canManage: r => r.authorUid === user.uid || group?.organizerUid === user.uid,
     myName: () => members[user.uid]?.name || displayName({ email: user.email, nick: localStorage.getItem('tg.nick') || '' }),

@@ -146,7 +146,7 @@ export function isHidden(id) { return hiddenSet().has(id); }
 export function toggleHidden(id) {
   const s = hiddenSet(); s.has(id) ? s.delete(id) : s.add(id);
   try { localStorage.setItem(hiddenKey(), JSON.stringify([...s])); } catch {}
-  render();
+  render(); c.afterHide?.();
 }
 export async function del(id, ask = true) {
   const s = shapes[id]; if (!s || !c.canManage(s)) return;
