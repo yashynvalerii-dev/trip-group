@@ -23,7 +23,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.32.0';
+export const VERSION = '0.32.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -507,7 +507,10 @@ function openKick(m) {
 }
 async function doKick(block) {
   const m = members[kickUid]; if (!m || !group) return;
-  if (block && !confirm(t('memberBlockAsk'))) return;
+  // three steps (owner 2026-12-20): the dialog with explanations, what exactly happens, and a final "sure?"
+  const nm = m.name || '?';
+  if (!confirm(t(block ? 'memberBlockAsk' : 'memberDupAsk').replace('{n}', nm))) return;
+  if (!confirm(t('memberSureAsk').replace('{n}', nm))) return;
   const btns = $$('#dlg-kick button'); btns.forEach(b => { b.disabled = true; });
   try {
     await cloud.removeMember(group.id, m.uid, m.name, block);
