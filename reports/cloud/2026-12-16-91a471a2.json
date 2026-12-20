@@ -1,0 +1,223 @@
+{
+  "id": "91a471a2",
+  "date": "2026-12-16",
+  "build": "0.31.1",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": false,
+  "minutes": 580.7,
+  "events": 438,
+  "gps": {
+    "fixes": 262,
+    "sent": 37,
+    "accMedian": 2,
+    "accP90": 5,
+    "accMax": 49,
+    "dtMedianMs": 999,
+    "dtMaxMs": 28223987,
+    "gapsOver60s": 6,
+    "movedKm": 38.38
+  },
+  "hidden": 19,
+  "offline": 11,
+  "membersMax": 4,
+  "stop": null,
+  "errors": {
+    "overpassErr::": 3
+  },
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 33,
+    "snap": 58,
+    "members": 1,
+    "fix": 262,
+    "ctxMenu": 4,
+    "whatsHere": 3,
+    "overpassErr": 3,
+    "pointAdd": 1,
+    "vis": 37,
+    "conn": 22
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "members",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 1
+      },
+      {
+        "name": "mapsUsage",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 1431
+      },
+      {
+        "name": "shapes",
+        "afterS": 1431
+      },
+      {
+        "name": "routes",
+        "afterS": 1431
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "areas",
+        "afterS": 30182
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 1390,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "osm": [
+      {
+        "type": "overpassErr",
+        "errs": [
+          "overpass-api.de: Failed to fetch",
+          "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+          "overpass.osm.jp: Failed to fetch"
+        ]
+      },
+      {
+        "type": "pointAdd",
+        "src": "map"
+      },
+      {
+        "type": "overpassErr",
+        "errs": [
+          "overpass-api.de: Failed to fetch",
+          "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+          "overpass.osm.jp: Failed to fetch"
+        ]
+      },
+      {
+        "type": "overpassErr",
+        "errs": [
+          "overpass-api.de: Failed to fetch",
+          "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+          "overpass.osm.jp: Failed to fetch"
+        ]
+      }
+    ]
+  }
+}

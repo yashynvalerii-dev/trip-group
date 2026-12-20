@@ -1,0 +1,233 @@
+{
+  "id": "f7792c80",
+  "date": "2026-12-19",
+  "build": "0.31.1",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": false,
+  "minutes": 306.4,
+  "events": 1315,
+  "gps": {
+    "fixes": 1042,
+    "sent": 109,
+    "accMedian": 3,
+    "accP90": 7,
+    "accMax": 100,
+    "dtMedianMs": 1006,
+    "dtMaxMs": 5080964,
+    "gapsOver60s": 13,
+    "movedKm": 133.29
+  },
+  "hidden": 23,
+  "offline": 19,
+  "membersMax": 6,
+  "stop": null,
+  "errors": {
+    "cloudErr:commentAdd:permission-denied": 1
+  },
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 45,
+    "snap": 98,
+    "members": 2,
+    "fix": 1042,
+    "vis": 45,
+    "conn": 38,
+    "layer": 7,
+    "shapeDraw": 4,
+    "shapeAdd": 3,
+    "shapeEdit": 1,
+    "shapeDel": 1,
+    "alertEnd": 1,
+    "coords": 2,
+    "pointAdd": 2,
+    "commentsOpen": 5,
+    "commentAdd": 2,
+    "pointDel": 2,
+    "cloudErr": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "members",
+      "points",
+      "areas",
+      "mapsUsage",
+      "alerts",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 1
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "members",
+        "afterS": 40
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "comments",
+        "afterS": 6373
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 3809
+      },
+      {
+        "name": "mapsUsage",
+        "afterS": 10307
+      },
+      {
+        "name": "shapes",
+        "afterS": 3809
+      },
+      {
+        "name": "routes",
+        "afterS": 3809
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "alerts",
+        "afterS": 11191
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 43
+      },
+      {
+        "name": "shapes",
+        "afterS": 43
+      },
+      {
+        "name": "routes",
+        "afterS": 42
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 1
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 5050,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "osm": [
+      {
+        "type": "pointAdd",
+        "src": "coords"
+      },
+      {
+        "type": "pointAdd",
+        "src": "coords"
+      },
+      {
+        "type": "pointDel"
+      },
+      {
+        "type": "pointDel"
+      }
+    ]
+  }
+}

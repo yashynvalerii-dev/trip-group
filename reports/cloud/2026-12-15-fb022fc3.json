@@ -1,0 +1,51 @@
+{
+  "id": "fb022fc3",
+  "date": "2026-12-15",
+  "build": "0.31.1",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "Windows · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": false,
+  "minutes": 0.4,
+  "events": 30,
+  "gps": {
+    "fixes": 1,
+    "sent": 0,
+    "accMedian": 100000,
+    "accP90": 100000,
+    "accMax": 100000,
+    "dtMedianMs": null,
+    "dtMaxMs": null,
+    "gapsOver60s": 0,
+    "movedKm": 0
+  },
+  "hidden": 1,
+  "offline": 0,
+  "membersMax": 4,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 2,
+    "snap": 11,
+    "members": 1,
+    "fix": 1,
+    "vis": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [],
+    "backFromCache": [],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 0,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "osm": []
+  }
+}

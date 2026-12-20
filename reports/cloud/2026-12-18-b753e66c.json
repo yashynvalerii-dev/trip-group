@@ -1,0 +1,198 @@
+{
+  "id": "b753e66c",
+  "date": "2026-12-18",
+  "build": "0.31.1",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": "Windows · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": false,
+  "minutes": 866.8,
+  "events": 100,
+  "gps": {
+    "fixes": 3,
+    "sent": 0,
+    "accMedian": 100000,
+    "accP90": 100000,
+    "accMax": 100000,
+    "dtMedianMs": 89108,
+    "dtMaxMs": 13213142,
+    "gapsOver60s": 2,
+    "movedKm": 0
+  },
+  "hidden": 2,
+  "offline": 3,
+  "membersMax": 5,
+  "stop": "close",
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "conn": 6,
+    "snap": 63,
+    "members": 1,
+    "ack": 1,
+    "vis": 5,
+    "wake": 6,
+    "fix": 3,
+    "stop": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "members",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 4
+      },
+      {
+        "name": "shapes",
+        "afterS": 3
+      },
+      {
+        "name": "routes",
+        "afterS": 3
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "mapsUsage",
+        "afterS": 6109
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 1
+      },
+      {
+        "name": "shapes",
+        "afterS": 1
+      },
+      {
+        "name": "routes",
+        "afterS": 1
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 1,
+    "ackMaxS": 4,
+    "offMaxS": 30908,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "osm": []
+  }
+}

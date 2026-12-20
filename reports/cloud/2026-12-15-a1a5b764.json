@@ -1,0 +1,191 @@
+{
+  "id": "a1a5b764",
+  "date": "2026-12-15",
+  "build": "0.31.1",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": false,
+  "minutes": 123.4,
+  "events": 153,
+  "gps": {
+    "fixes": 99,
+    "sent": 3,
+    "accMedian": 3,
+    "accP90": 11,
+    "accMax": 25,
+    "dtMedianMs": 995,
+    "dtMaxMs": 7308145,
+    "gapsOver60s": 1,
+    "movedKm": 0.02
+  },
+  "hidden": 2,
+  "offline": 1,
+  "membersMax": 4,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 4,
+    "snap": 21,
+    "members": 1,
+    "fix": 99,
+    "folderVis": 3,
+    "osmDataLoad": 3,
+    "osmData": 1,
+    "osmObj": 1,
+    "folderMove": 1,
+    "vis": 3,
+    "conn": 2
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "members",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "areas",
+        "afterS": 1
+      },
+      {
+        "name": "points",
+        "afterS": 7191
+      },
+      {
+        "name": "shapes",
+        "afterS": 7191
+      },
+      {
+        "name": "routes",
+        "afterS": 7191
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 7302,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "osm": [
+      {
+        "type": "osmDataLoad",
+        "cells": 2,
+        "n": 0,
+        "meta": [
+          {
+            "server": "overpass-api.de",
+            "base": null,
+            "errs": [
+              "overpass-api.de: empty (no base)",
+              "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+              "overpass.osm.jp: Failed to fetch"
+            ],
+            "n": 0
+          },
+          {
+            "server": "overpass-api.de",
+            "base": null,
+            "errs": [
+              "overpass-api.de: empty (no base)",
+              "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+              "overpass.osm.jp: Failed to fetch"
+            ],
+            "n": 0
+          }
+        ]
+      },
+      {
+        "type": "osmDataLoad",
+        "cells": 2,
+        "n": 0,
+        "meta": [
+          {
+            "server": "overpass-api.de",
+            "base": null,
+            "errs": [
+              "overpass-api.de: empty (no base)",
+              "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+              "overpass.osm.jp: Failed to fetch"
+            ],
+            "n": 0
+          },
+          {
+            "server": "overpass-api.de",
+            "base": null,
+            "errs": [
+              "overpass-api.de: empty (no base)",
+              "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+              "overpass.osm.jp: Failed to fetch"
+            ],
+            "n": 0
+          }
+        ]
+      },
+      {
+        "type": "osmDataLoad",
+        "cells": 2,
+        "n": 0,
+        "meta": [
+          {
+            "server": "overpass-api.de",
+            "base": null,
+            "errs": [
+              "overpass-api.de: empty (no base)",
+              "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+              "overpass.osm.jp: Failed to fetch"
+            ],
+            "n": 0
+          },
+          {
+            "server": "overpass-api.de",
+            "base": null,
+            "errs": [
+              "overpass-api.de: empty (no base)",
+              "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+              "overpass.osm.jp: Failed to fetch"
+            ],
+            "n": 0
+          }
+        ]
+      },
+      {
+        "type": "osmData",
+        "on": false
+      },
+      {
+        "type": "osmObj",
+        "on": false
+      }
+    ]
+  }
+}

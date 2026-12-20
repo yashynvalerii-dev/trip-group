@@ -1,0 +1,216 @@
+{
+  "id": "0fee602d",
+  "date": "2026-12-18",
+  "build": "0.31.1",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "Windows · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": false,
+  "minutes": 382.9,
+  "events": 121,
+  "gps": {
+    "fixes": 5,
+    "sent": 0,
+    "accMedian": 100000,
+    "accP90": 100000,
+    "accMax": 100000,
+    "dtMedianMs": 377679,
+    "dtMaxMs": 11517383,
+    "gapsOver60s": 4,
+    "movedKm": 0
+  },
+  "hidden": 8,
+  "offline": 1,
+  "membersMax": 5,
+  "stop": null,
+  "errors": {
+    "overpassErr::": 3,
+    "gpsErr::3": 1
+  },
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 16,
+    "snap": 54,
+    "members": 2,
+    "fix": 5,
+    "ctxMenu": 5,
+    "whatsHere": 3,
+    "vis": 15,
+    "overpassErr": 3,
+    "gpsErr": 1,
+    "conn": 2,
+    "pagehide": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "members",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "mapsUsage",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "members",
+        "afterS": 11571
+      },
+      {
+        "name": "areas",
+        "afterS": 11609
+      },
+      {
+        "name": "alerts",
+        "afterS": 11647
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 4433,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "osm": [
+      {
+        "type": "overpassErr",
+        "errs": [
+          "overpass-api.de: Failed to fetch",
+          "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+          "overpass.osm.jp: Failed to fetch"
+        ]
+      },
+      {
+        "type": "overpassErr",
+        "errs": [
+          "overpass-api.de: Failed to fetch",
+          "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+          "overpass.osm.jp: Failed to fetch"
+        ]
+      },
+      {
+        "type": "overpassErr",
+        "errs": [
+          "overpass-api.de: Failed to fetch",
+          "overpass.private.coffee: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+          "overpass.osm.jp: Failed to fetch"
+        ]
+      }
+    ]
+  }
+}

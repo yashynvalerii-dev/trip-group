@@ -1,0 +1,126 @@
+{
+  "id": "5a277a23",
+  "date": "2026-12-18",
+  "build": "0.31.1",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": false,
+  "minutes": 1069.5,
+  "events": 542,
+  "gps": {
+    "fixes": 466,
+    "sent": 6,
+    "accMedian": 3,
+    "accP90": 6,
+    "accMax": 16,
+    "dtMedianMs": 999,
+    "dtMaxMs": 60278321,
+    "gapsOver60s": 3,
+    "movedKm": 0.87
+  },
+  "hidden": 4,
+  "offline": 4,
+  "membersMax": 5,
+  "stop": "close",
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 10,
+    "snap": 30,
+    "members": 2,
+    "fix": 466,
+    "ctxMenu": 2,
+    "gather": 1,
+    "vis": 8,
+    "conn": 8,
+    "stop": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "members",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "members",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "mapsUsage",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "areas",
+        "afterS": 1
+      },
+      {
+        "name": "alerts",
+        "afterS": 39
+      },
+      {
+        "name": "points",
+        "afterS": 3125
+      },
+      {
+        "name": "shapes",
+        "afterS": 3125
+      },
+      {
+        "name": "routes",
+        "afterS": 3125
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 60208,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "osm": []
+  }
+}
