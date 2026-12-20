@@ -671,14 +671,19 @@ export function pendingTrack() { return q().length; }
 /** Re-send queued track points (after a reload). Already stored points are refused by the rules and dropped. */
 export function replayTrackQueue(uid) { for (const it of q().filter(x => x.uid === uid)) writeTrack(it); }
 
-export function sendPosition(code, uid, fix) {
+export function sendPosition(code, uid, fix, hd = null) {
   const { rtRef, rtSet, push } = fb.m;
-  const p = { lat: round(fix.lat), lng: round(fix.lng), acc: Math.round(fix.acc || 0), t: fix.t };
+  const p = { lat: round(fix.lat), lng: round(fix.lng), acc: Math.round(fix.acc || 0), t: fix.t, ...(Number.isFinite(hd) ? { hd, hdT: fix.t } : {}) };
   rtSet(rtRef(fb.rtdb, `pos/${code}/${uid}`), p).catch(e => warn('pos', e));
   const key = push(rtRef(fb.rtdb, `trk/${code}/${uid}`)).key;
   const item = { uid, path: `trk/${code}/${uid}/${key}`, val: { lat: p.lat, lng: p.lng, t: p.t } };
   trkQ = [...q(), item]; saveQ(trkQ);
   writeTrack(item);
+}
+/** Direction only (turned on the spot): no new position or track point. */
+export function sendHeading(code, uid, hd) {
+  const { rtRef, update } = fb.m;
+  update(rtRef(fb.rtdb, `pos/${code}/${uid}`), { hd, hdT: Date.now() }).catch(e => warn('hd', e));
 }
 /** "I'm here" while standing still: only the hb time, no new track point. */
 export function heartbeat(code, uid) {

@@ -282,3 +282,9 @@ label.check > span { flex: 1; text-align: left; }
 .inv-badge { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: #e53935; color: #fff; font-size: 12px; line-height: 18px; }
 #inv-requests { margin: 8px 0; text-align: left; }
 #inv-approval-row { margin: 8px 0; text-align: left; }
+/* direction nose (owner 2026-12-20): a box around the avatar turned to the heading, triangle on its top */
+.mk .nose { position: absolute; left: -7px; top: -7px; width: 50px; height: 50px; pointer-events: none; }
+.mk .nose::before { content: ''; position: absolute; left: 50%; top: -3px; transform: translateX(-50%);
+  border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 12px solid var(--c, #2a7fff);
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
+.mk.stale .nose { display: none; }

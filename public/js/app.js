@@ -12,6 +12,7 @@ import * as shapes from './shapes.js';
 import * as folders from './folders.js';
 import * as comments from './comments.js';
 import * as cmdots from './cmdots.js';
+import * as heading from './heading.js';
 import * as alerts from './alerts.js';
 import * as geocode from './geocode.js';
 import * as poi from './poi.js';
@@ -23,7 +24,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.33.1';
+export const VERSION = '0.34.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -438,7 +439,9 @@ function renderAll() {
       const pr = presence(p, now, staleMs), stale = pr.state === 'lost';
       const label = esc(m.name) + (m.tag ? ` <i>${esc(m.tag)}</i>` : '') + presenceText(pr, ' · ');
       const inner = m.ava ? `<img src="${esc(m.ava)}" alt="">` : m.emoji ? `<span class="emo">${esc(m.emoji)}</span>` : m.photo ? `<img src="${encodeURI(m.photo)}" alt="" referrerpolicy="no-referrer">` : esc((m.name || '?')[0].toUpperCase());
-      const html = `<div class="mk${uid === user.uid ? ' me' : ''}${stale ? ' stale' : ''}"><div class="pin" style="background:${memberColor(uid)}">${inner}</div><div class="lbl">${label}</div></div>`;
+      const hd = uid === user.uid ? (stale ? null : heading.current()) : heading.shownHeading(p, now, stale);
+      const nose = `<div class="nose${hd == null ? ' hidden' : ''}" style="--c:${memberColor(uid)};transform:rotate(${hd || 0}deg)"></div>`;
+      const html = `<div class="mk${uid === user.uid ? ' me' : ''}${stale ? ' stale' : ''}">${nose}<div class="pin" style="background:${memberColor(uid)}">${inner}</div><div class="lbl">${label}</div></div>`;
       const icon = L.divIcon({ html, className: '', iconSize: [36, 36], iconAnchor: [18, 18] });
       if (!markers[uid]) markers[uid] = L.marker([p.lat, p.lng], { icon }).addTo(map);
       else { markers[uid].setLatLng([p.lat, p.lng]); markers[uid].setIcon(icon); }
@@ -968,6 +971,21 @@ async function requestWake() {
 }
 function releaseWake() { try { wakeLock?.release(); } catch {} wakeLock = null; }
 
+// ---------- direction nose (owner 2026-12-20) ----------
+let lastHd = null, hdRaf = 0;
+/** Compass / GPS course changed: turn my own nose at once; tell the group when it turned enough. */
+function onHeading() {
+  if (hdRaf) return;
+  hdRaf = requestAnimationFrame(() => {
+    hdRaf = 0;
+    const hd = heading.current();
+    const el = markers[user?.uid]?.getElement()?.querySelector('.nose');
+    if (el) { el.classList.toggle('hidden', hd == null); if (hd != null) el.style.transform = `rotate(${hd}deg)`; }
+    const now = Date.now();
+    if (group && lastSent && heading.shouldSendHeading(lastHd, hd, now)) { cloud.sendHeading(group.id, user.uid, hd); lastHd = { hd, t: now }; }
+  });
+}
+
 // ---------- GPS ----------
 function startGps() {
   if (!('geolocation' in navigator)) { gpsState = 'error'; renderStatus(); return; }
@@ -981,7 +999,8 @@ function startGps() {
       spd: pos.coords.speed == null ? null : Math.round(pos.coords.speed * 10) / 10 });
     lastFixT = fix.t;
     if (fix.acc <= settings.maxAccM) { routes.onFix(fix, pos.coords.altitude); offline.onFix(fix); }
-    if (send) { cloud.sendPosition(group.id, user.uid, fix); lastSent = fix; }
+    heading.onGps(pos.coords);
+    if (send) { const hd = heading.current(); cloud.sendPosition(group.id, user.uid, fix, hd); lastSent = fix; if (hd != null) lastHd = { hd, t: fix.t }; }
     renderStatus();
     if (!fittedOnce) fitAll();
   }, err => {
@@ -1070,6 +1089,11 @@ function setupMap() {
   $('#in-photo').onchange = async e => { await addDraftPhotos(e.target.files); e.target.value = ''; };
   $('#btn-me').onclick = () => { if (myFix) map.setView([myFix.lat, myFix.lng], Math.max(map.getZoom(), 16)); };
   $('#btn-fit').onclick = fitAll;
+  // iPhone: the compass needs one tap to be allowed (Safari rule)
+  heading.init(onHeading);
+  const bc = $('#btn-compass');
+  bc.classList.toggle('hidden', !heading.needsPermission()); bc.title = t('compassOn');
+  bc.onclick = async () => { const ok = await heading.enable(); dlog('compass', { ok }); if (ok) bc.classList.add('hidden'); else toast(t('compassDenied')); };
   $('#btn-invite').onclick = () => {
     const link = inviteLink();
     $('#inv-code').textContent = group.id; $('#inv-link').textContent = link;
