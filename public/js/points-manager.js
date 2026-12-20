@@ -24,7 +24,7 @@ export function init(ctx) {
   $('#pm-tab-r').onclick = () => setTab('r');
   $('#pm-tab-s').onclick = () => setTab('s');
   $('#pm-add').onclick = () => { close(); tab === 'r' ? c.routes.startDraw(null) : tab === 's' ? c.shapes.open() : c.openPointDialog(null); };
-  $('#pm-q').oninput = e => { f.q = e.target.value.trim().toLowerCase(); render(); };
+  $('#pm-q').oninput = e => { f.q = e.target.value.trim().toLowerCase(); jumpToResults(); render(); };
   $('#pm-author').onchange = e => { f.author = e.target.value; render(); };
   $('#pm-emoji').onchange = e => { f.emoji = e.target.value; render(); };
   $('#pm-period').onchange = e => { f.period = e.target.value; render(); };
@@ -173,7 +173,23 @@ function renderRoutes() {
 
 const km = m => !Number.isFinite(m) ? '' : m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} km`;
 
+/** Search covers all three tabs (owner 2026-12-20, option A): each tab shows how many it found. */
+function tabCounts() { return { p: visible().length, r: visibleRoutes().length, s: visibleShapes().length }; }
+function paintTabs() {
+  const n = f.q ? tabCounts() : null;
+  for (const [el, x, key] of [[$('#pm-tab-p'), 'p', 'points'], [$('#pm-tab-r'), 'r', 'routes'], [$('#pm-tab-s'), 's', 'shapesTab']])
+    el.textContent = c.t(key) + (n ? ` · ${n[x]}` : '');
+}
+/** While typing: if the open tab found nothing and another tab did, open that one. */
+function jumpToResults() {
+  if (!f.q) return;
+  const n = tabCounts();
+  if (n[tab]) return;
+  const x = ['p', 'r', 's'].find(k => n[k]);
+  if (x) setTab(x);
+}
 function render() {
+  paintTabs();
   renderFolders();
   if (tab === 'r') return renderRoutes();
   if (tab === 's') return renderShapes();
