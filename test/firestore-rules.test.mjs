@@ -75,7 +75,7 @@ await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'points', 'P2')));          
 const ph = (uid, n = 1000, o = {}) => ({ pointId: 'P9', authorUid: uid, kind: 'photo', mime: 'image/jpeg', w: 10, h: 10,
   bytes: Bytes.fromUint8Array(new Uint8Array(n)), t: 1, ...o });
 await assertSucceeds(setDoc(doc(a3, 'groups', G, 'points', 'P9'), pt('U3', { media: [{ id: 'M1', kind: 'photo', w: 10, h: 10, thumb: 'data:' }] })));
-await assertFails(setDoc(doc(a3, 'groups', G, 'points', 'P8'), pt('U3', { media: [1, 2, 3, 4] })));      // max 3
+await assertFails(setDoc(doc(a3, 'groups', G, 'points', 'P8'), pt('U3', { media: Array.from({ length: 11 }, (_, i) => i) })));      // max 10
 await assertSucceeds(setDoc(doc(a3, 'groups', G, 'media', 'M1'), ph('U3')));
 await assertFails(setDoc(doc(a3, 'groups', G, 'media', 'M2'), ph('U3', 500001)));                         // too big
 await assertFails(setDoc(doc(a3, 'groups', G, 'media', 'M3'), ph('U2')));                                // not own
@@ -179,8 +179,8 @@ await assertSucceeds(updateDoc(doc(a2, 'groups', G), { approval: false }));
 const cph = (uid, cid, o = {}) => ({ commentId: cid, authorUid: uid, kind: 'photo', mime: 'image/jpeg', w: 10, h: 10, bytes: Bytes.fromUint8Array(new Uint8Array(100)), t: 1, ...o });
 const thumbs = n => Array.from({ length: n }, (_, i) => ({ id: 'CM' + i, kind: 'photo', w: 10, h: 10, thumb: 'data:' }));
 await assertSucceeds(setDoc(doc(a3, 'groups', G, 'comments', 'CP1'), cm('U3', { text: '', media: thumbs(2) })));   // photos only
-await assertSucceeds(setDoc(doc(a3, 'groups', G, 'comments', 'CP2'), cm('U3', { media: thumbs(3) })));
-await assertFails(setDoc(doc(a3, 'groups', G, 'comments', 'CP3'), cm('U3', { media: thumbs(4) })));                // max 3
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'comments', 'CP2'), cm('U3', { media: thumbs(10) })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'comments', 'CP3'), cm('U3', { media: thumbs(11) })));                // max 10
 await assertFails(setDoc(doc(a3, 'groups', G, 'comments', 'CP4'), cm('U3', { text: '', media: [] })));             // empty
 await assertSucceeds(setDoc(doc(a3, 'groups', G, 'media', 'CM1'), cph('U3', 'CP1')));
 await assertFails(setDoc(doc(a3, 'groups', G, 'media', 'CM2'), cph('U3', 'CP1', { pointId: 'P9' })));           // not both

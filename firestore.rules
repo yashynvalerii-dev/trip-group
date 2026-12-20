@@ -99,7 +99,7 @@ service cloud.firestore {
             && d.lat is number && d.lat >= -90 && d.lat <= 90
             && d.lng is number && d.lng >= -180 && d.lng <= 180
             && d.t is int
-            && (!('media' in d) || (d.media is list && d.media.size() <= 3))
+            && (!('media' in d) || (d.media is list && d.media.size() <= 10))
             && okFolder(d);
         }
         function canManage() {
@@ -177,7 +177,7 @@ service cloud.firestore {
           && request.resource.data.col in ['points', 'routes', 'shapes']
           && request.resource.data.oid is string && request.resource.data.oid.size() > 0 && request.resource.data.oid.size() <= 40
           && request.resource.data.authorName is string && request.resource.data.authorName.size() <= 24
-          && (!('media' in request.resource.data) || (request.resource.data.media is list && request.resource.data.media.size() <= 3))
+          && (!('media' in request.resource.data) || (request.resource.data.media is list && request.resource.data.media.size() <= 10))
           // text may be empty only when the comment carries photos
           && request.resource.data.text is string && request.resource.data.text.size() <= 500
           && (request.resource.data.text.size() > 0 || request.resource.data.get('media', []).size() > 0)
