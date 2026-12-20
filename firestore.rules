@@ -32,6 +32,7 @@ service cloud.firestore {
         allow read: if signedIn() && isMember(gid);
         allow create, update: if signedIn() && request.auth.uid == uid
           && exists(/databases/$(database)/documents/groups/$(gid))
+          && !exists(/databases/$(database)/documents/groups/$(gid)/bans/$(uid))
           && request.resource.data.keys().hasOnly(['name', 'photo', 'provider', 'device', 'joinedAt', 'color', 'ava', 'emoji', 'tag'])
           && (!('ava' in request.resource.data) || request.resource.data.ava == null
               || (request.resource.data.ava is string && request.resource.data.ava.size() <= 24000
@@ -45,6 +46,18 @@ service cloud.firestore {
           && request.resource.data.name is string && request.resource.data.name.size() <= 24
           && request.resource.data.provider in ['google', 'anon'];
         allow delete: if signedIn() && (request.auth.uid == uid || groupData(gid).organizerUid == request.auth.uid);
+      }
+
+      // Blocked people (owner 2026-12-20): the organizer blocks / unblocks; a blocked person cannot join again.
+      // The blocked person may read their own entry (to be told why joining fails).
+      match /bans/{uid} {
+        allow read: if signedIn() && (request.auth.uid == uid || groupData(gid).organizerUid == request.auth.uid);
+        allow create: if signedIn() && groupData(gid).organizerUid == request.auth.uid && uid != request.auth.uid
+          && request.resource.data.keys().hasOnly(['name', 't'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 24
+          && request.resource.data.t is int;
+        allow update: if false;
+        allow delete: if signedIn() && groupData(gid).organizerUid == request.auth.uid;
       }
 
       // Points: every member sees them; author creates; author or organizer deletes.
