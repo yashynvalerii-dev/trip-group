@@ -266,3 +266,6 @@ label.check > span { flex: 1; text-align: left; }
 .tg-drawing .leaflet-marker-icon:not(.marker-icon):not(.cursor-marker),
 .tg-drawing .leaflet-marker-icon:not(.marker-icon):not(.cursor-marker) *,
 .tg-drawing path.leaflet-interactive { pointer-events: none !important; }
+/* manager search: tabs with matches are red (owner 2026-12-20) */
+.tabs .btn.hit { border-color: #e53935; color: #e53935; box-shadow: inset 0 0 0 1px #e53935; }
+.tabs .btn.hit.active { background: #e53935; border-color: #e53935; color: #fff; }

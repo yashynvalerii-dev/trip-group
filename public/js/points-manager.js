@@ -178,7 +178,7 @@ function tabCounts() { return { p: visible().length, r: visibleRoutes().length, 
 function paintTabs() {
   const n = f.q ? tabCounts() : null;
   for (const [el, x, key] of [[$('#pm-tab-p'), 'p', 'points'], [$('#pm-tab-r'), 'r', 'routes'], [$('#pm-tab-s'), 's', 'shapesTab']])
-    el.textContent = c.t(key) + (n ? ` · ${n[x]}` : '');
+  { el.textContent = c.t(key) + (n ? ` · ${n[x]}` : ''); el.classList.toggle('hit', !!n?.[x]); }
 }
 /** While typing: if the open tab found nothing and another tab did, open that one. */
 function jumpToResults() {
