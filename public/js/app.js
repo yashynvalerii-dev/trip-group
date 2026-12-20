@@ -23,7 +23,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.31.8';
+export const VERSION = '0.31.9';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -883,7 +883,7 @@ function inviteLink() { return `${location.origin}/?g=${group.id}`; }
 function setupMap() {
   $('#btn-back').onclick = () => { history.replaceState(null, '', '/'); showHome(); };
   $('#btn-members').onclick = () => togglePanel('#panel-members');
-  $('#btn-settings').onclick = () => togglePanel('#panel-settings');
+  $('#btn-settings').onclick = () => { togglePanel('#panel-settings'); cmdots.paintSettings($('#cmdot-tiers'), { t, esc, settings, save: saveSettings }); };
   $('#btn-layers').onclick = () => { renderLayerList(); togglePanel('#panel-layers'); };
   $('#btn-custom').onclick = openCustom;
   $('#cs-test').onclick = testCustom;

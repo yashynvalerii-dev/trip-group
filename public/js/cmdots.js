@@ -1,9 +1,25 @@
 // Red dots on the map next to objects (points, routes, shapes) that have comments not read on this phone yet
 // (owner 2026-12-20). Tap on a dot opens the comments; reading them removes the dot.
-// Red: the newest unread comment is less than a day old; grey: older (owner 2026-12-20).
-export const FRESH_MS = 24 * 3600 * 1000;
-/** Dot colour class for the newest unread comment time. Pure, tested in check-cmdots.mjs. */
-export const dotClass = (t, now = Date.now()) => now - t < FRESH_MS ? 'cm-dot' : 'cm-dot old';
+// Colour by the age of the newest unread comment (owner 2026-12-20): tiers day / week / month / season / year, each
+// switched on by a checkbox with its own colour (only "day" by default); older than every enabled tier → the "older" colour.
+const DAY = 24 * 3600 * 1000;
+export const TIERS = [['d', 'cmDotDay', DAY], ['w', 'cmDotWeek', 7 * DAY], ['m', 'cmDotMonth', 30 * DAY],
+  ['s', 'cmDotSeason', 91 * DAY], ['y', 'cmDotYear', 365 * DAY]];
+export const DEFAULT_CFG = { d: { on: true, color: '#e53935' }, w: { on: false, color: '#fb8c00' }, m: { on: false, color: '#fdd835' },
+  s: { on: false, color: '#43a047' }, y: { on: false, color: '#1e88e5' }, older: '#9e9e9e' };
+const okColor = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+/** Settings merged over the defaults, bad values dropped. Pure. */
+export function normCfg(x) {
+  const o = { older: okColor(x?.older) ? x.older : DEFAULT_CFG.older };
+  for (const [k] of TIERS) o[k] = { on: typeof x?.[k]?.on === 'boolean' ? x[k].on : DEFAULT_CFG[k].on, color: okColor(x?.[k]?.color) ? x[k].color : DEFAULT_CFG[k].color };
+  return o;
+}
+/** Colour for the newest unread comment time. Pure, tested in check-cmdots.mjs. */
+export function dotColor(t, cfg, now = Date.now()) {
+  const c0 = normCfg(cfg), age = now - t;
+  for (const [k, , ms] of TIERS) if (c0[k].on && age < ms) return c0[k].color;
+  return c0.older;
+}
 let c = null, layer = null;
 const dots = {};                     // "col/id" → marker
 
@@ -40,7 +56,7 @@ export function render() {
     if (!o || hidden || c.folderHides(o)) return;
     const tu = c.comments.newestUnread(col, o.id); if (!tu) return;
     const ll = anchorOf(col, o); if (!ll || !ll.every(Number.isFinite)) return;
-    want[col + '/' + o.id] = { col, o, ll, cls: dotClass(tu) };
+    want[col + '/' + o.id] = { col, o, ll, cls: dotColor(tu, c.settings.cmDots) };
   };
   for (const p of Object.values(c.points())) add('points', p, false);
   for (const r of c.routes.list()) add('routes', r, c.routes.isHidden(r.id));
@@ -52,10 +68,30 @@ export function render() {
     // Points: top-right corner of the 30 px emoji; other objects: on the anchor itself.
     const off = col === 'points' ? [-6, 20] : [7, 7];
     const m = L.marker(ll, { pmIgnore: true, zIndexOffset: 1000, keyboard: false,
-      icon: L.divIcon({ className: 'cm-dot-ic', iconSize: [14, 14], iconAnchor: off, html: `<div class="${cls}"></div>` }) });
+      icon: L.divIcon({ className: 'cm-dot-ic', iconSize: [14, 14], iconAnchor: off, html: `<div class="cm-dot" style="--dot:${cls}"></div>` }) });
     m._tgCls = cls;
     m.on('click', () => c.comments.openFor(col, o.id, titleOf(col, o)));
     dots[k] = m.addTo(layer);
   }
 }
 export function clear() { for (const k of Object.keys(dots)) { dots[k].remove(); delete dots[k]; } }
+
+/** Settings block: one row per tier (checkbox + colour), plus the colour for older comments. */
+export function paintSettings(box, { t, esc, settings, save }) {
+  const cfg = normCfg(settings.cmDots);
+  box.innerHTML = '';
+  const row = (k, label, on) => {
+    const r = document.createElement('label'); r.className = 'check';
+    r.innerHTML = (on === null ? '<input type="checkbox" checked disabled style="visibility:hidden">' : `<input type="checkbox" ${on ? 'checked' : ''}>`)
+      + `<span class="grow">${esc(t(label))}</span><input type="color" class="cmdot-col" value="${k === 'older' ? cfg.older : cfg[k].color}">`;
+    const [chk, col] = [r.querySelector('input[type=checkbox]'), r.querySelector('input[type=color]')];
+    const apply = () => {
+      if (k === 'older') cfg.older = col.value; else { cfg[k].on = chk.checked; cfg[k].color = col.value; }
+      settings.cmDots = cfg; save(); render();
+    };
+    chk.onchange = apply; col.onchange = apply;
+    box.append(r);
+  };
+  for (const [k, label] of TIERS) row(k, label, cfg[k].on);
+  row('older', 'cmDotOlder', null);
+}
