@@ -135,6 +135,9 @@ export async function joinGroup(user, code, profile) {
   const { doc, setDoc, fsServerTimestamp: serverTimestamp } = fb.m;
   const g = await getGroup(code);
   if (!g) return null;
+  // Blocked by the organizer: say so instead of a queued write that the server will refuse.
+  try { const bn = await getFast(doc(fb.db, 'groups', code, 'bans', user.uid), 4000); if (bn.s.exists()) { const e = new Error('banned'); e.code = 'tg/banned'; throw e; } }
+  catch (e) { if (e?.code === 'tg/banned') throw e; }
   let member = false;
   try { member = (await getFast(doc(fb.db, 'groups', code, 'members', user.uid))).s.exists(); } catch {}
   if (!member) {
@@ -166,17 +169,52 @@ export async function leaveGroup(user, code) {
   await deleteDoc(doc(fb.db, 'users', user.uid, 'groups', code));
 }
 
+// ---------- organizer: remove / block members (owner 2026-12-20) ----------
+/** RTDB must know the organizer to let them cut a member's live access; written by the organizer's app. */
+export async function claimOrgRtdb(code, uid) {
+  try { await fb.m.rtSet(fb.m.rtRef(fb.rtdb, `org/${code}`), uid); } catch {}   // already set (same uid or another) → refused, fine
+}
+/** Remove a member (e.g. a duplicate entry); block: also prevents joining again. */
+export async function removeMember(code, uid, name, block) {
+  const { doc, writeBatch } = fb.m;
+  if (block) await fb.m.rtSet(fb.m.rtRef(fb.rtdb, `ban/${code}/${uid}`), true);
+  await fb.m.rtSet(fb.m.rtRef(fb.rtdb, `pos/${code}/${uid}`), null).catch(() => {});
+  await fb.m.rtSet(fb.m.rtRef(fb.rtdb, `mem/${code}/${uid}`), null);
+  const b = writeBatch(fb.db);
+  if (block) b.set(doc(fb.db, 'groups', code, 'bans', uid), { name: String(name || '').slice(0, 24), t: Date.now() });
+  b.delete(doc(fb.db, 'groups', code, 'members', uid));
+  await b.commit();
+}
+export async function unblock(code, uid) {
+  const { doc, deleteDoc } = fb.m;
+  await deleteDoc(doc(fb.db, 'groups', code, 'bans', uid));
+  await fb.m.rtSet(fb.m.rtRef(fb.rtdb, `ban/${code}/${uid}`), null);
+}
+export function watchBans(code, cb) {
+  const { collection, onSnapshot } = fb.m;
+  return onSnapshot(collection(fb.db, 'groups', code, 'bans'), s => cb(s.docs.map(d => ({ uid: d.id, ...d.data() }))), e => warn('bans', e));
+}
+/** After being removed: forget the group in my list (my own document). */
+export async function forgetGroup(user, code) {
+  const { doc, deleteDoc } = fb.m;
+  try { await deleteDoc(doc(fb.db, 'users', user.uid, 'groups', code)); } catch {}
+}
+export async function amBanned(user, code) {
+  const { doc, getDoc } = fb.m;
+  try { return (await getDoc(doc(fb.db, 'groups', code, 'bans', user.uid))).exists(); } catch { return false; }
+}
+
 export async function myGroups(user) {
   const { collection, getDocs } = fb.m;
   const s = await getDocs(collection(fb.db, 'users', user.uid, 'groups'));
   return s.docs.map(d => ({ id: d.id, ...d.data() }));
 }
 
-export function watchMembers(code, cb) {
+export function watchMembers(code, cb, onErr) {
   const { collection, onSnapshot } = fb.m;
   return onSnapshot(collection(fb.db, 'groups', code, 'members'),
-    s => cb(s.docs.map(d => ({ uid: d.id, ...d.data() }))),
-    e => warn('members', e));
+    s => cb(s.docs.map(d => ({ uid: d.id, ...d.data() })), { fromCache: !!s.metadata?.fromCache }),
+    e => { warn('members', e); onErr?.(e); });
 }
 
 // ---------- owner-managed public config (map keys etc.) ----------

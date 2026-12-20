@@ -23,7 +23,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.31.9';
+export const VERSION = '0.32.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -268,7 +268,8 @@ async function enterGroup(code, alreadyJoined = false) {
     openMap();
     if (validColor(settings.color)) cloud.setMemberColor(user, code, settings.color).catch(e => dlog('cloudErr', { where: 'color', code: e?.code || null }));
     if (hasProfile()) cloud.setMemberProfile(user, code, settings.prof).catch(e => dlog('cloudErr', { where: 'profile', code: e?.code || null }));
-  } catch (e) { dlog('enter', { step: 'error', ms: Date.now() - t0, code: e?.code || null, msg: String(e?.message || e).slice(0, 160) }); await showHome(); $('#home-msg').textContent = errText(e); }
+  } catch (e) { dlog('enter', { step: 'error', ms: Date.now() - t0, code: e?.code || null, msg: String(e?.message || e).slice(0, 160) }); await showHome();
+    $('#home-msg').textContent = e?.code === 'tg/banned' ? t('youBlocked') : errText(e); }
 }
 
 function openMap() {
@@ -317,12 +318,19 @@ function openMap() {
   reporter?.start({ build: VERSION, device: deviceInfo, provider: cloud.isGoogle(user) ? 'google' : 'anon',
     organizer: group.organizerUid === user.uid, lang: getLang(), online: navigator.onLine,
     standalone: matchMedia('(display-mode: standalone)').matches, settings: (({ prof, customLayers, ...rest }) => rest)(settings) });
-  unsub.push(cloud.watchMembers(group.id, list => {
+  let seenMe = false; const gid = group.id;
+  if (group.organizerUid === user.uid) cloud.claimOrgRtdb(gid, user.uid);
+  unsub.push(cloud.watchMembers(group.id, (list, meta) => {
+    // Removed by the organizer: the server no longer lists me (after it did) → leave the map.
+    if (list.some(m => m.uid === user.uid)) seenMe = true;
+    else if (seenMe && !meta?.fromCache) { removedFromGroup(gid); return; }
     members = Object.fromEntries(list.map(m => [m.uid, m]));
     dlog('members', { n: list.length });
     for (const uid of Object.keys(members)) subscribeTrack(uid);
     renderAll();
-  }));
+  }, e => { if (e?.code === 'permission-denied') removedFromGroup(gid); }));
+  if (group.organizerUid === user.uid) unsub.push(cloud.watchBans(group.id, list => { bans = list; renderBans(); }));
+  else { bans = []; renderBans(); }
   unsub.push(cloud.watchPoints(group.id, (list, pending) => {
     pendPoints = pending; renderStatus();
     points = Object.fromEntries(list.map(p => [p.id, p])); renderPoints(); pm.refresh();
@@ -388,7 +396,7 @@ function closeGroup(reason = 'close') {
   if (map) { Object.values(markers).forEach(m => m.remove()); Object.values(trackLayers).forEach(l => l.remove()); }
   markers = {}; trackLayers = {};
   if (map) Object.values(pointMarkers).forEach(m => m.remove());
-  routes.clear(); shapes.clear(); $('#shape-bar').classList.add('hidden');
+  routes.clear(); shapes.clear(); cmdots.clear(); $('#shape-bar').classList.add('hidden');
   points = {}; pointMarkers = {}; $('#pm').classList.add('hidden'); $('#pick').classList.add('hidden'); pickReturn = null;
   group = null; lastSent = null;
 }
@@ -480,8 +488,61 @@ function renderMembers(now, staleMs) {
     if (stale) li.className = 'li-stale';
     li.innerHTML = `${avatarHtml(m, m.uid)}<span class="grow"><strong>${esc(m.name)}</strong>${m.tag ? ` <i class="small">${esc(m.tag)}</i>` : ''}${tags ? ` <span class="muted small">(${tags})</span>` : ''}<br><span class="muted small">${esc(m.device || '')}</span></span><span class="muted small">${when}</span>`;
     if (p) li.onclick = () => { map.setView([p.lat, p.lng], Math.max(map.getZoom(), 16)); togglePanel(null); };
+    if (group.organizerUid === user.uid && m.uid !== user.uid) {
+      const kb = document.createElement('button'); kb.className = 'btn small'; kb.textContent = '🚫'; kb.title = t('memberRemove');
+      kb.onclick = e => { e.stopPropagation(); openKick(m); };
+      li.append(kb);
+    }
     ul.append(li);
   }
+}
+
+// ---------- organizer: remove a duplicate / block someone (owner 2026-12-20) ----------
+let bans = [], kickUid = null, removedOnce = null;
+function openKick(m) {
+  kickUid = m.uid;
+  $('#kick-name').textContent = m.name || '';
+  $('#kick-msg').textContent = '';
+  $('#dlg-kick').classList.remove('hidden');
+}
+async function doKick(block) {
+  const m = members[kickUid]; if (!m || !group) return;
+  if (block && !confirm(t('memberBlockAsk'))) return;
+  const btns = $$('#dlg-kick button'); btns.forEach(b => { b.disabled = true; });
+  try {
+    await cloud.removeMember(group.id, m.uid, m.name, block);
+    dlog('memberRemove', { block });
+    $('#dlg-kick').classList.add('hidden'); toast(t(block ? 'memberBlocked' : 'memberRemoved'));
+  } catch (e) { $('#kick-msg').textContent = errText(e); dlog('cloudErr', { where: 'memberRemove', code: e?.code || null }); }
+  btns.forEach(b => { b.disabled = false; });
+}
+function renderBans() {
+  const box = $('#bans'); if (!box) return;
+  box.innerHTML = ''; box.classList.toggle('hidden', !bans.length);
+  if (!bans.length) return;
+  box.innerHTML = `<div class="muted small">${t('blockedList')}</div>`;
+  const ul = document.createElement('ul'); ul.className = 'list';
+  for (const b of bans) {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="grow">🚫 ${esc(b.name || '?')} <span class="muted small">${dateTime(b.t)}</span></span><button class="btn small">${t('unblock')}</button>`;
+    li.querySelector('button').onclick = async () => {
+      if (!confirm(t('unblockAsk'))) return;
+      try { await cloud.unblock(group.id, b.uid); dlog('memberUnblock'); } catch (e) { toast(errText(e)); }
+    };
+    ul.append(li);
+  }
+  box.append(ul);
+}
+/** The organizer removed me: tell why, forget the group here, go back to the group list. */
+async function removedFromGroup(code) {
+  if (removedOnce === code || group?.id !== code) return;
+  removedOnce = code;
+  dlog('removed');
+  const banned = await cloud.amBanned(user, code);
+  closeGroupKeepNothing();
+  await cloud.forgetGroup(user, code);
+  history.replaceState(null, '', '/'); await showHome();
+  $('#home-msg').textContent = t(banned ? 'youBlocked' : 'youRemoved');
 }
 
 function renderStatus() {
@@ -883,6 +944,8 @@ function inviteLink() { return `${location.origin}/?g=${group.id}`; }
 function setupMap() {
   $('#btn-back').onclick = () => { history.replaceState(null, '', '/'); showHome(); };
   $('#btn-members').onclick = () => togglePanel('#panel-members');
+  $('#kick-dup').onclick = () => doKick(false);
+  $('#kick-block').onclick = () => doKick(true);
   $('#btn-settings').onclick = () => { togglePanel('#panel-settings'); cmdots.paintSettings($('#cmdot-tiers'), { t, esc, settings, save: saveSettings }); };
   $('#btn-layers').onclick = () => { renderLayerList(); togglePanel('#panel-layers'); };
   $('#btn-custom').onclick = openCustom;
