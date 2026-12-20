@@ -50,6 +50,143 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "10:53:12",
+        "type": "shapeDel",
+        "kind": "line"
+      },
+      {
+        "t": "10:53:14",
+        "type": "shapeDel",
+        "kind": "text"
+      },
+      {
+        "t": "10:53:18",
+        "type": "shapeDel",
+        "kind": "text"
+      },
+      {
+        "t": "10:53:20",
+        "type": "shapeDel",
+        "kind": "marker"
+      },
+      {
+        "t": "10:53:22",
+        "type": "shapeDel",
+        "kind": "cmarker"
+      },
+      {
+        "t": "10:53:38",
+        "type": "shapeDraw",
+        "kind": "line"
+      },
+      {
+        "t": "10:54:34",
+        "type": "shapeAdd",
+        "kind": "line",
+        "n": 26
+      },
+      {
+        "t": "10:55:01",
+        "type": "shapeLabel",
+        "kind": "line"
+      },
+      {
+        "t": "10:55:23",
+        "type": "shapeLabel",
+        "kind": "line"
+      },
+      {
+        "t": "10:55:58",
+        "type": "shapeDraw",
+        "kind": "rect"
+      },
+      {
+        "t": "10:56:03",
+        "type": "shapeAdd",
+        "kind": "rect",
+        "n": 5
+      },
+      {
+        "t": "10:56:24",
+        "type": "shapeEdit",
+        "kind": "rect",
+        "mode": "rotate"
+      },
+      {
+        "t": "10:56:47",
+        "type": "shapeLabel",
+        "kind": "rect"
+      },
+      {
+        "t": "11:05:44",
+        "type": "shapeDraw",
+        "kind": "marker"
+      },
+      {
+        "t": "11:05:47",
+        "type": "shapeAdd",
+        "kind": "marker",
+        "n": 1
+      },
+      {
+        "t": "11:06:04",
+        "type": "shapeDel",
+        "kind": "marker"
+      },
+      {
+        "t": "11:06:08",
+        "type": "shapeDraw",
+        "kind": "marker"
+      },
+      {
+        "t": "11:06:09",
+        "type": "shapeAdd",
+        "kind": "marker",
+        "n": 1
+      },
+      {
+        "t": "11:06:26",
+        "type": "shapeLabel",
+        "kind": "marker"
+      },
+      {
+        "t": "11:06:34",
+        "type": "shapeLabel",
+        "kind": "marker"
+      },
+      {
+        "t": "11:06:43",
+        "type": "shapeLabel",
+        "kind": "marker"
+      },
+      {
+        "t": "11:06:48",
+        "type": "shapeLabel",
+        "kind": "marker"
+      },
+      {
+        "t": "11:07:00",
+        "type": "shapeLabel",
+        "kind": "marker"
+      },
+      {
+        "t": "11:08:27",
+        "type": "shapeLabel",
+        "kind": "marker"
+      },
+      {
+        "t": "11:08:38",
+        "type": "shapeLabel",
+        "kind": "marker"
+      },
+      {
+        "t": "11:08:53",
+        "type": "shapeLabel",
+        "kind": "marker"
+      }
+    ],
     "osm": []
   }
 }

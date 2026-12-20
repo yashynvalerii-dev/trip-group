@@ -209,6 +209,120 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "12:27:41",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "12:27:50",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "12:28:13",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "12:29:23",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "12:29:29",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "12:29:45",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "12:36:10",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "12:36:16",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "12:36:22",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "12:36:31",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "12:44:15",
+        "type": "shapeDraw",
+        "kind": "polygon"
+      },
+      {
+        "t": "12:44:24",
+        "type": "shapeAdd",
+        "kind": "polygon",
+        "n": 5
+      },
+      {
+        "t": "12:49:00",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "12:49:11",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "12:49:14",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "12:49:22",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "12:49:34",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "12:50:04",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "12:56:04",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "12:56:15",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "12:56:20",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      }
+    ],
     "osm": [
       {
         "type": "overpassErr",

@@ -100,6 +100,7 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [],
     "osm": [
       {
         "type": "osmObjSettings"

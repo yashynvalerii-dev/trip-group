@@ -46,6 +46,20 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "10:27:02",
+        "type": "shapeEdit",
+        "kind": "circle",
+        "mode": "drag"
+      },
+      {
+        "t": "10:27:21",
+        "type": "shapeEdit",
+        "kind": "circle",
+        "mode": "drag"
+      }
+    ],
     "osm": []
   }
 }

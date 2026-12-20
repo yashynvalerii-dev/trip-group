@@ -52,6 +52,140 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "13:22:05",
+        "type": "shapeDel",
+        "kind": "marker"
+      },
+      {
+        "t": "13:22:06",
+        "type": "shapeDel",
+        "kind": "text"
+      },
+      {
+        "t": "13:22:39",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:22:51",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "13:27:31",
+        "type": "shapeDraw",
+        "kind": "line"
+      },
+      {
+        "t": "13:29:16",
+        "type": "shapeDraw",
+        "kind": "line"
+      },
+      {
+        "t": "13:29:49",
+        "type": "shapeAdd",
+        "kind": "line",
+        "n": 8
+      },
+      {
+        "t": "13:30:19",
+        "type": "shapeLabel",
+        "kind": "line"
+      },
+      {
+        "t": "13:30:47",
+        "type": "shapeLabel",
+        "kind": "line"
+      },
+      {
+        "t": "13:32:07",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:32:17",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "13:32:34",
+        "type": "shapeDraw",
+        "kind": "line"
+      },
+      {
+        "t": "13:33:15",
+        "type": "shapeDraw",
+        "kind": "line"
+      },
+      {
+        "t": "13:33:34",
+        "type": "shapeAdd",
+        "kind": "line",
+        "n": 5
+      },
+      {
+        "t": "13:33:50",
+        "type": "shapeLabel",
+        "kind": "line"
+      },
+      {
+        "t": "13:34:02",
+        "type": "shapeLabel",
+        "kind": "line"
+      },
+      {
+        "t": "13:34:09",
+        "type": "shapeLabel",
+        "kind": "line"
+      },
+      {
+        "t": "13:35:21",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:35:35",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "13:35:46",
+        "type": "shapeDraw",
+        "kind": "line"
+      },
+      {
+        "t": "13:36:21",
+        "type": "shapeDraw",
+        "kind": "line"
+      },
+      {
+        "t": "13:36:45",
+        "type": "shapeAdd",
+        "kind": "line",
+        "n": 6
+      },
+      {
+        "t": "13:37:06",
+        "type": "shapeLabel",
+        "kind": "line"
+      },
+      {
+        "t": "13:37:27",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:37:37",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      }
+    ],
     "osm": []
   }
 }

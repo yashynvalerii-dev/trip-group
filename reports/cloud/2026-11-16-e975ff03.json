@@ -49,6 +49,16 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "13:29:01",
+        "type": "pointAdd"
+      },
+      {
+        "t": "13:29:34",
+        "type": "pointEdit"
+      }
+    ],
     "osm": [
       {
         "type": "pointAdd",

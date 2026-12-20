@@ -48,6 +48,63 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "11:18:53",
+        "type": "shapeLabel",
+        "kind": "marker"
+      },
+      {
+        "t": "11:18:58",
+        "type": "shapeLabel",
+        "kind": "marker"
+      },
+      {
+        "t": "11:19:04",
+        "type": "shapeLabel",
+        "kind": "marker"
+      },
+      {
+        "t": "11:19:09",
+        "type": "shapeLabel",
+        "kind": "marker"
+      },
+      {
+        "t": "11:19:18",
+        "type": "shapeLabel",
+        "kind": "marker"
+      },
+      {
+        "t": "11:19:24",
+        "type": "shapeLabel",
+        "kind": "marker"
+      },
+      {
+        "t": "11:22:42",
+        "type": "shapeLabel",
+        "kind": "rect"
+      },
+      {
+        "t": "11:22:57",
+        "type": "shapeLabel",
+        "kind": "line"
+      },
+      {
+        "t": "11:23:14",
+        "type": "shapeLabel",
+        "kind": "marker"
+      },
+      {
+        "t": "11:23:21",
+        "type": "shapeLabel",
+        "kind": "rect"
+      },
+      {
+        "t": "11:23:29",
+        "type": "shapeLabel",
+        "kind": "line"
+      }
+    ],
     "osm": []
   }
 }

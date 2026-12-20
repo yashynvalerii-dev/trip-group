@@ -52,6 +52,12 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "14:05:59",
+        "type": "pointDel"
+      }
+    ],
     "osm": [
       {
         "type": "pointDel"

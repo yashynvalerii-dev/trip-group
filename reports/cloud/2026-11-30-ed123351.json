@@ -53,6 +53,93 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "08:52:06",
+        "type": "pointDel"
+      },
+      {
+        "t": "08:52:07",
+        "type": "pointDel"
+      },
+      {
+        "t": "08:52:09",
+        "type": "pointDel"
+      },
+      {
+        "t": "10:02:05",
+        "type": "pointDel"
+      },
+      {
+        "t": "10:02:09",
+        "type": "shapeDel",
+        "kind": "text"
+      },
+      {
+        "t": "10:02:12",
+        "type": "shapeDel",
+        "kind": "line"
+      },
+      {
+        "t": "10:02:18",
+        "type": "pointDel"
+      },
+      {
+        "t": "10:02:22",
+        "type": "shapeDel",
+        "kind": "text"
+      },
+      {
+        "t": "10:02:24",
+        "type": "shapeDel",
+        "kind": "line"
+      },
+      {
+        "t": "10:03:59",
+        "type": "shapeDraw",
+        "kind": "line"
+      },
+      {
+        "t": "10:04:25",
+        "type": "shapeDraw",
+        "kind": "line"
+      },
+      {
+        "t": "10:04:46",
+        "type": "shapeAdd",
+        "kind": "line",
+        "n": 8
+      },
+      {
+        "t": "10:05:29",
+        "type": "shapeEdit",
+        "kind": "line",
+        "mode": "vertex"
+      },
+      {
+        "t": "10:06:45",
+        "type": "shapeEdit",
+        "kind": "line",
+        "mode": "rotate"
+      },
+      {
+        "t": "10:07:24",
+        "type": "shapeEdit",
+        "kind": "line",
+        "mode": "rotate"
+      },
+      {
+        "t": "10:07:36",
+        "type": "shapeEdit",
+        "kind": "line",
+        "mode": "drag"
+      },
+      {
+        "t": "10:07:59",
+        "type": "shapeDel",
+        "kind": "line"
+      }
+    ],
     "osm": [
       {
         "type": "pointDel"

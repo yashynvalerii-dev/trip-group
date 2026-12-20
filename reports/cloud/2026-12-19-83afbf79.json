@@ -210,6 +210,7 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [],
     "osm": [
       {
         "type": "overpassErr",

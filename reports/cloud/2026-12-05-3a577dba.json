@@ -50,6 +50,13 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "20:02:11",
+        "type": "shapeLabel",
+        "kind": "text"
+      }
+    ],
     "osm": []
   }
 }

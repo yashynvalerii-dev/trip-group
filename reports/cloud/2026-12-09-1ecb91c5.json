@@ -54,6 +54,40 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "16:16:12",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "16:16:26",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "16:18:14",
+        "type": "shapeDel",
+        "kind": "text"
+      },
+      {
+        "t": "16:18:49",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "16:18:59",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "16:26:10",
+        "type": "shapeDel",
+        "kind": "text"
+      }
+    ],
     "osm": []
   }
 }

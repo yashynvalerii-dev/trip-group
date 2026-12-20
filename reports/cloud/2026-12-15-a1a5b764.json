@@ -96,6 +96,7 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [],
     "osm": [
       {
         "type": "osmDataLoad",

@@ -207,6 +207,7 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [],
     "osm": [
       {
         "type": "osmObj",

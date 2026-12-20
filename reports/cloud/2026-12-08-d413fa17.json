@@ -60,6 +60,67 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "09:56:52",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "09:57:05",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "09:58:34",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "09:58:48",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "09:59:10",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "09:59:21",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "10:11:35",
+        "type": "shapeEdit",
+        "kind": "line",
+        "mode": "drag"
+      },
+      {
+        "t": "10:12:07",
+        "type": "shapeEdit",
+        "kind": "line",
+        "mode": "drag"
+      },
+      {
+        "t": "13:35:47",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:35:53",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "13:36:19",
+        "type": "shapeLabel",
+        "kind": "text"
+      }
+    ],
     "osm": []
   }
 }

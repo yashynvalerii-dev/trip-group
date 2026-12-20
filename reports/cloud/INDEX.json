@@ -40,6 +40,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -86,6 +87,7 @@
         "error:2.3s:permission-denied"
       ],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -128,6 +130,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -170,6 +173,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -212,6 +216,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -257,6 +262,218 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "13:11:28",
+          "type": "shapeDraw",
+          "kind": "marker"
+        },
+        {
+          "t": "13:11:30",
+          "type": "shapeAdd",
+          "kind": "marker",
+          "n": 1
+        },
+        {
+          "t": "13:11:38",
+          "type": "shapeDel",
+          "kind": "marker"
+        },
+        {
+          "t": "13:11:53",
+          "type": "pointAdd"
+        },
+        {
+          "t": "13:12:17",
+          "type": "pointDel"
+        },
+        {
+          "t": "13:12:22",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:12:39",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:12:42",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:13:05",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "13:13:09",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "13:17:40",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:18:02",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:18:06",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:18:14",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "13:47:29",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:47:38",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:47:58",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "13:48:10",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:48:18",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:48:28",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "13:48:34",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:48:41",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:48:52",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "13:50:06",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:50:14",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:50:32",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "13:50:38",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:50:47",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:50:58",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "13:51:01",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:51:07",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:51:15",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "13:52:02",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:52:10",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:52:19",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "13:52:21",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:52:26",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:52:33",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "13:52:37",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:52:52",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd",
@@ -467,6 +684,120 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "12:27:41",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "12:27:50",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "12:28:13",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:29:23",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "12:29:29",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "12:29:45",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:36:10",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "12:36:16",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "12:36:22",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "12:36:31",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "12:44:15",
+          "type": "shapeDraw",
+          "kind": "polygon"
+        },
+        {
+          "t": "12:44:24",
+          "type": "shapeAdd",
+          "kind": "polygon",
+          "n": 5
+        },
+        {
+          "t": "12:49:00",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "12:49:11",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "12:49:14",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "12:49:22",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:49:34",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:50:04",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:56:04",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "12:56:15",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "12:56:20",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        }
+      ],
       "osm": [
         {
           "type": "overpassErr",
@@ -520,6 +851,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -562,6 +894,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -738,6 +1071,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": [
         {
           "type": "overpassErr",
@@ -860,6 +1194,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -902,6 +1237,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -944,6 +1280,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -986,6 +1323,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -1028,6 +1366,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -1070,6 +1409,112 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "08:48:45",
+          "type": "shapeDraw",
+          "kind": "marker"
+        },
+        {
+          "t": "08:48:47",
+          "type": "shapeAdd",
+          "kind": "marker",
+          "n": 1
+        },
+        {
+          "t": "08:48:55",
+          "type": "shapeDel",
+          "kind": "marker"
+        },
+        {
+          "t": "08:48:58",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "08:49:12",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 11
+        },
+        {
+          "t": "08:49:33",
+          "type": "shapeDel",
+          "kind": "line"
+        },
+        {
+          "t": "09:05:03",
+          "type": "pointAdd"
+        },
+        {
+          "t": "09:05:26",
+          "type": "pointDel"
+        },
+        {
+          "t": "09:09:12",
+          "type": "pointAdd"
+        },
+        {
+          "t": "09:10:25",
+          "type": "pointDel"
+        },
+        {
+          "t": "09:11:24",
+          "type": "pointAdd"
+        },
+        {
+          "t": "09:11:31",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "09:11:50",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 14
+        },
+        {
+          "t": "09:11:53",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "09:12:05",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "09:12:29",
+          "type": "pointAdd"
+        },
+        {
+          "t": "09:12:47",
+          "type": "pointAdd"
+        },
+        {
+          "t": "09:13:05",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "09:13:20",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 10
+        },
+        {
+          "t": "09:13:22",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "09:13:38",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd",
@@ -1139,6 +1584,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -1181,6 +1627,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -1223,6 +1670,40 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "16:16:12",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "16:16:26",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "16:18:14",
+          "type": "shapeDel",
+          "kind": "text"
+        },
+        {
+          "t": "16:18:49",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "16:18:59",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "16:26:10",
+          "type": "shapeDel",
+          "kind": "text"
+        }
+      ],
       "osm": []
     }
   },
@@ -1265,6 +1746,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -1307,6 +1789,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -1349,6 +1832,19 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "13:34:40",
+          "type": "shapeDraw",
+          "kind": "marker"
+        },
+        {
+          "t": "13:34:43",
+          "type": "shapeAdd",
+          "kind": "marker",
+          "n": 1
+        }
+      ],
       "osm": []
     }
   },
@@ -1391,6 +1887,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -1433,6 +1930,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -1475,6 +1973,141 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "10:09:49",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "10:09:59",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 4
+        },
+        {
+          "t": "10:11:22",
+          "type": "shapeEdit",
+          "kind": "line",
+          "mode": "drag"
+        },
+        {
+          "t": "10:11:43",
+          "type": "shapeEdit",
+          "kind": "line",
+          "mode": "rotate"
+        },
+        {
+          "t": "10:12:05",
+          "type": "shapeEdit",
+          "kind": "line",
+          "mode": "drag"
+        },
+        {
+          "t": "10:13:51",
+          "type": "shapeEdit",
+          "kind": "line",
+          "mode": "drag"
+        },
+        {
+          "t": "10:19:34",
+          "type": "shapeDraw",
+          "kind": "marker"
+        },
+        {
+          "t": "10:19:36",
+          "type": "shapeAdd",
+          "kind": "marker",
+          "n": 1
+        },
+        {
+          "t": "10:19:40",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "10:19:49",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "10:19:54",
+          "type": "shapeDraw",
+          "kind": "cmarker"
+        },
+        {
+          "t": "10:19:55",
+          "type": "shapeAdd",
+          "kind": "cmarker",
+          "n": 1
+        },
+        {
+          "t": "10:20:10",
+          "type": "shapeEdit",
+          "kind": "text",
+          "mode": "drag"
+        },
+        {
+          "t": "10:20:16",
+          "type": "shapeEdit",
+          "kind": "marker",
+          "mode": "drag"
+        },
+        {
+          "t": "10:20:19",
+          "type": "shapeEdit",
+          "kind": "text",
+          "mode": "drag"
+        },
+        {
+          "t": "10:20:29",
+          "type": "shapeEdit",
+          "kind": "marker",
+          "mode": "drag"
+        },
+        {
+          "t": "10:20:39",
+          "type": "shapeEdit",
+          "kind": "cmarker",
+          "mode": "drag"
+        },
+        {
+          "t": "10:21:41",
+          "type": "shapeDraw",
+          "kind": "circle"
+        },
+        {
+          "t": "10:21:46",
+          "type": "shapeAdd",
+          "kind": "circle",
+          "n": 1
+        },
+        {
+          "t": "10:22:51",
+          "type": "shapeEdit",
+          "kind": "circle",
+          "mode": "vertex"
+        },
+        {
+          "t": "10:23:08",
+          "type": "shapeEdit",
+          "kind": "circle",
+          "mode": "drag"
+        },
+        {
+          "t": "10:23:16",
+          "type": "shapeEdit",
+          "kind": "circle",
+          "mode": "drag"
+        },
+        {
+          "t": "10:23:35",
+          "type": "shapeEdit",
+          "kind": "circle",
+          "mode": "drag"
+        }
+      ],
       "osm": []
     }
   },
@@ -1517,6 +2150,28 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "12:32:40",
+          "type": "pointAdd"
+        },
+        {
+          "t": "12:44:54",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "12:44:57",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "12:50:00",
+          "type": "shapeDel",
+          "kind": "text"
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd",
@@ -1564,6 +2219,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -1654,6 +2310,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": [
         {
           "type": "osmObjSettings"
@@ -1710,6 +2367,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -1752,6 +2410,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -1794,6 +2453,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -1836,6 +2496,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -1880,6 +2541,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": [
         {
           "type": "overpassErr",
@@ -1997,6 +2659,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -2039,6 +2702,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -2081,6 +2745,91 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "21:52:26",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "21:52:43",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 4
+        },
+        {
+          "t": "21:53:10",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "21:53:36",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "21:53:51",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "21:54:14",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "21:54:19",
+          "type": "shapeDel",
+          "kind": "line"
+        },
+        {
+          "t": "21:54:30",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "21:54:48",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "00:59:23",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "00:59:37",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "01:00:08",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "01:05:29",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "01:06:24",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "01:06:57",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "01:07:14",
+          "type": "shapeLabel",
+          "kind": "text"
+        }
+      ],
       "osm": []
     }
   },
@@ -2148,6 +2897,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -2190,6 +2940,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -2232,6 +2983,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -2274,6 +3026,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -2316,6 +3069,13 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "20:02:11",
+          "type": "shapeLabel",
+          "kind": "text"
+        }
+      ],
       "osm": []
     }
   },
@@ -2360,6 +3120,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -2404,6 +3165,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -2446,6 +3208,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -2516,6 +3279,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -2558,6 +3322,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -2602,6 +3367,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -2644,6 +3410,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -2686,6 +3453,12 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "09:41:23",
+          "type": "pointDel"
+        }
+      ],
       "osm": [
         {
           "type": "pointDel"
@@ -2734,6 +3507,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": [
         {
           "type": "poiFind",
@@ -2914,6 +3688,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -2956,6 +3731,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -2998,6 +3774,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -3065,6 +3842,35 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "13:20:42",
+          "type": "shapeDel",
+          "kind": "text"
+        },
+        {
+          "t": "13:21:15",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:21:36",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:21:53",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:21:58",
+          "type": "shapeEdit",
+          "kind": "text",
+          "mode": "drag"
+        }
+      ],
       "osm": []
     }
   },
@@ -3107,6 +3913,43 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "01:14:07",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "01:14:14",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "01:14:24",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "01:14:29",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "01:14:41",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "01:15:00",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "01:15:06",
+          "type": "shapeLabel",
+          "kind": "text"
+        }
+      ],
       "osm": []
     }
   },
@@ -3149,6 +3992,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -3191,6 +4035,13 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "07:18:48",
+          "type": "shapeLabel",
+          "kind": "line"
+        }
+      ],
       "osm": []
     }
   },
@@ -3233,6 +4084,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -3304,6 +4156,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": [
         {
           "type": "osmObjSettings"
@@ -3360,6 +4213,143 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "10:53:12",
+          "type": "shapeDel",
+          "kind": "line"
+        },
+        {
+          "t": "10:53:14",
+          "type": "shapeDel",
+          "kind": "text"
+        },
+        {
+          "t": "10:53:18",
+          "type": "shapeDel",
+          "kind": "text"
+        },
+        {
+          "t": "10:53:20",
+          "type": "shapeDel",
+          "kind": "marker"
+        },
+        {
+          "t": "10:53:22",
+          "type": "shapeDel",
+          "kind": "cmarker"
+        },
+        {
+          "t": "10:53:38",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "10:54:34",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 26
+        },
+        {
+          "t": "10:55:01",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "10:55:23",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "10:55:58",
+          "type": "shapeDraw",
+          "kind": "rect"
+        },
+        {
+          "t": "10:56:03",
+          "type": "shapeAdd",
+          "kind": "rect",
+          "n": 5
+        },
+        {
+          "t": "10:56:24",
+          "type": "shapeEdit",
+          "kind": "rect",
+          "mode": "rotate"
+        },
+        {
+          "t": "10:56:47",
+          "type": "shapeLabel",
+          "kind": "rect"
+        },
+        {
+          "t": "11:05:44",
+          "type": "shapeDraw",
+          "kind": "marker"
+        },
+        {
+          "t": "11:05:47",
+          "type": "shapeAdd",
+          "kind": "marker",
+          "n": 1
+        },
+        {
+          "t": "11:06:04",
+          "type": "shapeDel",
+          "kind": "marker"
+        },
+        {
+          "t": "11:06:08",
+          "type": "shapeDraw",
+          "kind": "marker"
+        },
+        {
+          "t": "11:06:09",
+          "type": "shapeAdd",
+          "kind": "marker",
+          "n": 1
+        },
+        {
+          "t": "11:06:26",
+          "type": "shapeLabel",
+          "kind": "marker"
+        },
+        {
+          "t": "11:06:34",
+          "type": "shapeLabel",
+          "kind": "marker"
+        },
+        {
+          "t": "11:06:43",
+          "type": "shapeLabel",
+          "kind": "marker"
+        },
+        {
+          "t": "11:06:48",
+          "type": "shapeLabel",
+          "kind": "marker"
+        },
+        {
+          "t": "11:07:00",
+          "type": "shapeLabel",
+          "kind": "marker"
+        },
+        {
+          "t": "11:08:27",
+          "type": "shapeLabel",
+          "kind": "marker"
+        },
+        {
+          "t": "11:08:38",
+          "type": "shapeLabel",
+          "kind": "marker"
+        },
+        {
+          "t": "11:08:53",
+          "type": "shapeLabel",
+          "kind": "marker"
+        }
+      ],
       "osm": []
     }
   },
@@ -3402,6 +4392,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -3444,6 +4435,12 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "11:58:15",
+          "type": "pointAdd"
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd"
@@ -3490,6 +4487,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -3532,6 +4530,140 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "13:22:05",
+          "type": "shapeDel",
+          "kind": "marker"
+        },
+        {
+          "t": "13:22:06",
+          "type": "shapeDel",
+          "kind": "text"
+        },
+        {
+          "t": "13:22:39",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:22:51",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:27:31",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "13:29:16",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "13:29:49",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 8
+        },
+        {
+          "t": "13:30:19",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "13:30:47",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "13:32:07",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:32:17",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:32:34",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "13:33:15",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "13:33:34",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 5
+        },
+        {
+          "t": "13:33:50",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "13:34:02",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "13:34:09",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "13:35:21",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:35:35",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:35:46",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "13:36:21",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "13:36:45",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 6
+        },
+        {
+          "t": "13:37:06",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "13:37:27",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:37:37",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        }
+      ],
       "osm": []
     }
   },
@@ -3574,6 +4706,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -3616,6 +4749,24 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "16:31:00",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "16:31:19",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "16:31:31",
+          "type": "shapeLabel",
+          "kind": "text"
+        }
+      ],
       "osm": []
     }
   },
@@ -3658,6 +4809,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -3700,6 +4852,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -3742,6 +4895,63 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "11:18:53",
+          "type": "shapeLabel",
+          "kind": "marker"
+        },
+        {
+          "t": "11:18:58",
+          "type": "shapeLabel",
+          "kind": "marker"
+        },
+        {
+          "t": "11:19:04",
+          "type": "shapeLabel",
+          "kind": "marker"
+        },
+        {
+          "t": "11:19:09",
+          "type": "shapeLabel",
+          "kind": "marker"
+        },
+        {
+          "t": "11:19:18",
+          "type": "shapeLabel",
+          "kind": "marker"
+        },
+        {
+          "t": "11:19:24",
+          "type": "shapeLabel",
+          "kind": "marker"
+        },
+        {
+          "t": "11:22:42",
+          "type": "shapeLabel",
+          "kind": "rect"
+        },
+        {
+          "t": "11:22:57",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "11:23:14",
+          "type": "shapeLabel",
+          "kind": "marker"
+        },
+        {
+          "t": "11:23:21",
+          "type": "shapeLabel",
+          "kind": "rect"
+        },
+        {
+          "t": "11:23:29",
+          "type": "shapeLabel",
+          "kind": "line"
+        }
+      ],
       "osm": []
     }
   },
@@ -3855,6 +5065,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -3897,6 +5108,54 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "18:02:22",
+          "type": "shapeDel",
+          "kind": "line"
+        },
+        {
+          "t": "18:02:34",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "18:03:35",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 27
+        },
+        {
+          "t": "18:03:54",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:04:10",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:04:21",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:04:44",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:04:55",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:05:11",
+          "type": "shapeLabel",
+          "kind": "line"
+        }
+      ],
       "osm": []
     }
   },
@@ -3939,6 +5198,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -3981,6 +5241,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -4023,6 +5284,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -4065,6 +5327,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -4107,6 +5370,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -4178,6 +5442,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": [
         {
           "type": "osmData",
@@ -4235,6 +5500,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -4296,6 +5562,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -4338,6 +5605,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -4380,6 +5648,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -4422,6 +5691,19 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "23:09:03",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "23:09:22",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        }
+      ],
       "osm": []
     }
   },
@@ -4464,6 +5746,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -4506,6 +5789,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -4548,6 +5832,213 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "11:25:53",
+          "type": "shapeDraw",
+          "kind": "marker"
+        },
+        {
+          "t": "11:25:55",
+          "type": "shapeAdd",
+          "kind": "marker",
+          "n": 1
+        },
+        {
+          "t": "11:26:03",
+          "type": "shapeDel",
+          "kind": "marker"
+        },
+        {
+          "t": "11:26:10",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "11:26:20",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "11:26:38",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "11:28:42",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "11:28:49",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "11:28:59",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "11:29:51",
+          "type": "pointAdd"
+        },
+        {
+          "t": "11:29:56",
+          "type": "pointDel"
+        },
+        {
+          "t": "11:30:14",
+          "type": "pointEdit"
+        },
+        {
+          "t": "11:30:29",
+          "type": "pointEdit"
+        },
+        {
+          "t": "11:30:49",
+          "type": "pointAdd"
+        },
+        {
+          "t": "11:30:55",
+          "type": "pointDel"
+        },
+        {
+          "t": "11:31:57",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "11:32:11",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "11:32:21",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "11:32:28",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "11:32:54",
+          "type": "pointDel"
+        },
+        {
+          "t": "11:32:59",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "11:33:11",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "11:33:20",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "11:34:04",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "11:34:10",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "11:34:18",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "11:34:24",
+          "type": "shapeEdit",
+          "kind": "text",
+          "mode": "drag"
+        },
+        {
+          "t": "11:36:51",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "11:36:58",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "11:37:04",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "11:39:20",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "11:39:31",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "11:39:42",
+          "type": "shapeEdit",
+          "kind": "text",
+          "mode": "drag"
+        },
+        {
+          "t": "11:40:24",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "11:40:45",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "11:40:55",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "11:41:01",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "11:41:13",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "11:42:13",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "11:42:23",
+          "type": "shapeLabel",
+          "kind": "text"
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd",
@@ -4648,6 +6139,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": [
         {
           "type": "osmObj",
@@ -4699,6 +6191,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -4741,6 +6234,17 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "20:35:42",
+          "type": "shapeDel",
+          "kind": "marker"
+        },
+        {
+          "t": "20:37:13",
+          "type": "pointDel"
+        }
+      ],
       "osm": [
         {
           "type": "pointDel"
@@ -4834,6 +6338,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -4876,6 +6381,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -4918,6 +6424,12 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "16:30:13",
+          "type": "pointDel"
+        }
+      ],
       "osm": [
         {
           "type": "pointDel"
@@ -4967,6 +6479,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": [
         {
           "type": "overpassErr",
@@ -5043,6 +6556,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -5085,6 +6599,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -5127,6 +6642,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -5169,6 +6685,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -5211,6 +6728,218 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "12:18:00",
+          "type": "shapeEdit",
+          "kind": "line",
+          "mode": "vertex"
+        },
+        {
+          "t": "12:18:56",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:19:15",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:19:28",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:19:37",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:20:04",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:20:10",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:20:24",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:20:30",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:20:36",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:21:15",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "12:21:33",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:21:42",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:21:47",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:22:01",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:22:11",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:22:21",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:22:24",
+          "type": "shapeEdit",
+          "kind": "text",
+          "mode": "drag"
+        },
+        {
+          "t": "12:22:35",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:22:48",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:24:53",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "12:25:06",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "12:25:17",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:25:24",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:25:35",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "12:25:43",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "12:25:58",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "12:26:04",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "13:07:59",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:08:06",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:08:19",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "13:08:49",
+          "type": "shapeEdit",
+          "kind": "text",
+          "mode": "drag"
+        },
+        {
+          "t": "13:09:06",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:09:18",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:09:33",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "13:09:39",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "13:11:11",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:11:27",
+          "type": "shapeEdit",
+          "kind": "text",
+          "mode": "drag"
+        },
+        {
+          "t": "13:11:35",
+          "type": "shapeEdit",
+          "kind": "text",
+          "mode": "drag"
+        },
+        {
+          "t": "13:11:44",
+          "type": "shapeEdit",
+          "kind": "text",
+          "mode": "drag"
+        }
+      ],
       "osm": []
     }
   },
@@ -5253,6 +6982,12 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "13:05:38",
+          "type": "pointAdd"
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd",
@@ -5300,6 +7035,13 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "21:37:45",
+          "type": "shapeDel",
+          "kind": "text"
+        }
+      ],
       "osm": []
     }
   },
@@ -5342,6 +7084,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -5384,6 +7127,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -5426,6 +7170,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -5468,6 +7213,18 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "13:27:32",
+          "type": "shapeDel",
+          "kind": "text"
+        },
+        {
+          "t": "13:27:36",
+          "type": "shapeDel",
+          "kind": "marker"
+        }
+      ],
       "osm": []
     }
   },
@@ -5510,6 +7267,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -5552,6 +7310,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -5594,6 +7353,24 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "18:05:33",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:07:05",
+          "type": "shapeDel",
+          "kind": "marker"
+        },
+        {
+          "t": "18:07:13",
+          "type": "shapeEdit",
+          "kind": "rect",
+          "mode": "drag"
+        }
+      ],
       "osm": []
     }
   },
@@ -5636,6 +7413,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -5680,6 +7458,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -5722,6 +7501,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -5764,6 +7544,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -5806,6 +7587,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -5848,6 +7630,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -5890,6 +7673,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -5932,6 +7716,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -5974,6 +7759,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -6170,6 +7956,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": [
         {
           "type": "overpassErr",
@@ -6221,6 +8008,12 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "18:36:53",
+          "type": "pointEdit"
+        }
+      ],
       "osm": [
         {
           "type": "pointEdit",
@@ -6268,6 +8061,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -6310,6 +8104,24 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "15:37:51",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "15:38:00",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 2
+        },
+        {
+          "t": "15:38:21",
+          "type": "shapeLabel",
+          "kind": "line"
+        }
+      ],
       "osm": []
     }
   },
@@ -6352,6 +8164,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -6396,6 +8209,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -6438,6 +8252,20 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "17:09:27",
+          "type": "pointAdd"
+        },
+        {
+          "t": "17:10:27",
+          "type": "pointEdit"
+        },
+        {
+          "t": "17:11:15",
+          "type": "pointEdit"
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd",
@@ -6493,6 +8321,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -6535,6 +8364,29 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "17:04:20",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "17:04:35",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "17:05:09",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "17:05:18",
+          "type": "shapeLabel",
+          "kind": "text"
+        }
+      ],
       "osm": []
     }
   },
@@ -6577,6 +8429,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -6757,6 +8610,12 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "13:49:40",
+          "type": "pointAdd"
+        }
+      ],
       "osm": [
         {
           "type": "overpassErr",
@@ -6828,6 +8687,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -6870,6 +8730,16 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "18:01:54",
+          "type": "pointDel"
+        },
+        {
+          "t": "18:02:09",
+          "type": "pointDel"
+        }
+      ],
       "osm": [
         {
           "type": "pointDel"
@@ -6919,6 +8789,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -6961,6 +8832,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -7157,6 +9029,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": [
         {
           "type": "osmObj",
@@ -7220,6 +9093,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -7262,6 +9136,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -7304,6 +9179,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -7348,6 +9224,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -7390,6 +9267,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -7432,6 +9310,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -7474,6 +9353,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -7516,6 +9396,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -7558,6 +9439,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -7600,6 +9482,73 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "08:41:43",
+          "type": "shapeDraw",
+          "kind": "marker"
+        },
+        {
+          "t": "08:41:45",
+          "type": "shapeAdd",
+          "kind": "marker",
+          "n": 1
+        },
+        {
+          "t": "08:42:25",
+          "type": "shapeEdit",
+          "kind": "marker",
+          "mode": "drag"
+        },
+        {
+          "t": "08:42:49",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "08:43:54",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "08:44:11",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "08:44:52",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 6
+        },
+        {
+          "t": "08:45:21",
+          "type": "shapeDraw",
+          "kind": "cmarker"
+        },
+        {
+          "t": "08:46:31",
+          "type": "shapeCut",
+          "kind": "line",
+          "empty": false
+        },
+        {
+          "t": "08:46:51",
+          "type": "shapeDel",
+          "kind": "line"
+        },
+        {
+          "t": "08:46:54",
+          "type": "shapeDel",
+          "kind": "text"
+        },
+        {
+          "t": "08:46:57",
+          "type": "shapeDel",
+          "kind": "marker"
+        }
+      ],
       "osm": []
     }
   },
@@ -7644,6 +9593,12 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "14:05:59",
+          "type": "pointDel"
+        }
+      ],
       "osm": [
         {
           "type": "pointDel"
@@ -7690,6 +9645,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -7732,6 +9688,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -7818,6 +9775,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": [
         {
           "type": "osmDataLoad",
@@ -7950,6 +9908,12 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "19:58:18",
+          "type": "pointAdd"
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd",
@@ -7997,6 +9961,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -8041,6 +10006,41 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "13:01:46",
+          "type": "shapeDel",
+          "kind": "text"
+        },
+        {
+          "t": "13:02:04",
+          "type": "shapeDraw",
+          "kind": "marker"
+        },
+        {
+          "t": "13:02:09",
+          "type": "shapeAdd",
+          "kind": "marker",
+          "n": 1
+        },
+        {
+          "t": "13:02:15",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:02:27",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:02:40",
+          "type": "shapeEdit",
+          "kind": "text",
+          "mode": "drag"
+        }
+      ],
       "osm": []
     }
   },
@@ -8083,6 +10083,19 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "15:39:58",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "15:40:20",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        }
+      ],
       "osm": []
     }
   },
@@ -8173,6 +10186,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -8264,6 +10278,24 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "07:02:29",
+          "type": "shapeDraw",
+          "kind": "marker"
+        },
+        {
+          "t": "07:02:39",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "07:02:46",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        }
+      ],
       "osm": [
         {
           "type": "osmData",
@@ -8347,6 +10379,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -8389,6 +10422,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -8431,6 +10465,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -8473,6 +10508,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -8515,6 +10551,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -8557,6 +10594,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -8599,6 +10637,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -8641,6 +10680,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -8685,6 +10725,38 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "13:46:57",
+          "type": "shapeDel",
+          "kind": "text"
+        },
+        {
+          "t": "13:46:59",
+          "type": "shapeDel",
+          "kind": "line"
+        },
+        {
+          "t": "13:47:07",
+          "type": "shapeDel",
+          "kind": "line"
+        },
+        {
+          "t": "13:47:11",
+          "type": "shapeDel",
+          "kind": "text"
+        },
+        {
+          "t": "13:47:14",
+          "type": "shapeDel",
+          "kind": "text"
+        },
+        {
+          "t": "13:47:17",
+          "type": "shapeDel",
+          "kind": "line"
+        }
+      ],
       "osm": [
         {
           "type": "poiErr",
@@ -8744,6 +10816,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -8811,6 +10884,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": [
         {
           "type": "osmObjSettings"
@@ -8860,6 +10934,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -8902,6 +10977,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -8944,6 +11020,12 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "11:30:47",
+          "type": "pointAdd"
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd",
@@ -8991,6 +11073,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -9033,6 +11116,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -9219,6 +11303,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -9261,6 +11346,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -9303,6 +11389,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -9345,6 +11432,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -9387,6 +11475,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -9581,6 +11670,24 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "21:42:45",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "21:43:21",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "21:43:41",
+          "type": "shapeLabel",
+          "kind": "text"
+        }
+      ],
       "osm": [
         {
           "type": "osmObjSettings"
@@ -9635,6 +11742,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -9677,6 +11785,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -9719,6 +11828,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -9761,6 +11871,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -9803,6 +11914,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -9845,6 +11957,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -9887,6 +12000,24 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "16:00:48",
+          "type": "shapeDel",
+          "kind": "text"
+        },
+        {
+          "t": "16:01:00",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "16:01:18",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        }
+      ],
       "osm": []
     }
   },
@@ -9929,6 +12060,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -9971,6 +12103,220 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "18:09:03",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:09:23",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "18:09:44",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 2
+        },
+        {
+          "t": "18:10:22",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:10:29",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:10:56",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "18:11:10",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 3
+        },
+        {
+          "t": "18:12:26",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:13:22",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "18:13:36",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 2
+        },
+        {
+          "t": "18:14:00",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:14:13",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:14:44",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "18:14:55",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 2
+        },
+        {
+          "t": "18:15:06",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:15:11",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:15:36",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "18:15:54",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 2
+        },
+        {
+          "t": "18:16:05",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:16:31",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "18:16:43",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 4
+        },
+        {
+          "t": "18:16:53",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:17:36",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "18:17:45",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 2
+        },
+        {
+          "t": "18:17:58",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:21:25",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "18:21:37",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 3
+        },
+        {
+          "t": "18:21:50",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:22:47",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "18:22:58",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 2
+        },
+        {
+          "t": "18:23:12",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:23:40",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "18:23:54",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 3
+        },
+        {
+          "t": "18:24:25",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:24:31",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "18:25:14",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 14
+        },
+        {
+          "t": "18:25:36",
+          "type": "shapeLabel",
+          "kind": "line"
+        },
+        {
+          "t": "18:26:26",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "18:26:51",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 4
+        },
+        {
+          "t": "18:27:14",
+          "type": "shapeLabel",
+          "kind": "line"
+        }
+      ],
       "osm": [
         {
           "type": "pointEdit",
@@ -10018,6 +12364,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -10060,6 +12407,16 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "09:49:56",
+          "type": "pointAdd"
+        },
+        {
+          "t": "09:50:03",
+          "type": "pointDel"
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd"
@@ -10153,6 +12510,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -10197,6 +12555,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -10239,6 +12598,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -10281,6 +12641,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -10475,6 +12836,38 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "10:33:23",
+          "type": "pointEdit"
+        },
+        {
+          "t": "11:28:28",
+          "type": "pointAdd"
+        },
+        {
+          "t": "11:33:12",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "11:33:26",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "12:53:21",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "12:54:12",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        }
+      ],
       "osm": [
         {
           "type": "pointEdit",
@@ -10526,6 +12919,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -10568,6 +12962,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -10610,6 +13005,67 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "09:56:52",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "09:57:05",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "09:58:34",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "09:58:48",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "09:59:10",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "09:59:21",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "10:11:35",
+          "type": "shapeEdit",
+          "kind": "line",
+          "mode": "drag"
+        },
+        {
+          "t": "10:12:07",
+          "type": "shapeEdit",
+          "kind": "line",
+          "mode": "drag"
+        },
+        {
+          "t": "13:35:47",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "13:35:53",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "13:36:19",
+          "type": "shapeLabel",
+          "kind": "text"
+        }
+      ],
       "osm": []
     }
   },
@@ -10652,6 +13108,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -10694,6 +13151,36 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "18:17:10",
+          "type": "pointAdd"
+        },
+        {
+          "t": "18:18:44",
+          "type": "pointDel"
+        },
+        {
+          "t": "18:19:01",
+          "type": "pointAdd"
+        },
+        {
+          "t": "18:19:07",
+          "type": "pointDel"
+        },
+        {
+          "t": "18:19:12",
+          "type": "pointAdd"
+        },
+        {
+          "t": "18:21:29",
+          "type": "pointDel"
+        },
+        {
+          "t": "18:23:24",
+          "type": "pointAdd"
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd",
@@ -10762,6 +13249,111 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "14:24:21",
+          "type": "shapeEdit",
+          "kind": "text",
+          "mode": "drag"
+        },
+        {
+          "t": "14:24:48",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "14:24:55",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "14:25:08",
+          "type": "shapeEdit",
+          "kind": "text",
+          "mode": "drag"
+        },
+        {
+          "t": "14:26:00",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "14:31:22",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "15:12:42",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "15:12:47",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "15:12:57",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "15:13:04",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "15:13:12",
+          "type": "shapeEdit",
+          "kind": "text",
+          "mode": "drag"
+        },
+        {
+          "t": "15:14:10",
+          "type": "pointAdd"
+        },
+        {
+          "t": "15:14:58",
+          "type": "pointDel"
+        },
+        {
+          "t": "15:26:09",
+          "type": "pointAdd"
+        },
+        {
+          "t": "18:10:47",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "18:16:08",
+          "type": "pointDel"
+        },
+        {
+          "t": "18:16:12",
+          "type": "shapeDraw",
+          "kind": "marker"
+        },
+        {
+          "t": "18:16:14",
+          "type": "shapeAdd",
+          "kind": "marker",
+          "n": 1
+        },
+        {
+          "t": "18:16:15",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "18:16:23",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd",
@@ -10819,6 +13411,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -10861,6 +13454,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -10932,6 +13526,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -10999,6 +13594,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -11041,6 +13637,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -11083,6 +13680,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -11125,6 +13723,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -11167,6 +13766,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -11234,6 +13834,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -11276,6 +13877,70 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "10:35:48",
+          "type": "shapeEdit",
+          "kind": "line",
+          "mode": "rotate"
+        },
+        {
+          "t": "10:35:56",
+          "type": "shapeEdit",
+          "kind": "line",
+          "mode": "rotate"
+        },
+        {
+          "t": "10:36:02",
+          "type": "shapeEdit",
+          "kind": "line",
+          "mode": "rotate"
+        },
+        {
+          "t": "10:36:18",
+          "type": "shapeEdit",
+          "kind": "circle",
+          "mode": "drag"
+        },
+        {
+          "t": "10:41:43",
+          "type": "shapeDel",
+          "kind": "line"
+        },
+        {
+          "t": "10:41:51",
+          "type": "shapeDel",
+          "kind": "circle"
+        },
+        {
+          "t": "10:42:32",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "10:42:47",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 6
+        },
+        {
+          "t": "10:42:50",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "10:43:03",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "10:43:06",
+          "type": "shapeEdit",
+          "kind": "text",
+          "mode": "drag"
+        }
+      ],
       "osm": []
     }
   },
@@ -11318,6 +13983,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -11364,6 +14030,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -11409,6 +14076,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -11451,6 +14119,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -11493,6 +14162,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -11535,6 +14205,42 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "20:44:29",
+          "type": "pointDel"
+        },
+        {
+          "t": "20:45:03",
+          "type": "pointDel"
+        },
+        {
+          "t": "20:45:06",
+          "type": "shapeDraw",
+          "kind": "marker"
+        },
+        {
+          "t": "20:45:10",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "20:45:21",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "20:46:15",
+          "type": "shapeLabel",
+          "kind": "text"
+        },
+        {
+          "t": "20:46:22",
+          "type": "shapeLabel",
+          "kind": "text"
+        }
+      ],
       "osm": [
         {
           "type": "pointDel"
@@ -11584,6 +14290,20 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "10:27:02",
+          "type": "shapeEdit",
+          "kind": "circle",
+          "mode": "drag"
+        },
+        {
+          "t": "10:27:21",
+          "type": "shapeEdit",
+          "kind": "circle",
+          "mode": "drag"
+        }
+      ],
       "osm": []
     }
   },
@@ -11780,6 +14500,55 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "08:17:57",
+          "type": "pointAdd"
+        },
+        {
+          "t": "08:59:52",
+          "type": "pointEdit"
+        },
+        {
+          "t": "09:17:07",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "09:17:38",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "09:47:59",
+          "type": "pointAdd"
+        },
+        {
+          "t": "09:48:16",
+          "type": "pointAdd"
+        },
+        {
+          "t": "09:49:09",
+          "type": "pointDel"
+        },
+        {
+          "t": "09:49:21",
+          "type": "pointEdit"
+        },
+        {
+          "t": "09:54:37",
+          "type": "pointAdd"
+        },
+        {
+          "t": "09:57:47",
+          "type": "pointAdd"
+        },
+        {
+          "t": "10:31:44",
+          "type": "pointAdd"
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd",
@@ -11874,6 +14643,16 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "13:29:01",
+          "type": "pointAdd"
+        },
+        {
+          "t": "13:29:34",
+          "type": "pointEdit"
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd",
@@ -11925,6 +14704,12 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "18:14:22",
+          "type": "pointAdd"
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd",
@@ -11974,6 +14759,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -12016,6 +14802,93 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "08:52:06",
+          "type": "pointDel"
+        },
+        {
+          "t": "08:52:07",
+          "type": "pointDel"
+        },
+        {
+          "t": "08:52:09",
+          "type": "pointDel"
+        },
+        {
+          "t": "10:02:05",
+          "type": "pointDel"
+        },
+        {
+          "t": "10:02:09",
+          "type": "shapeDel",
+          "kind": "text"
+        },
+        {
+          "t": "10:02:12",
+          "type": "shapeDel",
+          "kind": "line"
+        },
+        {
+          "t": "10:02:18",
+          "type": "pointDel"
+        },
+        {
+          "t": "10:02:22",
+          "type": "shapeDel",
+          "kind": "text"
+        },
+        {
+          "t": "10:02:24",
+          "type": "shapeDel",
+          "kind": "line"
+        },
+        {
+          "t": "10:03:59",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "10:04:25",
+          "type": "shapeDraw",
+          "kind": "line"
+        },
+        {
+          "t": "10:04:46",
+          "type": "shapeAdd",
+          "kind": "line",
+          "n": 8
+        },
+        {
+          "t": "10:05:29",
+          "type": "shapeEdit",
+          "kind": "line",
+          "mode": "vertex"
+        },
+        {
+          "t": "10:06:45",
+          "type": "shapeEdit",
+          "kind": "line",
+          "mode": "rotate"
+        },
+        {
+          "t": "10:07:24",
+          "type": "shapeEdit",
+          "kind": "line",
+          "mode": "rotate"
+        },
+        {
+          "t": "10:07:36",
+          "type": "shapeEdit",
+          "kind": "line",
+          "mode": "drag"
+        },
+        {
+          "t": "10:07:59",
+          "type": "shapeDel",
+          "kind": "line"
+        }
+      ],
       "osm": [
         {
           "type": "pointDel"
@@ -12074,6 +14947,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -12116,6 +14990,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -12158,6 +15033,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -12200,6 +15076,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -12242,6 +15119,12 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "14:37:07",
+          "type": "pointAdd"
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd",
@@ -12289,6 +15172,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -12485,6 +15369,73 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "14:44:00",
+          "type": "shapeDraw",
+          "kind": "marker"
+        },
+        {
+          "t": "14:44:06",
+          "type": "shapeAdd",
+          "kind": "marker",
+          "n": 1
+        },
+        {
+          "t": "14:44:15",
+          "type": "shapeEdit",
+          "kind": "marker",
+          "mode": "drag"
+        },
+        {
+          "t": "14:44:30",
+          "type": "shapeDel",
+          "kind": "marker"
+        },
+        {
+          "t": "14:45:04",
+          "type": "pointAdd"
+        },
+        {
+          "t": "14:50:32",
+          "type": "pointAdd"
+        },
+        {
+          "t": "15:23:34",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "15:23:54",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "15:24:26",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "15:26:10",
+          "type": "shapeDraw",
+          "kind": "text"
+        },
+        {
+          "t": "15:26:21",
+          "type": "shapeAdd",
+          "kind": "text",
+          "n": 1
+        },
+        {
+          "t": "15:26:28",
+          "type": "pointDel"
+        },
+        {
+          "t": "15:26:48",
+          "type": "pointDel"
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd",
@@ -12542,6 +15493,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -12584,6 +15536,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -12626,6 +15579,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   },
@@ -12668,6 +15622,12 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "12:58:03",
+          "type": "pointDel"
+        }
+      ],
       "osm": [
         {
           "type": "pointDel"
@@ -12714,6 +15674,16 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [
+        {
+          "t": "13:06:51",
+          "type": "pointAdd"
+        },
+        {
+          "t": "13:06:58",
+          "type": "pointAdd"
+        }
+      ],
       "osm": [
         {
           "type": "pointAdd",
@@ -12798,6 +15768,7 @@
       "cacheReads": [],
       "enter": [],
       "userReports": [],
+      "edits": [],
       "osm": []
     }
   }

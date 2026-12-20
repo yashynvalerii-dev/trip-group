@@ -48,6 +48,43 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "01:14:07",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "01:14:14",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "01:14:24",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "01:14:29",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "01:14:41",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "01:15:00",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "01:15:06",
+        "type": "shapeLabel",
+        "kind": "text"
+      }
+    ],
     "osm": []
   }
 }

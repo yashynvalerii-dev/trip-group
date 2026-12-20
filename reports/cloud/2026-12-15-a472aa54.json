@@ -112,6 +112,24 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "07:02:29",
+        "type": "shapeDraw",
+        "kind": "marker"
+      },
+      {
+        "t": "07:02:39",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "07:02:46",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      }
+    ],
     "osm": [
       {
         "type": "osmData",

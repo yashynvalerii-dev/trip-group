@@ -213,6 +213,73 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "14:44:00",
+        "type": "shapeDraw",
+        "kind": "marker"
+      },
+      {
+        "t": "14:44:06",
+        "type": "shapeAdd",
+        "kind": "marker",
+        "n": 1
+      },
+      {
+        "t": "14:44:15",
+        "type": "shapeEdit",
+        "kind": "marker",
+        "mode": "drag"
+      },
+      {
+        "t": "14:44:30",
+        "type": "shapeDel",
+        "kind": "marker"
+      },
+      {
+        "t": "14:45:04",
+        "type": "pointAdd"
+      },
+      {
+        "t": "14:50:32",
+        "type": "pointAdd"
+      },
+      {
+        "t": "15:23:34",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "15:23:54",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "15:24:26",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "15:26:10",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "15:26:21",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "15:26:28",
+        "type": "pointDel"
+      },
+      {
+        "t": "15:26:48",
+        "type": "pointDel"
+      }
+    ],
     "osm": [
       {
         "type": "pointAdd",

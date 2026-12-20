@@ -47,6 +47,24 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "18:05:33",
+        "type": "shapeLabel",
+        "kind": "line"
+      },
+      {
+        "t": "18:07:05",
+        "type": "shapeDel",
+        "kind": "marker"
+      },
+      {
+        "t": "18:07:13",
+        "type": "shapeEdit",
+        "kind": "rect",
+        "mode": "drag"
+      }
+    ],
     "osm": []
   }
 }

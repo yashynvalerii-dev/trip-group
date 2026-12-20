@@ -54,6 +54,91 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "21:52:26",
+        "type": "shapeDraw",
+        "kind": "line"
+      },
+      {
+        "t": "21:52:43",
+        "type": "shapeAdd",
+        "kind": "line",
+        "n": 4
+      },
+      {
+        "t": "21:53:10",
+        "type": "shapeLabel",
+        "kind": "line"
+      },
+      {
+        "t": "21:53:36",
+        "type": "shapeLabel",
+        "kind": "line"
+      },
+      {
+        "t": "21:53:51",
+        "type": "shapeLabel",
+        "kind": "line"
+      },
+      {
+        "t": "21:54:14",
+        "type": "shapeLabel",
+        "kind": "line"
+      },
+      {
+        "t": "21:54:19",
+        "type": "shapeDel",
+        "kind": "line"
+      },
+      {
+        "t": "21:54:30",
+        "type": "shapeLabel",
+        "kind": "line"
+      },
+      {
+        "t": "21:54:48",
+        "type": "shapeLabel",
+        "kind": "line"
+      },
+      {
+        "t": "00:59:23",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "00:59:37",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "01:00:08",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "01:05:29",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "01:06:24",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "01:06:57",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "01:07:14",
+        "type": "shapeLabel",
+        "kind": "text"
+      }
+    ],
     "osm": []
   }
 }

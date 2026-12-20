@@ -52,6 +52,70 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "10:35:48",
+        "type": "shapeEdit",
+        "kind": "line",
+        "mode": "rotate"
+      },
+      {
+        "t": "10:35:56",
+        "type": "shapeEdit",
+        "kind": "line",
+        "mode": "rotate"
+      },
+      {
+        "t": "10:36:02",
+        "type": "shapeEdit",
+        "kind": "line",
+        "mode": "rotate"
+      },
+      {
+        "t": "10:36:18",
+        "type": "shapeEdit",
+        "kind": "circle",
+        "mode": "drag"
+      },
+      {
+        "t": "10:41:43",
+        "type": "shapeDel",
+        "kind": "line"
+      },
+      {
+        "t": "10:41:51",
+        "type": "shapeDel",
+        "kind": "circle"
+      },
+      {
+        "t": "10:42:32",
+        "type": "shapeDraw",
+        "kind": "line"
+      },
+      {
+        "t": "10:42:47",
+        "type": "shapeAdd",
+        "kind": "line",
+        "n": 6
+      },
+      {
+        "t": "10:42:50",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "10:43:03",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "10:43:06",
+        "type": "shapeEdit",
+        "kind": "text",
+        "mode": "drag"
+      }
+    ],
     "osm": []
   }
 }

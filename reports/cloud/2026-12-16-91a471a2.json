@@ -189,6 +189,12 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "13:49:40",
+        "type": "pointAdd"
+      }
+    ],
     "osm": [
       {
         "type": "overpassErr",

@@ -215,6 +215,24 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "21:42:45",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "21:43:21",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "21:43:41",
+        "type": "shapeLabel",
+        "kind": "text"
+      }
+    ],
     "osm": [
       {
         "type": "osmObjSettings"

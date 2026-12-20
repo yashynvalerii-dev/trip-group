@@ -47,6 +47,13 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "07:18:48",
+        "type": "shapeLabel",
+        "kind": "line"
+      }
+    ],
     "osm": []
   }
 }

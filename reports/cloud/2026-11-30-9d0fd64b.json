@@ -53,6 +53,73 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "08:41:43",
+        "type": "shapeDraw",
+        "kind": "marker"
+      },
+      {
+        "t": "08:41:45",
+        "type": "shapeAdd",
+        "kind": "marker",
+        "n": 1
+      },
+      {
+        "t": "08:42:25",
+        "type": "shapeEdit",
+        "kind": "marker",
+        "mode": "drag"
+      },
+      {
+        "t": "08:42:49",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "08:43:54",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "08:44:11",
+        "type": "shapeDraw",
+        "kind": "line"
+      },
+      {
+        "t": "08:44:52",
+        "type": "shapeAdd",
+        "kind": "line",
+        "n": 6
+      },
+      {
+        "t": "08:45:21",
+        "type": "shapeDraw",
+        "kind": "cmarker"
+      },
+      {
+        "t": "08:46:31",
+        "type": "shapeCut",
+        "kind": "line",
+        "empty": false
+      },
+      {
+        "t": "08:46:51",
+        "type": "shapeDel",
+        "kind": "line"
+      },
+      {
+        "t": "08:46:54",
+        "type": "shapeDel",
+        "kind": "text"
+      },
+      {
+        "t": "08:46:57",
+        "type": "shapeDel",
+        "kind": "marker"
+      }
+    ],
     "osm": []
   }
 }

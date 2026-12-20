@@ -50,6 +50,24 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "15:37:51",
+        "type": "shapeDraw",
+        "kind": "line"
+      },
+      {
+        "t": "15:38:00",
+        "type": "shapeAdd",
+        "kind": "line",
+        "n": 2
+      },
+      {
+        "t": "15:38:21",
+        "type": "shapeLabel",
+        "kind": "line"
+      }
+    ],
     "osm": []
   }
 }

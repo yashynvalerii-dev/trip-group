@@ -55,6 +55,41 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "13:01:46",
+        "type": "shapeDel",
+        "kind": "text"
+      },
+      {
+        "t": "13:02:04",
+        "type": "shapeDraw",
+        "kind": "marker"
+      },
+      {
+        "t": "13:02:09",
+        "type": "shapeAdd",
+        "kind": "marker",
+        "n": 1
+      },
+      {
+        "t": "13:02:15",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:02:27",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "13:02:40",
+        "type": "shapeEdit",
+        "kind": "text",
+        "mode": "drag"
+      }
+    ],
     "osm": []
   }
 }

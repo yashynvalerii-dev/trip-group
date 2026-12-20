@@ -76,6 +76,35 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "13:20:42",
+        "type": "shapeDel",
+        "kind": "text"
+      },
+      {
+        "t": "13:21:15",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:21:36",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:21:53",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "13:21:58",
+        "type": "shapeEdit",
+        "kind": "text",
+        "mode": "drag"
+      }
+    ],
     "osm": []
   }
 }

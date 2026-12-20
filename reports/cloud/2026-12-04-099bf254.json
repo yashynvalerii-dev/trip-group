@@ -69,6 +69,218 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "13:11:28",
+        "type": "shapeDraw",
+        "kind": "marker"
+      },
+      {
+        "t": "13:11:30",
+        "type": "shapeAdd",
+        "kind": "marker",
+        "n": 1
+      },
+      {
+        "t": "13:11:38",
+        "type": "shapeDel",
+        "kind": "marker"
+      },
+      {
+        "t": "13:11:53",
+        "type": "pointAdd"
+      },
+      {
+        "t": "13:12:17",
+        "type": "pointDel"
+      },
+      {
+        "t": "13:12:22",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:12:39",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:12:42",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "13:13:05",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "13:13:09",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "13:17:40",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:18:02",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:18:06",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "13:18:14",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "13:47:29",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:47:38",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "13:47:58",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "13:48:10",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:48:18",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "13:48:28",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "13:48:34",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:48:41",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "13:48:52",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "13:50:06",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:50:14",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "13:50:32",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "13:50:38",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:50:47",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "13:50:58",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "13:51:01",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:51:07",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "13:51:15",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "13:52:02",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:52:10",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "13:52:19",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "13:52:21",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:52:26",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "13:52:33",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "13:52:37",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:52:52",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      }
+    ],
     "osm": [
       {
         "type": "pointAdd",

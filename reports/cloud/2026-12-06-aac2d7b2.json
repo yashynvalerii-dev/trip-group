@@ -51,6 +51,38 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "13:46:57",
+        "type": "shapeDel",
+        "kind": "text"
+      },
+      {
+        "t": "13:46:59",
+        "type": "shapeDel",
+        "kind": "line"
+      },
+      {
+        "t": "13:47:07",
+        "type": "shapeDel",
+        "kind": "line"
+      },
+      {
+        "t": "13:47:11",
+        "type": "shapeDel",
+        "kind": "text"
+      },
+      {
+        "t": "13:47:14",
+        "type": "shapeDel",
+        "kind": "text"
+      },
+      {
+        "t": "13:47:17",
+        "type": "shapeDel",
+        "kind": "line"
+      }
+    ],
     "osm": [
       {
         "type": "poiErr",

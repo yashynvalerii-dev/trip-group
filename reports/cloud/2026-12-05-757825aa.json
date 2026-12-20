@@ -47,6 +47,18 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "13:27:32",
+        "type": "shapeDel",
+        "kind": "text"
+      },
+      {
+        "t": "13:27:36",
+        "type": "shapeDel",
+        "kind": "marker"
+      }
+    ],
     "osm": []
   }
 }

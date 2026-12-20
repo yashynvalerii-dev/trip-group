@@ -216,6 +216,55 @@
     "cacheReads": [],
     "enter": [],
     "userReports": [],
+    "edits": [
+      {
+        "t": "08:17:57",
+        "type": "pointAdd"
+      },
+      {
+        "t": "08:59:52",
+        "type": "pointEdit"
+      },
+      {
+        "t": "09:17:07",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "09:17:38",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "09:47:59",
+        "type": "pointAdd"
+      },
+      {
+        "t": "09:48:16",
+        "type": "pointAdd"
+      },
+      {
+        "t": "09:49:09",
+        "type": "pointDel"
+      },
+      {
+        "t": "09:49:21",
+        "type": "pointEdit"
+      },
+      {
+        "t": "09:54:37",
+        "type": "pointAdd"
+      },
+      {
+        "t": "09:57:47",
+        "type": "pointAdd"
+      },
+      {
+        "t": "10:31:44",
+        "type": "pointAdd"
+      }
+    ],
     "osm": [
       {
         "type": "pointAdd",
