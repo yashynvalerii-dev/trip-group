@@ -50,6 +50,12 @@ export function unread(col, oid) {
   const l = list(col, oid), last = read[key(col, oid)] || 0;
   return l.some(x => x.t > last && x.authorUid !== c.user.uid);
 }
+/** Time of the newest unread comment from someone else (0 = nothing unread). */
+export function newestUnread(col, oid) {
+  const last = read[key(col, oid)] || 0;
+  let n = 0; for (const x of list(col, oid)) if (x.t > last && x.authorUid !== c.user.uid && x.t > n) n = x.t;
+  return n;
+}
 function markRead(col, oid) {
   const l = list(col, oid); if (!l.length) return;
   read[key(col, oid)] = Math.max(...l.map(x => x.t));
