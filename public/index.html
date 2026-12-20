@@ -11,11 +11,15 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/vendor.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/leaflet.distortableimage.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.32.1">
+<link rel="stylesheet" href="/styles.css?v=0.33.0">
 </head>
 <body>
 <!-- Loading -->
 <section id="scr-loading" class="screen center"><p id="loading-text">…</p><p class="ver"></p></section>
+<section id="scr-wait" class="screen center hidden">
+  <div class="card"><h2 id="wait-group"></h2><p data-t="waitApproval"></p><p class="muted small" data-t="waitApprovalHint"></p>
+    <button id="wait-cancel" class="btn" data-t="cancel"></button></div>
+</section>
 
 <!-- Login -->
 <section id="scr-login" class="screen center hidden">
@@ -72,7 +76,7 @@
     <button id="btn-back" class="btn small">←</button>
     <strong id="g-name" class="grow ellipsis"></strong>
     <button id="btn-pm" class="btn small">📍<span id="pm-n"></span></button>
-    <button id="btn-invite" class="btn small" data-t="invite"></button>
+    <button id="btn-invite" class="btn small"><span data-t="invite"></span><span id="inv-badge" class="inv-badge hidden"></span></button>
     <button id="btn-members" class="btn small">👥 <span id="m-count">0</span></button>
     <button id="btn-settings" class="btn small">⚙</button>
   </header>
@@ -685,6 +689,8 @@
         <button id="btn-copy" class="btn" data-t="copyLink"></button>
         <button id="btn-share" class="btn primary" data-t="share"></button>
       </div>
+      <label id="inv-approval-row" class="check hidden"><input type="checkbox" id="chk-approval"> <span data-t="approvalChk"></span></label>
+      <div id="inv-requests" class="hidden"></div>
       <button class="btn small" data-close data-t="close"></button>
     </div>
   </div>
@@ -716,6 +722,6 @@ window.__webpack_dev_server_client__ = class { constructor() {} onOpen() {} onCl
 <script src="https://unpkg.com/leaflet-textpath@1.3.2/leaflet.textpath.js" crossorigin=""></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.32.1"></script>
+<script type="module" src="/js/app.js?v=0.33.0"></script>
 </body>
 </html>

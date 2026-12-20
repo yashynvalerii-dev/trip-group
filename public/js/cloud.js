@@ -132,7 +132,7 @@ export async function getGroup(code) {
 }
 
 export async function joinGroup(user, code, profile) {
-  const { doc, setDoc, fsServerTimestamp: serverTimestamp } = fb.m;
+  const { doc, setDoc, getDoc, fsServerTimestamp: serverTimestamp } = fb.m;
   const g = await getGroup(code);
   if (!g) return null;
   // Blocked by the organizer: say so instead of a queued write that the server will refuse.
@@ -140,6 +140,16 @@ export async function joinGroup(user, code, profile) {
   catch (e) { if (e?.code === 'tg/banned') throw e; }
   let member = false;
   try { member = (await getFast(doc(fb.db, 'groups', code, 'members', user.uid))).s.exists(); } catch {}
+  if (!member && g.approval) {
+    // Entry by approval (owner 2026-12-20): without the organizer's yes, leave a request and wait.
+    let ok = false;
+    try { ok = (await getDoc(doc(fb.db, 'groups', code, 'approved', user.uid))).exists(); } catch {}
+    if (!ok) {
+      await setDoc(doc(fb.db, 'groups', code, 'requests', user.uid), { name: String(profile.name || '').slice(0, 24),
+        device: String(profile.device || '').slice(0, 80), provider: profile.provider === 'google' ? 'google' : 'anon', t: Date.now() });
+      return { ...g, pending: true };
+    }
+  }
   if (!member) {
     await queued(setDoc(doc(fb.db, 'groups', code, 'members', user.uid), { ...profile, joinedAt: serverTimestamp() }), 'join');
     await queued(setDoc(doc(fb.db, 'users', user.uid, 'groups', code), { name: g.name, joinedAt: serverTimestamp() }), 'join');
@@ -167,6 +177,7 @@ export async function leaveGroup(user, code) {
   await fb.m.rtSet(fb.m.rtRef(fb.rtdb, `mem/${code}/${user.uid}`), null);
   await deleteDoc(doc(fb.db, 'groups', code, 'members', user.uid));
   await deleteDoc(doc(fb.db, 'users', user.uid, 'groups', code));
+  await deleteDoc(doc(fb.db, 'groups', code, 'approved', user.uid)).catch(() => {});
 }
 
 // ---------- organizer: remove / block members (owner 2026-12-20) ----------
@@ -183,8 +194,51 @@ export async function removeMember(code, uid, name, block) {
   const b = writeBatch(fb.db);
   if (block) b.set(doc(fb.db, 'groups', code, 'bans', uid), { name: String(name || '').slice(0, 24), t: Date.now() });
   b.delete(doc(fb.db, 'groups', code, 'members', uid));
+  b.delete(doc(fb.db, 'groups', code, 'approved', uid));   // coming back needs a new approval (when it is on)
   await b.commit();
 }
+// ---------- entry by approval (owner 2026-12-20) ----------
+export async function setApproval(code, on) {
+  const { doc, updateDoc } = fb.m;
+  await fb.m.rtSet(fb.m.rtRef(fb.rtdb, `appr/${code}`), !!on);
+  await updateDoc(doc(fb.db, 'groups', code), { approval: !!on });
+}
+export function watchRequests(code, cb) {
+  const { collection, onSnapshot } = fb.m;
+  return onSnapshot(collection(fb.db, 'groups', code, 'requests'), s => cb(s.docs.map(d => ({ uid: d.id, ...d.data() }))), e => warn('requests', e));
+}
+/** Let in: approval mark (Firestore) + live access (RTDB), then the request goes away. */
+export async function approveRequest(code, uid) {
+  const { doc, setDoc, deleteDoc } = fb.m;
+  await fb.m.rtSet(fb.m.rtRef(fb.rtdb, `mem/${code}/${uid}`), true);   // first: the newcomer's phone re-writes it on entry
+  await setDoc(doc(fb.db, 'groups', code, 'approved', uid), { t: Date.now() });
+  await deleteDoc(doc(fb.db, 'groups', code, 'requests', uid));
+}
+export async function declineRequest(code, uid, name, block) {
+  const { doc, deleteDoc, setDoc } = fb.m;
+  if (block) {
+    await fb.m.rtSet(fb.m.rtRef(fb.rtdb, `ban/${code}/${uid}`), true);
+    await setDoc(doc(fb.db, 'groups', code, 'bans', uid), { name: String(name || '').slice(0, 24), t: Date.now() });
+  }
+  await deleteDoc(doc(fb.db, 'groups', code, 'requests', uid));
+}
+/** The waiting newcomer watches its request: 'approved' | 'declined' | 'banned' | 'waiting'. */
+export function watchMyRequest(code, uid, cb) {
+  const { doc, onSnapshot } = fb.m;
+  let req = true, appr = false, ban = false;
+  const emit = () => cb(ban ? 'banned' : appr ? 'approved' : req ? 'waiting' : 'declined');
+  const u = [
+    onSnapshot(doc(fb.db, 'groups', code, 'approved', uid), s => { appr = s.exists(); emit(); }, () => {}),
+    onSnapshot(doc(fb.db, 'groups', code, 'bans', uid), s => { ban = s.exists(); emit(); }, () => {}),
+    onSnapshot(doc(fb.db, 'groups', code, 'requests', uid), s => { if (s.metadata.fromCache) return; req = s.exists(); emit(); }, () => {}),
+  ];
+  return () => u.forEach(f => f());
+}
+export async function cancelRequest(code, uid) {
+  const { doc, deleteDoc } = fb.m;
+  try { await deleteDoc(doc(fb.db, 'groups', code, 'requests', uid)); } catch {}
+}
+
 export async function unblock(code, uid) {
   const { doc, deleteDoc } = fb.m;
   await deleteDoc(doc(fb.db, 'groups', code, 'bans', uid));

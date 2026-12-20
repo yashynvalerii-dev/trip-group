@@ -279,3 +279,6 @@ label.check > span { flex: 1; text-align: left; }
 #cm-photos { margin: 6px 0 2px; }
 .cm-input { align-items: flex-end; }
 #cmdot-tiers .cmdot-col { width: 44px; height: 30px; padding: 0; border: 1px solid #cfd8dc; border-radius: 6px; flex: none; }
+.inv-badge { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: #e53935; color: #fff; font-size: 12px; line-height: 18px; }
+#inv-requests { margin: 8px 0; text-align: left; }
+#inv-approval-row { margin: 8px 0; text-align: left; }

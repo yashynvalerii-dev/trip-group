@@ -23,7 +23,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.32.1';
+export const VERSION = '0.33.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -263,6 +263,7 @@ async function enterGroup(code, alreadyJoined = false) {
     const g = alreadyJoined ? await cloud.getGroup(code) : await cloud.joinGroup(user, code, await myProfile());
     dlog('enter', { step: g ? 'ok' : 'notFound', ms: Date.now() - t0, cache: !!g?._fromCache });
     if (!g) { await showHome(); $('#home-msg').textContent = t('groupNotFound'); return; }
+    if (g.pending) { showWaiting(g); return; }
     group = g;
     history.replaceState(null, '', `/?g=${code}`);
     openMap();
@@ -329,8 +330,10 @@ function openMap() {
     for (const uid of Object.keys(members)) subscribeTrack(uid);
     renderAll();
   }, e => { if (e?.code === 'permission-denied') removedFromGroup(gid); }));
-  if (group.organizerUid === user.uid) unsub.push(cloud.watchBans(group.id, list => { bans = list; renderBans(); }));
-  else { bans = []; renderBans(); }
+  if (group.organizerUid === user.uid) {
+    unsub.push(cloud.watchBans(group.id, list => { bans = list; renderBans(); }));
+    unsub.push(cloud.watchRequests(group.id, onRequests));
+  } else { bans = []; renderBans(); onRequests([]); }
   unsub.push(cloud.watchPoints(group.id, (list, pending) => {
     pendPoints = pending; renderStatus();
     points = Object.fromEntries(list.map(p => [p.id, p])); renderPoints(); pm.refresh();
@@ -495,6 +498,59 @@ function renderMembers(now, staleMs) {
     }
     ul.append(li);
   }
+}
+
+// ---------- entry by approval (owner 2026-12-20) ----------
+let waitUnsub = null, requests = [], seenReq = new Set();
+/** Newcomer: the group wants the organizer's yes — wait on a screen with Cancel. */
+function showWaiting(g) {
+  waitUnsub?.();
+  $('#wait-group').textContent = g.name || '';
+  show('scr-wait');
+  dlog('enter', { step: 'waitApproval' });
+  history.replaceState(null, '', `/?g=${g.id}`);
+  waitUnsub = cloud.watchMyRequest(g.id, user.uid, async st => {
+    if (st === 'waiting') return;
+    waitUnsub?.(); waitUnsub = null;
+    dlog('enter', { step: 'approval', st });
+    if (st === 'approved') { enterGroup(g.id); return; }
+    history.replaceState(null, '', '/'); await showHome();
+    $('#home-msg').textContent = t(st === 'banned' ? 'youBlocked' : 'reqDeclined');
+  });
+  $('#wait-cancel').onclick = async () => {
+    waitUnsub?.(); waitUnsub = null;
+    await cloud.cancelRequest(g.id, user.uid);
+    history.replaceState(null, '', '/'); showHome();
+  };
+}
+/** Organizer: requests in the invite window, a counter on the Invite button, a toast for each new one. */
+function onRequests(list) {
+  requests = list.sort((a, b) => a.t - b.t);
+  for (const r of requests) if (!seenReq.has(r.uid)) { seenReq.add(r.uid); toast(`${t('reqNew')}: ${r.name}`); }
+  const b = $('#inv-badge'); b.textContent = String(requests.length); b.classList.toggle('hidden', !requests.length);
+  renderRequests();
+}
+function renderRequests() {
+  const box = $('#inv-requests'); if (!box) return;
+  box.innerHTML = '';
+  const org = group?.organizerUid === user.uid;
+  box.classList.toggle('hidden', !org || !requests.length);
+  if (!org || !requests.length) return;
+  const ul = document.createElement('ul'); ul.className = 'list';
+  for (const r of requests) {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="grow"><strong>${esc(r.name)}</strong><br><span class="muted small">${esc(r.device || '')} · ${dateTime(r.t)}</span></span>`
+      + `<button class="btn small primary" data-a="ok">✅</button><button class="btn small" data-a="no">✖</button><button class="btn small" data-a="ban">🚫</button>`;
+    const act = async (fn, what) => {
+      li.querySelectorAll('button').forEach(x => { x.disabled = true; });
+      try { await fn(); dlog('request', { what }); } catch (e) { toast(errText(e)); li.querySelectorAll('button').forEach(x => { x.disabled = false; }); }
+    };
+    li.querySelector('[data-a="ok"]').onclick = () => act(() => cloud.approveRequest(group.id, r.uid), 'ok');
+    li.querySelector('[data-a="no"]').onclick = () => { if (confirm(t('reqDeclineAsk').replace('{n}', r.name))) act(() => cloud.declineRequest(group.id, r.uid, r.name, false), 'no'); };
+    li.querySelector('[data-a="ban"]').onclick = () => { if (confirm(t('memberBlockAsk').replace('{n}', r.name)) && confirm(t('memberSureAsk').replace('{n}', r.name))) act(() => cloud.declineRequest(group.id, r.uid, r.name, true), 'ban'); };
+    ul.append(li);
+  }
+  box.innerHTML = `<div class="muted small">${t('reqTitle')}</div>`; box.append(ul);
 }
 
 // ---------- organizer: remove a duplicate / block someone (owner 2026-12-20) ----------
@@ -1022,7 +1078,16 @@ function setupMap() {
       $('#qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2 });
     } catch { $('#qr').textContent = ''; }
     $('#btn-share').classList.toggle('hidden', !navigator.share);
+    const org = group.organizerUid === user.uid;
+    $('#inv-approval-row').classList.toggle('hidden', !org);
+    $('#chk-approval').checked = !!group.approval;
+    renderRequests();
     $('#dlg-invite').classList.remove('hidden');
+  };
+  $('#chk-approval').onchange = async e => {
+    const on = e.target.checked;
+    try { await cloud.setApproval(group.id, on); group.approval = on; dlog('approval', { on }); toast(t(on ? 'approvalOn' : 'approvalOff')); }
+    catch (err) { e.target.checked = !on; toast(errText(err)); }
   };
   $('#btn-copy').onclick = async () => {
     try { await navigator.clipboard.writeText(inviteLink()); toast(t('copied')); } catch { toast(inviteLink()); }
