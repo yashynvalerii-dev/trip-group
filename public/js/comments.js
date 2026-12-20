@@ -2,13 +2,14 @@
 // the author edits ("edited" mark); author or organizer deletes; unread dot remembered on this phone; no sound.
 export const MAX_PER_OBJECT = 200, MAX_LEN = 500;
 
+import { MAX_PHOTOS } from './photo.js';
+
 let c = null;
 let byKey = {};               // "col/oid" → [comment…] sorted by time
 let read = {};                // "col/oid" → time of the newest comment seen here
 let open = null;              // { col, oid, title } of the open dialog
 let editing = null;           // comment id being edited
-let draft = [];               // photos picked for the new comment: [{ full, thumb, w, h }] (≤ 3)
-export const MAX_PHOTOS = 3;
+let draft = [];               // photos picked for the new comment: [{ full, thumb, w, h }] (≤ MAX_PHOTOS)
 const $ = s => document.querySelector(s);
 const key = (col, oid) => `${col}/${oid}`;
 const rkey = () => `tg.cmRead.${c.group?.id || ''}`;

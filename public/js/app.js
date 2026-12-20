@@ -2,7 +2,7 @@ import { t, getLang, setLang, LANGS } from './i18n.js';
 import { distance, shouldSend, makeCode, isCode, trackSegments, isStale, ageMinutes, presence, fmtDuration, HEARTBEAT_MS, displayName, colorFor, deviceLabel } from './geo.js';
 import * as cloud from './cloud.js';
 import { createReporter, ringPush, ringSave, ringExport } from './diag.js';
-import { compressPhoto, compressAvatar, iconScale } from './photo.js';
+import { compressPhoto, compressAvatar, iconScale, MAX_PHOTOS } from './photo.js';
 import { parseCoordinateText } from './coords.js';
 import * as pm from './points-manager.js';
 import * as routes from './routes.js';
@@ -23,7 +23,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.33.0';
+export const VERSION = '0.33.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -736,11 +736,11 @@ function renderDraftPhotos() {
     d.querySelector('button').onclick = () => { draftPhotos.splice(i, 1); renderDraftPhotos(); };
     box.append(d);
   });
-  $('#btn-add-photo').disabled = keep.length + draftPhotos.length >= 3;
+  $('#btn-add-photo').disabled = keep.length + draftPhotos.length >= MAX_PHOTOS;
 }
 async function addDraftPhotos(files) {
   for (const f of [...files]) {
-    if ((pointDraft?.keep?.length || 0) + draftPhotos.length >= 3) break;
+    if ((pointDraft?.keep?.length || 0) + draftPhotos.length >= MAX_PHOTOS) break;
     try {
       const t0 = Date.now();
       const p = await compressPhoto(f);

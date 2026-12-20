@@ -1,6 +1,8 @@
 // Client-side photo compression (free mode: photos live in Firestore, max ~1 MiB per document).
 export const FULL_MAX_BYTES = 450000;   // must stay below the rules limit (500000)
 export const THUMB_MAX_CHARS = 20000;   // data URL length, rules limit 24000
+/** Photos per point and per comment (owner 2026-12-20: 10; was 3). Must match firestore.rules. */
+export const MAX_PHOTOS = 10;
 
 /** Fit (w,h) into a box of `max` px on the longer side. Pure — tested in check-photo.mjs. */
 export function fitSize(w, h, max) {

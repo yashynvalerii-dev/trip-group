@@ -1,3 +1,4 @@
+import { MAX_PHOTOS } from './photo.js';
 // Firebase layer: auth, groups/members (Firestore), positions/tracks (Realtime Database).
 // Config comes from Firebase Hosting (/__/firebase/init.json) — nothing secret in Git.
 const V = '10.14.1';
@@ -397,7 +398,7 @@ export async function addPoint(code, user, p, photos = []) {
   const b = writeBatch(fb.db);
   const pref = doc(collection(fb.db, 'groups', code, 'points'));
   const media = [];
-  for (const ph of photos.slice(0, 3)) {
+  for (const ph of photos.slice(0, MAX_PHOTOS)) {
     const mref = doc(collection(fb.db, 'groups', code, 'media'));
     b.set(mref, { pointId: pref.id, authorUid: user.uid, kind: 'photo', mime: 'image/jpeg', w: ph.w, h: ph.h,
       bytes: Bytes.fromUint8Array(ph.full), t: Date.now() });
@@ -435,10 +436,10 @@ export async function importPoints(code, user, authorName, emoji, items, onProgr
   const flush = async () => { if (ops) await b.commit(); b = writeBatch(fb.db); ops = 0; bytes = 0; };
   for (const it of items) {
     const size = (it.photos || []).reduce((a, p) => a + p.full.length + p.thumb.length, 0);
-    if (ops + 4 > 400 || bytes + size > 8_000_000) await flush();
+    if (ops + MAX_PHOTOS + 1 > 400 || bytes + size > 8_000_000) await flush();
     const pref = doc(collection(fb.db, 'groups', code, 'points'));
     const media = [];
-    for (const ph of (it.photos || []).slice(0, 3)) {
+    for (const ph of (it.photos || []).slice(0, MAX_PHOTOS)) {
       const mref = doc(collection(fb.db, 'groups', code, 'media'));
       b.set(mref, { pointId: pref.id, authorUid: user.uid, kind: 'photo', mime: 'image/jpeg', w: ph.w, h: ph.h,
         bytes: Bytes.fromUint8Array(ph.full), t: Date.now() });
@@ -583,7 +584,7 @@ export function addComment(code, user, col, oid, authorName, text, photos = []) 
   const b = writeBatch(fb.db);
   const cref = doc(collection(fb.db, 'groups', code, 'comments'));
   const media = [];
-  for (const ph of photos.slice(0, 3)) {
+  for (const ph of photos.slice(0, MAX_PHOTOS)) {
     const mref = doc(collection(fb.db, 'groups', code, 'media'));
     b.set(mref, { commentId: cref.id, authorUid: user.uid, kind: 'photo', mime: 'image/jpeg', w: ph.w, h: ph.h,
       bytes: Bytes.fromUint8Array(ph.full), t: Date.now() });

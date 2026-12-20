@@ -4,7 +4,7 @@ import { toKml, toGpx, parseKml, parseGpx, readKmz, makeZip, importFields, point
 import { MAX_FOLDERS, MAX_DEPTH, childrenOf, pathOf, subtreeOf, planImport } from './folders.js';
 import { pathLength, fitPoints } from './geo.js';
 import { fmtDist, fmtDur, stats } from './routes.js';
-import { compressPhoto } from './photo.js';
+import { compressPhoto, MAX_PHOTOS } from './photo.js';
 
 let c = null;                       // context from app.js
 const $ = s => document.querySelector(s);
@@ -350,7 +350,7 @@ async function doImport() {
     const folderOf = await createImportFolders([...src.map(it => it.path), ...lines.map(ln => ln.path)], msg);
     for (const [i, it] of src.entries()) {
       const photos = [];
-      if (importKmz) for (const s of it.images.slice(0, 3)) {
+      if (importKmz) for (const s of it.images.slice(0, MAX_PHOTOS)) {
         msg.textContent = `${c.t('working')} 📷 ${i + 1}/${src.length}`;
         try { const blob = await importKmz.file(s); if (blob) photos.push(await compressPhoto(blob)); } catch {}
       }
