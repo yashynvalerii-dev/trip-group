@@ -73,7 +73,7 @@ function visible() {
   const to = f.period === 'yesterday' ? day0 : Infinity;
   const me = c.myFix;
   let list = Object.values(c.points).filter(p =>
-    (!f.q || (p.name || '').toLowerCase().includes(f.q) || (p.text || '').toLowerCase().includes(f.q) || (p.authorName || '').toLowerCase().includes(f.q) || p.emoji === f.q)
+    (!f.q || (p.name || '').toLowerCase().includes(f.q) || (p.text || '').toLowerCase().includes(f.q) || (p.authorName || '').toLowerCase().includes(f.q) || p.emoji === f.q || inComments('points', p.id))
     && (!f.author || (f.author === 'me' ? p.authorUid === c.user.uid : p.authorUid === f.author))
     && (!f.emoji || p.emoji === f.emoji)
     && (!f.photos || p.media?.length)
@@ -91,7 +91,7 @@ function visibleRoutes() {
   const me = c.myFix;
   const dist = r => me ? Math.min(...r.pts.map(p => distance(me, p))) : Infinity;
   const list = c.routes.list().filter(r =>
-    (!f.q || (r.name || '').toLowerCase().includes(f.q) || (r.authorName || '').toLowerCase().includes(f.q))
+    (!f.q || (r.name || '').toLowerCase().includes(f.q) || (r.authorName || '').toLowerCase().includes(f.q) || inComments('routes', r.id))
     && (!f.author || (f.author === 'me' ? r.authorUid === c.user.uid : r.authorUid === f.author))
     && inCur(r) && r.t >= from && r.t < to);
   const cmp = { new: (a, b) => b.t - a.t, old: (a, b) => a.t - b.t, near: (a, b) => dist(a) - dist(b),
@@ -104,7 +104,7 @@ function visibleShapes() {
   const from = { all: 0, today: day0, yesterday: day0 - 86400000, week: day0 - 6 * 86400000 }[f.period] || 0;
   const to = f.period === 'yesterday' ? day0 : Infinity;
   const list = c.shapes.list().filter(s =>
-    (!f.q || (s.text || '').toLowerCase().includes(f.q) || (s.label?.text || '').toLowerCase().includes(f.q) || (s.authorName || '').toLowerCase().includes(f.q) || c.t('shape_' + s.kind).toLowerCase().includes(f.q))
+    (!f.q || (s.text || '').toLowerCase().includes(f.q) || (s.label?.text || '').toLowerCase().includes(f.q) || (s.authorName || '').toLowerCase().includes(f.q) || c.t('shape_' + s.kind).toLowerCase().includes(f.q) || inComments('shapes', s.id))
     && (!f.author || (f.author === 'me' ? s.authorUid === c.user.uid : s.authorUid === f.author))
     && inCur(s) && s.t >= from && s.t < to);
   const cmp = { old: (a, b) => a.t - b.t, author: (a, b) => a.authorName.localeCompare(b.authorName) || b.t - a.t }[f.sort] || ((a, b) => b.t - a.t);
@@ -358,6 +358,8 @@ async function doImport() {
 const fmap = () => Object.fromEntries(c.folders.list().map(f => [f.id, f]));
 const isOrg = () => !!c.isOrganizer?.();
 /** Objects shown in the current folder; a search looks through every folder. */
+/** The search also finds objects whose comments contain the text (owner 2026-12-20). */
+function inComments(col, id) { return c.comments.list(col, id).some(x => (x.text || '').toLowerCase().includes(f.q)); }
 function inCur(o) { return f.q ? true : c.folders.of(o) === cur; }
 function subtreeObjs(id) {
   const ids = subtreeOf(fmap(), id), inside = o => ids.has(c.folders.of(o));

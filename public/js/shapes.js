@@ -123,6 +123,11 @@ export function init(ctx) {
   c.map.pm.setGlobalOptions({ snappable: true, snapDistance: 20, allowSelfIntersection: true, layerGroup: group,
     markerStyle: { pmIgnore: false }, panes: { layerPane: 'tgShapes', vertexPane: 'markerPane', markerPane: 'markerPane' } });
   c.map.on('pm:create', onCreate);
+  // While drawing, existing markers (points, text, icons) must not catch the tap: Leaflet markers do not pass clicks on
+  // to the map, so when the new point snapped onto one, the click went to that marker and nothing was created.
+  // Snapping still works (it uses the cursor position); only the click passes through.
+  c.map.on('pm:drawstart', () => c.map.getContainer().classList.add('tg-drawing'));
+  c.map.on('pm:drawend', () => c.map.getContainer().classList.remove('tg-drawing'));
   c.map.on('pm:cut', onCut);
   c.map.on('popupopen', onPopup);
   bindBar(); bindLabelDialog();

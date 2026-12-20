@@ -261,3 +261,6 @@ label.check > span { flex: 1; text-align: left; }
 #dlg-od .card { text-align: left; } #dlg-od h2, #dlg-od .about { text-align: center; }
 .od-style { display: grid; grid-template-columns: auto 1fr 1fr 1fr; gap: 8px; align-items: center; }
 #od-color { width: 48px; height: 40px; padding: 2px; }
+/* drawing: taps go through existing markers to the map (Geoman's own vertices and cursor marker stay active) */
+.tg-drawing .leaflet-marker-icon:not(.marker-icon):not(.cursor-marker),
+.tg-drawing .leaflet-marker-icon:not(.marker-icon):not(.cursor-marker) * { pointer-events: none !important; }
