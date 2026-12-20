@@ -78,6 +78,7 @@ export function summarize(id, root, {events, problems, ok}) {
       enter: events.filter(e => e.type === 'enter').map(e => `${e.step}${Number.isFinite(e.ms) ? ':' + Math.round(e.ms / 100) / 10 + 's' : ''}${e.cache ? ':cache' : ''}${e.code ? ':' + e.code : ''}`).slice(0, 10),
       userReports: events.filter(e => e.type === 'userReport').map(e => new Date(e.t).toISOString().slice(0, 16)),
       // feature traces without personal data (counts and error texts of map-data services)
+      edits: events.filter(e => /^(shape|point)/.test(e.type)).map(e => ({ t: new Date(e.t).toISOString().slice(11, 19), type: e.type, ...Object.fromEntries(Object.entries(e).filter(([k]) => ['kind', 'mode', 'n', 'code', 'where', 'empty'].includes(k))) })).slice(0, 40),
       osm: events.filter(e => /^(osmData|osmObj|poi|overpass)/.test(e.type) && e.type !== 'osmObjTap').map(e => ({ type: e.type, ...Object.fromEntries(Object.entries(e).filter(([k]) => ['n', 'cells', 'msg', 'errs', 'on', 'near', 'cat', 'src', 'err', 'meta'].includes(k))) })).slice(0, 20),
     },
   };
