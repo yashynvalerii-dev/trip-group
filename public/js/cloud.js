@@ -485,25 +485,45 @@ export function watchComments(code, cb) {
   const { collection, onSnapshot } = fb.m;
   return onSnapshot(collection(fb.db, 'groups', code, 'comments'), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => warn('comments', e));
 }
-export function addComment(code, user, col, oid, authorName, text) {
-  const { collection, doc, setDoc, fsServerTimestamp } = fb.m;
-  return queued(setDoc(doc(collection(fb.db, 'groups', code, 'comments')), {
-    col, oid, authorUid: user.uid, authorName: authorName.slice(0, 24), text: text.slice(0, 500), t: Date.now(), createdAt: fsServerTimestamp() }), 'commentAdd');
+/** Comment + its photos (≤ 3, same compression as point photos) in one atomic batch. */
+export function addComment(code, user, col, oid, authorName, text, photos = []) {
+  const { collection, doc, writeBatch, Bytes, fsServerTimestamp } = fb.m;
+  const b = writeBatch(fb.db);
+  const cref = doc(collection(fb.db, 'groups', code, 'comments'));
+  const media = [];
+  for (const ph of photos.slice(0, 3)) {
+    const mref = doc(collection(fb.db, 'groups', code, 'media'));
+    b.set(mref, { commentId: cref.id, authorUid: user.uid, kind: 'photo', mime: 'image/jpeg', w: ph.w, h: ph.h,
+      bytes: Bytes.fromUint8Array(ph.full), t: Date.now() });
+    media.push({ id: mref.id, kind: 'photo', w: ph.w, h: ph.h, thumb: ph.thumb });
+  }
+  b.set(cref, { col, oid, authorUid: user.uid, authorName: authorName.slice(0, 24), text: text.slice(0, 500), t: Date.now(),
+    createdAt: fsServerTimestamp(), ...(media.length ? { media } : {}) });
+  return queued(b.commit(), 'commentAdd');
 }
 export function editComment(code, id, text) {
   const { doc, updateDoc, fsServerTimestamp } = fb.m;
   return queued(updateDoc(doc(fb.db, 'groups', code, 'comments', id), { text: text.slice(0, 500), edited: true, editedAt: fsServerTimestamp() }), 'commentEdit');
 }
-export function deleteComment(code, id) {
-  const { doc, deleteDoc } = fb.m;
-  return queued(deleteDoc(doc(fb.db, 'groups', code, 'comments', id)), 'commentDel');
+/** Comment and its photos go together (author or organizer). */
+export function deleteComment(code, id, media = []) {
+  const { doc, writeBatch } = fb.m;
+  const b = writeBatch(fb.db);
+  b.delete(doc(fb.db, 'groups', code, 'comments', id));
+  for (const m of media) b.delete(doc(fb.db, 'groups', code, 'media', m.id));
+  return queued(b.commit(), 'commentDel');
 }
 /** After an object is deleted its comments go too (rules allow it once the object is gone). Best effort. */
 export async function dropComments(code, col, oid) {
   try {
     const { collection, getDocs, fsQuery, fsWhere, doc, deleteDoc } = fb.m;
     const s = await getDocs(fsQuery(collection(fb.db, 'groups', code, 'comments'), fsWhere('oid', '==', oid)));
-    for (const d of s.docs) if (d.data().col === col) await queued(deleteDoc(doc(fb.db, 'groups', code, 'comments', d.id)), 'commentDel');
+    for (const d of s.docs) {
+      if (d.data().col !== col) continue;
+      await queued(deleteDoc(doc(fb.db, 'groups', code, 'comments', d.id)), 'commentDel');
+      // photos after the comment: once it is gone, rules let any member clean them up
+      for (const m of d.data().media || []) await queued(deleteDoc(doc(fb.db, 'groups', code, 'media', m.id)), 'commentDel').catch(() => {});
+    }
   } catch (e) { warn('commentsDrop', e); }
 }
 

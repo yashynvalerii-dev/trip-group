@@ -23,7 +23,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.31.6';
+export const VERSION = '0.31.7';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -904,6 +904,7 @@ function setupMap() {
   comments.init({ get user() { return user; }, get group() { return group; }, t, esc, toast, errText, dlog, cloud, dateTime,
     isOrganizer: () => group?.organizerUid === user.uid,
     myName: () => members[user.uid]?.name || displayName({ email: user.email, nick: localStorage.getItem('tg.nick') || '' }),
+    compressPhoto, showPhoto,
     onRead: () => { renderPoints(); pm.refresh(); } });
   pm.init({
     get points() { return points; }, get user() { return user; }, get group() { return group; }, get myFix() { return myFix?.acc <= settings.maxAccM ? myFix : null; },

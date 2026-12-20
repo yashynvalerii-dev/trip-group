@@ -7,6 +7,8 @@ let byKey = {};               // "col/oid" → [comment…] sorted by time
 let read = {};                // "col/oid" → time of the newest comment seen here
 let open = null;              // { col, oid, title } of the open dialog
 let editing = null;           // comment id being edited
+let draft = [];               // photos picked for the new comment: [{ full, thumb, w, h }] (≤ 3)
+export const MAX_PHOTOS = 3;
 const $ = s => document.querySelector(s);
 const key = (col, oid) => `${col}/${oid}`;
 const rkey = () => `tg.cmRead.${c.group?.id || ''}`;
@@ -16,6 +18,20 @@ export function init(ctx) {
   $('#cm-send').onclick = send;
   $('#cm-text').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(); };
   $('#cm-cancel-edit').onclick = () => { editing = null; $('#cm-text').value = ''; paintInput(); };
+  $('#cm-add-photo').onclick = () => $('#cm-photo').click();
+  $('#cm-photo').onchange = async e => { await addPhotos(e.target.files); e.target.value = ''; };
+}
+/** Same compression and limits as point photos. */
+async function addPhotos(files) {
+  for (const f of [...files]) {
+    if (draft.length >= MAX_PHOTOS) break;
+    try {
+      const t0 = Date.now(), p = await c.compressPhoto(f);
+      draft.push(p);
+      c.dlog('photo', { inKb: Math.round(f.size / 1024), outKb: Math.round(p.full.length / 1024), w: p.w, h: p.h, ms: Date.now() - t0, where: 'comment' });
+    } catch (e) { $('#cm-msg').textContent = c.t('photoError'); c.dlog('photoErr', { msg: String(e?.message || e).slice(0, 200), where: 'comment' }); }
+  }
+  paintInput();
 }
 export function setGroup() { byKey = {}; try { read = JSON.parse(localStorage.getItem(rkey()) || '{}'); } catch { read = {}; } }
 /** Pure grouping (tested in check-comments.mjs). */
@@ -57,7 +73,7 @@ export function exportText(col, oid) {
 export function openFor(col, oid, title) {
   open = { col, oid, title }; editing = null;
   $('#cm-title').textContent = `💬 ${title || ''}`;
-  $('#cm-text').value = ''; $('#cm-msg').textContent = '';
+  $('#cm-text').value = ''; $('#cm-msg').textContent = ''; draft = [];
   renderList(); paintInput();
   $('#dlg-cm').classList.remove('hidden');
   c.dlog('commentsOpen', { col, n: count(col, oid) });
@@ -65,6 +81,16 @@ export function openFor(col, oid, title) {
 function paintInput() {
   $('#cm-cancel-edit').classList.toggle('hidden', !editing);
   $('#cm-send').textContent = editing ? '✓' : '➤';
+  // photos are added with a new comment only; editing changes the text
+  $('#cm-add-photo').classList.toggle('hidden', !!editing);
+  $('#cm-add-photo').disabled = draft.length >= MAX_PHOTOS;
+  const box = $('#cm-photos'); box.innerHTML = ''; box.classList.toggle('hidden', !!editing || !draft.length);
+  draft.forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'th';
+    d.innerHTML = `<img src="${p.thumb}" alt=""><button>✕</button>`;
+    d.querySelector('button').onclick = () => { draft.splice(i, 1); paintInput(); };
+    box.append(d);
+  });
 }
 function renderList() {
   const { col, oid } = open, t = c.t, esc = c.esc, me = c.user.uid, org = c.isOrganizer();
@@ -74,13 +100,15 @@ function renderList() {
   for (const x of l) {
     const li = document.createElement('li'); li.className = 'cm-item' + (x.authorUid === me ? ' mine' : '');
     li.innerHTML = `<div class="small muted"><b>${esc(x.authorName)}</b> · ${c.dateTime(x.t)}${x.edited ? ` · ${t('cmEdited')}` : ''}</div>`
-      + `<div class="cm-txt">${esc(x.text)}</div>`
+      + (x.text ? `<div class="cm-txt">${esc(x.text)}</div>` : '')
+      + (x.media?.length ? `<div class="thumbs cm-thumbs">${x.media.map(m => `<img src="${esc(m.thumb || '')}" data-photo="${esc(m.id)}" alt="">`).join('')}</div>` : '')
       + `<div class="cm-acts">${x.authorUid === me ? `<button class="btn small" data-a="edit">✏️</button>` : ''}`
       + (x.authorUid === me || org ? `<button class="btn small" data-a="del">🗑</button>` : '') + `</div>`;
+    li.querySelectorAll('[data-photo]').forEach(img => { img.onclick = () => c.showPhoto(img.dataset.photo, img.src); });
     li.querySelector('[data-a="edit"]')?.addEventListener('click', () => { editing = x.id; $('#cm-text').value = x.text; paintInput(); $('#cm-text').focus(); });
     li.querySelector('[data-a="del"]')?.addEventListener('click', async () => {
       if (!confirm(t('cmDelAsk'))) return;
-      try { await c.cloud.deleteComment(c.group.id, x.id); c.dlog('commentDel', { own: x.authorUid === me }); } catch (e) { c.toast(c.errText(e)); }
+      try { await c.cloud.deleteComment(c.group.id, x.id, x.media || []); c.dlog('commentDel', { own: x.authorUid === me }); } catch (e) { c.toast(c.errText(e)); }
     });
     ul.append(li);
   }
@@ -90,13 +118,13 @@ function renderList() {
 async function send() {
   if (!open) return;
   const text = $('#cm-text').value.trim().slice(0, MAX_LEN);
-  if (!text) return;
+  if (!text && (editing || !draft.length)) return;
   if (!editing && count(open.col, open.oid) >= MAX_PER_OBJECT) { $('#cm-msg').textContent = c.t('cmLimit'); return; }
   const btn = $('#cm-send'); btn.disabled = true;
   try {
     if (editing) { await c.cloud.editComment(c.group.id, editing, text); c.dlog('commentEdit'); }
-    else { await c.cloud.addComment(c.group.id, c.user, open.col, open.oid, c.myName(), text); c.dlog('commentAdd', { col: open.col, len: text.length }); }
-    editing = null; $('#cm-text').value = ''; $('#cm-msg').textContent = ''; paintInput();
+    else { await c.cloud.addComment(c.group.id, c.user, open.col, open.oid, c.myName(), text, draft); c.dlog('commentAdd', { col: open.col, len: text.length, photos: draft.length }); }
+    editing = null; draft = []; $('#cm-text').value = ''; $('#cm-msg').textContent = ''; paintInput();
   } catch (e) { $('#cm-msg').textContent = c.errText(e); }
   btn.disabled = false;
 }

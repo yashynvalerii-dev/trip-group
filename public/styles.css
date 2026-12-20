@@ -275,3 +275,6 @@ label.check > span { flex: 1; text-align: left; }
   box-shadow: 0 0 0 0 #e5393599; animation: cm-pulse 1.6s ease-out infinite; }
 @keyframes cm-pulse { 0% { box-shadow: 0 0 0 0 #e53935aa; } 100% { box-shadow: 0 0 0 10px #e5393500; } }
 @media (prefers-reduced-motion: reduce) { .cm-dot { animation: none; } }
+.cm-thumbs { margin-top: 4px; }
+#cm-photos { margin: 6px 0 2px; }
+.cm-input { align-items: flex-end; }
