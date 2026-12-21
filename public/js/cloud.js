@@ -123,6 +123,9 @@ async function getFast(ref, ms = 6000) {
   const timeout = new Promise(r => setTimeout(() => r('slow'), ms));
   const first = await Promise.race([server.then(s => ({ s }), e => ({ e })), timeout]);
   if (first !== 'slow' && !first.e) return { s: first.s, cache: !!first.s.metadata?.fromCache };
+  // The server said "no access" (e.g. this phone was removed from the group): the cached copy is out of date, never
+  // fall back to it. Otherwise a removed member's own cached record says "still a member" and joining is skipped.
+  if (first !== 'slow' && first.e?.code === 'permission-denied') throw first.e;
   try { const s = await getDocFromCache(ref); diagSink('cacheRead', { name: refName(ref), why: first === 'slow' ? 'slow' : first.e?.code || 'err' }); return { s, cache: true }; }
   catch { if (first !== 'slow' && first.e) throw first.e; const s = await server; return { s, cache: !!s.metadata?.fromCache }; }
 }
