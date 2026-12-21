@@ -25,7 +25,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.36.3';
+export const VERSION = '0.36.4';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -1112,11 +1112,10 @@ function setupMap() {
   $('#btn-lock').title = t('lockOn');
   // ask first with a short explanation (owner 2026-12-21); auto-lock does not ask
   $('#btn-lock').onclick = () => { if (confirm(t('lockAsk').replace('{s}', String(lockScr.normCfg(settings.lock).hold / 1000)))) lockScr.lock(); };
-  // iPhone: the compass needs one tap to be allowed (Safari rule)
+  // Compass always on (owner 2026-12-21, no button): where the browser wants a user gesture for it (Safari and some
+  // Chrome versions), the first touch anywhere asks once — the same way Quest Game does it.
   heading.init(onHeading);
-  const bc = $('#btn-compass');
-  bc.classList.toggle('hidden', !heading.needsPermission()); bc.title = t('compassOn');
-  bc.onclick = async () => { const ok = await heading.enable(); dlog('compass', { ok }); if (ok) bc.classList.add('hidden'); else toast(t('compassDenied')); };
+  if (heading.needsPermission()) document.addEventListener('pointerdown', async () => { dlog('compass', { ok: await heading.enable() }); }, { once: true, capture: true });
   $('#btn-invite').onclick = () => {
     const link = inviteLink();
     $('#inv-code').textContent = group.id; $('#inv-link').textContent = link;

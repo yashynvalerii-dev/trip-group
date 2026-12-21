@@ -58,7 +58,7 @@ export async function enable() {
   }
   listen(); return true;
 }
-export function init(cb) { onChange = cb; if (!needsPermission()) listen(); }
+export function init(cb) { onChange = cb; listen(); }   // where permission is needed, events start after enable()
 
 // ---- look (owner 2026-12-20: "as in Quest Game, with settings"): taken from Quest Game player/map.js meIcon() ----
 export const DIRS = ['nose', 'beam', 'line'];
