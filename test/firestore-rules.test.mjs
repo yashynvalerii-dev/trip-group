@@ -175,6 +175,12 @@ await assertSucceeds(getDoc(doc(a7, 'groups', G, 'approved', 'U7')));
 await assertSucceeds(setDoc(doc(a7, 'groups', G, 'members', 'U7'), { name: 'Новый', provider: 'anon' }));
 await assertSucceeds(deleteDoc(doc(a2, 'groups', G, 'requests', 'U7')));
 await assertSucceeds(updateDoc(doc(a2, 'groups', G), { approval: false }));
+// video links (owner 2026-12-22): up to 5 in a point and in a comment; a comment may be links only
+const lk = n => Array.from({ length: n }, (_, i) => 'https://drive.google.com/file/d/ID' + i + '/view');
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'points', 'PL1'), pt('U3', { links: lk(5) })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'points', 'PL2'), pt('U3', { links: lk(6) })));
+await assertSucceeds(setDoc(doc(a3, 'groups', G, 'comments', 'CL1'), cm('U3', { text: '', links: lk(1) })));
+await assertFails(setDoc(doc(a3, 'groups', G, 'comments', 'CL2'), cm('U3', { links: lk(6) })));
 // comment photos (owner 2026-12-20): up to 3, photo-only comment allowed, media linked by commentId
 const cph = (uid, cid, o = {}) => ({ commentId: cid, authorUid: uid, kind: 'photo', mime: 'image/jpeg', w: 10, h: 10, bytes: Bytes.fromUint8Array(new Uint8Array(100)), t: 1, ...o });
 const thumbs = n => Array.from({ length: n }, (_, i) => ({ id: 'CM' + i, kind: 'photo', w: 10, h: 10, thumb: 'data:' }));

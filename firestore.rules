@@ -100,18 +100,19 @@ service cloud.firestore {
             && d.lng is number && d.lng >= -180 && d.lng <= 180
             && d.t is int
             && (!('media' in d) || (d.media is list && d.media.size() <= 10))
+            && (!('links' in d) || (d.links is list && d.links.size() <= 5))   // video links (owner 2026-12-22)
             && okFolder(d);
         }
         function canManage() {
           return resource.data.authorUid == request.auth.uid || groupData(gid).organizerUid == request.auth.uid;
         }
         allow create: if signedIn() && isMember(gid)
-          && request.resource.data.keys().hasOnly(['authorUid', 'authorName', 'emoji', 'name', 'text', 'lat', 'lng', 't', 'createdAt', 'media', 'folder'])
+          && request.resource.data.keys().hasOnly(['authorUid', 'authorName', 'emoji', 'name', 'text', 'lat', 'lng', 't', 'createdAt', 'media', 'folder', 'links'])
           && request.resource.data.authorUid == request.auth.uid
           && validPoint(request.resource.data);
         // Author or organizer edit emoji, name, text, position and photos; author and time stay.
         allow update: if signedIn() && isMember(gid) && canManage()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['emoji', 'name', 'text', 'lat', 'lng', 'media', 'folder', 'editedAt', 'editedBy'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['emoji', 'name', 'text', 'lat', 'lng', 'media', 'folder', 'links', 'editedAt', 'editedBy'])
           && request.resource.data.editedBy == request.auth.uid
           && validPoint(request.resource.data);
         allow delete: if signedIn() && canManage();
@@ -172,7 +173,8 @@ service cloud.firestore {
       match /comments/{cid} {
         allow read: if signedIn() && isMember(gid);
         allow create: if signedIn() && isMember(gid)
-          && request.resource.data.keys().hasOnly(['col', 'oid', 'authorUid', 'authorName', 'text', 't', 'createdAt', 'media'])
+          && request.resource.data.keys().hasOnly(['col', 'oid', 'authorUid', 'authorName', 'text', 't', 'createdAt', 'media', 'links'])
+          && (!('links' in request.resource.data) || (request.resource.data.links is list && request.resource.data.links.size() <= 5))
           && request.resource.data.authorUid == request.auth.uid
           && request.resource.data.col in ['points', 'routes', 'shapes']
           && request.resource.data.oid is string && request.resource.data.oid.size() > 0 && request.resource.data.oid.size() <= 40
@@ -180,7 +182,8 @@ service cloud.firestore {
           && (!('media' in request.resource.data) || (request.resource.data.media is list && request.resource.data.media.size() <= 10))
           // text may be empty only when the comment carries photos
           && request.resource.data.text is string && request.resource.data.text.size() <= 500
-          && (request.resource.data.text.size() > 0 || request.resource.data.get('media', []).size() > 0)
+          && (request.resource.data.text.size() > 0 || request.resource.data.get('media', []).size() > 0
+              || request.resource.data.get('links', []).size() > 0)
           && request.resource.data.t is int;
         allow update: if signedIn() && isMember(gid) && resource.data.authorUid == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited', 'editedAt'])
