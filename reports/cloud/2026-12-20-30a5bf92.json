@@ -1,0 +1,84 @@
+{
+  "id": "30a5bf92",
+  "date": "2026-12-20",
+  "build": "0.34.1",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": true,
+  "minutes": 1,
+  "events": 79,
+  "gps": {
+    "fixes": 40,
+    "sent": 3,
+    "accMedian": 6,
+    "accP90": 11,
+    "accMax": 1000,
+    "dtMedianMs": 997,
+    "dtMaxMs": 4457,
+    "gapsOver60s": 0,
+    "movedKm": 0.04
+  },
+  "hidden": 0,
+  "offline": 0,
+  "membersMax": 8,
+  "stop": "close",
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 15,
+    "wake": 2,
+    "snap": 17,
+    "members": 2,
+    "fix": 40,
+    "memberRemove": 1,
+    "stop": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "members",
+      "bans",
+      "requests",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 1
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "members",
+        "afterS": 45
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 0,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [],
+    "osm": []
+  }
+}

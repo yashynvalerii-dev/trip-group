@@ -1,0 +1,53 @@
+{
+  "id": "ddd20491",
+  "date": "2026-12-20",
+  "build": "0.31.9",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "iOS · Safari",
+  "provider": "anon",
+  "organizer": false,
+  "standalone": false,
+  "minutes": 5.3,
+  "events": 338,
+  "gps": {
+    "fixes": 300,
+    "sent": 16,
+    "accMedian": 4,
+    "accP90": 11,
+    "accMax": 4172,
+    "dtMedianMs": 996,
+    "dtMaxMs": 56278,
+    "gapsOver60s": 0,
+    "movedKm": 0.17
+  },
+  "hidden": 3,
+  "offline": 1,
+  "membersMax": 8,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 4,
+    "snap": 11,
+    "members": 1,
+    "fix": 300,
+    "vis": 6,
+    "conn": 2
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [],
+    "backFromCache": [],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 0,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [],
+    "osm": []
+  }
+}

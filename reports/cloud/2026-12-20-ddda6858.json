@@ -1,0 +1,95 @@
+{
+  "id": "ddda6858",
+  "date": "2026-12-20",
+  "build": "0.34.0",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": "iOS · Safari",
+  "provider": "anon",
+  "organizer": false,
+  "standalone": false,
+  "minutes": 10.5,
+  "events": 284,
+  "gps": {
+    "fixes": 238,
+    "sent": 5,
+    "accMedian": 8,
+    "accP90": 15,
+    "accMax": 25,
+    "dtMedianMs": 1000,
+    "dtMaxMs": 391803,
+    "gapsOver60s": 1,
+    "movedKm": 0.04
+  },
+  "hidden": 1,
+  "offline": 1,
+  "membersMax": 8,
+  "stop": "close",
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 2,
+    "snap": 20,
+    "members": 1,
+    "fix": 238,
+    "commentsOpen": 4,
+    "vis": 2,
+    "conn": 2,
+    "stop": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "members",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 0,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [],
+    "osm": []
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "id": "e8718e0d",
+  "date": "2026-12-20",
+  "build": "0.31.7",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "iOS · Safari",
+  "provider": "anon",
+  "organizer": false,
+  "standalone": false,
+  "minutes": 9,
+  "events": 131,
+  "gps": {
+    "fixes": 88,
+    "sent": 2,
+    "accMedian": 10,
+    "accP90": 14,
+    "accMax": 38,
+    "dtMedianMs": 498,
+    "dtMaxMs": 500238,
+    "gapsOver60s": 1,
+    "movedKm": 0.06
+  },
+  "hidden": 2,
+  "offline": 1,
+  "membersMax": 8,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 5,
+    "snap": 17,
+    "members": 1,
+    "fix": 88,
+    "vis": 4,
+    "conn": 2
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 0,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [],
+    "osm": []
+  }
+}

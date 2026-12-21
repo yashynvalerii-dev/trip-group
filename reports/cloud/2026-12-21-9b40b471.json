@@ -1,0 +1,93 @@
+{
+  "id": "9b40b471",
+  "date": "2026-12-21",
+  "build": "0.35.0",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": "iOS · Safari",
+  "provider": "anon",
+  "organizer": false,
+  "standalone": false,
+  "minutes": 0,
+  "events": 50,
+  "gps": {
+    "fixes": 2,
+    "sent": 1,
+    "accMedian": 17,
+    "accP90": 17,
+    "accMax": 626,
+    "dtMedianMs": 2,
+    "dtMaxMs": 2,
+    "gapsOver60s": 0,
+    "movedKm": 0
+  },
+  "hidden": 0,
+  "offline": 0,
+  "membersMax": 8,
+  "stop": "close",
+  "errors": {
+    "listenErr::permission-denied": 9,
+    "cloudErr:mapsHidden:permission-denied": 1,
+    "cloudErr:points:permission-denied": 1,
+    "cloudErr:folders:permission-denied": 1,
+    "cloudErr:members:permission-denied": 1,
+    "cloudErr:alerts:permission-denied": 1,
+    "cloudErr:comments:permission-denied": 1,
+    "cloudErr:areas:permission-denied": 1,
+    "cloudErr:shapes:permission-denied": 1,
+    "cloudErr:routes:permission-denied": 1
+  },
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 1,
+    "fix": 2,
+    "snap": 12,
+    "members": 1,
+    "listenErr": 9,
+    "cloudErr": 9,
+    "removed": 1,
+    "stop": 1
+  },
+  "link": {
+    "listenErrs": [
+      "mapsHidden:permission-denied",
+      "points:permission-denied",
+      "folders:permission-denied",
+      "members:permission-denied",
+      "alerts:permission-denied",
+      "comments:permission-denied",
+      "areas:permission-denied",
+      "shapes:permission-denied",
+      "routes:permission-denied"
+    ],
+    "cacheOnly": [
+      "members",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "mapsUsage",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 0,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [],
+    "osm": []
+  }
+}

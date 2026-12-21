@@ -1,0 +1,119 @@
+{
+  "id": "0745a9d9",
+  "date": "2026-12-20",
+  "build": "0.31.3",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": true,
+  "minutes": 11,
+  "events": 648,
+  "gps": {
+    "fixes": 594,
+    "sent": 11,
+    "accMedian": 3,
+    "accP90": 3,
+    "accMax": 7,
+    "dtMedianMs": 769,
+    "dtMaxMs": 212413,
+    "gapsOver60s": 1,
+    "movedKm": 0.13
+  },
+  "hidden": 2,
+  "offline": 2,
+  "membersMax": 8,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 5,
+    "snap": 21,
+    "members": 1,
+    "fix": 594,
+    "shapeDel": 1,
+    "shapeDraw": 1,
+    "shapeAdd": 1,
+    "commentsOpen": 1,
+    "commentAdd": 1,
+    "vis": 4,
+    "conn": 4
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "members",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "comments",
+        "afterS": 112
+      },
+      {
+        "name": "points",
+        "afterS": 191
+      },
+      {
+        "name": "shapes",
+        "afterS": 191
+      },
+      {
+        "name": "routes",
+        "afterS": 191
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 205,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [
+      {
+        "t": "13:36:48",
+        "type": "shapeDel",
+        "kind": "text"
+      },
+      {
+        "t": "13:37:53",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:38:01",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      }
+    ],
+    "osm": []
+  }
+}

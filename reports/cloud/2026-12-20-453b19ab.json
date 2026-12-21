@@ -2,44 +2,47 @@
   "id": "453b19ab",
   "date": "2026-12-20",
   "build": "0.31.2",
-  "status": "OPEN",
+  "status": "COMPLETE",
   "ok": true,
   "problems": [],
   "device": "S200 Ultra · Android · Chrome",
   "provider": "google",
   "organizer": true,
   "standalone": true,
-  "minutes": 3.3,
-  "events": 231,
+  "minutes": 16.1,
+  "events": 650,
   "gps": {
-    "fixes": 193,
-    "sent": 25,
-    "accMedian": 2,
-    "accP90": 2,
-    "accMax": 5,
-    "dtMedianMs": 999,
-    "dtMaxMs": 8730,
-    "gapsOver60s": 0,
-    "movedKm": 2.26
+    "fixes": 580,
+    "sent": 47,
+    "accMedian": 3,
+    "accP90": 3,
+    "accMax": 6,
+    "dtMedianMs": 993,
+    "dtMaxMs": 304435,
+    "gapsOver60s": 2,
+    "movedKm": 3.14
   },
-  "hidden": 1,
-  "offline": 0,
+  "hidden": 2,
+  "offline": 2,
   "membersMax": 8,
-  "stop": null,
+  "stop": "close",
   "errors": {},
   "types": {
     "start": 1,
     "listen": 13,
-    "wake": 2,
-    "snap": 14,
+    "wake": 6,
+    "snap": 33,
     "members": 1,
-    "fix": 193,
+    "fix": 580,
     "shapeDel": 1,
     "shapeDraw": 2,
     "shapeAdd": 1,
     "ack": 1,
     "shapeEdit": 1,
-    "vis": 1
+    "vis": 4,
+    "conn": 4,
+    "drawStart": 1,
+    "stop": 1
   },
   "link": {
     "listenErrs": [],
@@ -53,6 +56,15 @@
       "alerts",
       "comments",
       "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
       "shapes",
       "routes"
     ],
@@ -68,11 +80,51 @@
       {
         "name": "routes",
         "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 247
+      },
+      {
+        "name": "mapsUsage",
+        "afterS": 503
+      },
+      {
+        "name": "shapes",
+        "afterS": 247
+      },
+      {
+        "name": "routes",
+        "afterS": 247
+      },
+      {
+        "name": "points",
+        "afterS": 135
+      },
+      {
+        "name": "shapes",
+        "afterS": 135
+      },
+      {
+        "name": "routes",
+        "afterS": 135
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
       }
     ],
     "slowAcks": 1,
     "ackMaxS": 4,
-    "offMaxS": 0,
+    "offMaxS": 299,
     "cacheReads": [],
     "enter": [],
     "userReports": [],

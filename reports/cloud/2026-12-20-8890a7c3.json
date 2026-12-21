@@ -1,0 +1,278 @@
+{
+  "id": "8890a7c3",
+  "date": "2026-12-20",
+  "build": "0.31.9",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": true,
+  "minutes": 57.7,
+  "events": 981,
+  "gps": {
+    "fixes": 744,
+    "sent": 30,
+    "accMedian": 3,
+    "accP90": 3,
+    "accMax": 75,
+    "dtMedianMs": 959,
+    "dtMaxMs": 486663,
+    "gapsOver60s": 11,
+    "movedKm": 1.24
+  },
+  "hidden": 21,
+  "offline": 22,
+  "membersMax": 9,
+  "stop": "close",
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 44,
+    "snap": 58,
+    "members": 2,
+    "fix": 744,
+    "vis": 42,
+    "conn": 44,
+    "coordsCopy": 1,
+    "commentsOpen": 6,
+    "commentAdd": 7,
+    "ack": 3,
+    "shapeDraw": 5,
+    "shapeAdd": 5,
+    "shapeLabel": 5,
+    "stop": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "members",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 1
+      },
+      {
+        "name": "shapes",
+        "afterS": 1
+      },
+      {
+        "name": "routes",
+        "afterS": 1
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "comments",
+        "afterS": 200
+      },
+      {
+        "name": "members",
+        "afterS": 608
+      },
+      {
+        "name": "points",
+        "afterS": 1
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 1
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 439
+      },
+      {
+        "name": "shapes",
+        "afterS": 439
+      },
+      {
+        "name": "routes",
+        "afterS": 439
+      },
+      {
+        "name": "points",
+        "afterS": 383
+      },
+      {
+        "name": "shapes",
+        "afterS": 383
+      },
+      {
+        "name": "routes",
+        "afterS": 383
+      },
+      {
+        "name": "points",
+        "afterS": 8
+      },
+      {
+        "name": "shapes",
+        "afterS": 8
+      },
+      {
+        "name": "routes",
+        "afterS": 8
+      }
+    ],
+    "slowAcks": 3,
+    "ackMaxS": 324,
+    "offMaxS": 479,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [
+      {
+        "t": "15:26:35",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "15:26:48",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "15:26:57",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "15:27:06",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "15:27:11",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "15:27:18",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "15:27:26",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "15:27:33",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "15:27:44",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "15:27:49",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "15:28:13",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "15:28:19",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "15:28:24",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "15:28:30",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "15:28:35",
+        "type": "shapeLabel",
+        "kind": "text"
+      }
+    ],
+    "osm": []
+  }
+}
