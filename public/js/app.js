@@ -24,13 +24,13 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.35.2';
+export const VERSION = '0.35.3';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 // ---------- settings (per device) ----------
 const settings = (() => {
-  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true, recAlt: false, scale: 30, prof: { ava: '', emoji: '', tag: '' }, nose: { dir: 'nose', colour: 'member', size: 'normal' }, layer: 'osm', customLayers: [], overlays: [] };
+  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true, recAlt: false, scale: 30, prof: { ava: '', emoji: '', tag: '' }, cmBadgeOp: 50, nose: { dir: 'nose', colour: 'member', size: 'normal' }, layer: 'osm', customLayers: [], overlays: [] };
   try { return { ...d, ...JSON.parse(localStorage.getItem('tg.settings') || '{}') }; } catch { return d; }
 })();
 function saveSettings() { try { localStorage.setItem('tg.settings', JSON.stringify(settings)); } catch {} }
@@ -1179,6 +1179,13 @@ function setupMap() {
     const el = $(id); el.value = heading.normLook(settings.nose)[key];
     el.onchange = () => { settings.nose = { ...heading.normLook(settings.nose), [key]: el.value }; saveSettings(); renderAll(); };
   }
+  // 💬 badge opacity (owner 2026-12-21): 0…100 %, default 50
+  const cb = $('#rng-cmbdg');
+  const applyCb = () => { const v = Number.isFinite(settings.cmBadgeOp) ? Math.min(100, Math.max(0, settings.cmBadgeOp)) : 50;
+    cb.value = v; $('#cmbdg-val').textContent = v + ' %'; document.documentElement.style.setProperty('--cm-bdg-op', String(v / 100)); };
+  applyCb();
+  cb.oninput = () => { settings.cmBadgeOp = Number(cb.value); applyCb(); };
+  cb.onchange = () => saveSettings();
   const ts = $('#sel-style'); ts.value = settings.trackStyle;
   ts.onchange = () => { settings.trackStyle = ts.value; saveSettings(); renderAll(); };
   const jg = $('#chk-gaps'); jg.checked = settings.joinGaps;
