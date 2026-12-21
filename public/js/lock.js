@@ -4,7 +4,7 @@
 export const HOLDS = [1000, 2000, 3000];
 export const AUTOS = [0, 30, 60, 120, 300];          // auto-lock after so many seconds without touches (0 = off)
 export const OTHERS = [0, 30, 60];                  // refresh others' positions while locked: 0 = at once, else every N s
-export const DEFAULTS = { hold: 2000, dim: 30, auto: 0, still: true, others: 0 };
+export const DEFAULTS = { hold: 2000, dim: 100, auto: 0, still: true, others: 0 };
 export function normCfg(x) {
   return { hold: HOLDS.includes(x?.hold) ? x.hold : DEFAULTS.hold,
     dim: Number.isFinite(x?.dim) ? Math.min(100, Math.max(0, Math.round(x.dim))) : DEFAULTS.dim,

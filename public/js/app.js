@@ -25,13 +25,13 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.36.2';
+export const VERSION = '0.36.3';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 // ---------- settings (per device) ----------
 const settings = (() => {
-  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true, recAlt: false, scale: 30, prof: { ava: '', emoji: '', tag: '' }, lock: { hold: 2000, dim: 30, auto: 0 }, cmBadgeOp: 50, nose: { dir: 'nose', colour: 'member', size: 'normal' }, layer: 'osm', customLayers: [], overlays: [] };
+  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true, recAlt: false, scale: 30, prof: { ava: '', emoji: '', tag: '' }, lock: { hold: 2000, dim: 100, auto: 0 }, cmBadgeOp: 50, nose: { dir: 'nose', colour: 'member', size: 'normal' }, layer: 'osm', customLayers: [], overlays: [] };
   try { return { ...d, ...JSON.parse(localStorage.getItem('tg.settings') || '{}') }; } catch { return d; }
 })();
 function saveSettings() { try { localStorage.setItem('tg.settings', JSON.stringify(settings)); } catch {} }
@@ -1110,7 +1110,8 @@ function setupMap() {
   lockScr.init({ settings, t, dlog, mapOpen: () => !!group && !$('#scr-map').classList.contains('hidden'),
     lastSentT: () => lastSent?.t || 0, onUnlock: () => { if (posPending) { posPending = false; renderAll(); } } });
   $('#btn-lock').title = t('lockOn');
-  $('#btn-lock').onclick = () => lockScr.lock();
+  // ask first with a short explanation (owner 2026-12-21); auto-lock does not ask
+  $('#btn-lock').onclick = () => { if (confirm(t('lockAsk').replace('{s}', String(lockScr.normCfg(settings.lock).hold / 1000)))) lockScr.lock(); };
   // iPhone: the compass needs one tap to be allowed (Safari rule)
   heading.init(onHeading);
   const bc = $('#btn-compass');
