@@ -286,3 +286,7 @@ label.check > span { flex: 1; text-align: left; }
 .mk .nose { position: absolute; pointer-events: none; overflow: visible; }
 .mk.stale .nose { display: none; }
 #cm-allread { margin-top: 6px; }
+/* objects with comments: speech-bubble badge with the count (owner 2026-12-21) */
+.cm-bdg { display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 5px 0 3px; border-radius: 9px; background: #fff;
+  border: 1px solid #90a4ae; box-shadow: 0 1px 2px #0004; font-size: 11px; line-height: 1; white-space: nowrap; }
+.cm-bdg b { font-weight: 600; color: #37474f; }

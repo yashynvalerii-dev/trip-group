@@ -1,4 +1,4 @@
-// Red dots on the map next to objects (points, routes, shapes) that have comments not read on this phone yet
+// 💬 badges (objects with comments) and red dots (unread comments) on the map next to objects (points, routes, shapes) that have comments not read on this phone yet
 // (owner 2026-12-20). Tap on a dot opens the comments; reading them removes the dot.
 // Colour by the age of the newest unread comment (owner 2026-12-20): tiers day / week / month / season / year, each
 // switched on by a checkbox with its own colour (only "day" by default); older than every enabled tier → the "older" colour.
@@ -54,21 +54,31 @@ export function render() {
   const want = {};
   const add = (col, o, hidden) => {
     if (!o || hidden || c.folderHides(o)) return;
-    const tu = c.comments.newestUnread(col, o.id); if (!tu) return;
+    const n = c.comments.list(col, o.id).length; if (!n) return;
     const ll = anchorOf(col, o); if (!ll || !ll.every(Number.isFinite)) return;
-    want[col + '/' + o.id] = { col, o, ll, cls: dotColor(tu, c.settings.cmDots) };
+    // 💬 badge with the count on every object that has comments, read or not (owner 2026-12-21)
+    want['b:' + col + '/' + o.id] = { col, o, ll, cls: 'b' + n, n };
+    const tu = c.comments.newestUnread(col, o.id);
+    if (tu) want[col + '/' + o.id] = { col, o, ll, cls: dotColor(tu, c.settings.cmDots) };
   };
   for (const p of Object.values(c.points())) add('points', p, false);
   for (const r of c.routes.list()) add('routes', r, c.routes.isHidden(r.id));
   for (const s of c.shapes.list()) add('shapes', s, c.shapes.isHidden(s.id));
   for (const k of Object.keys(dots)) if (!want[k]) { dots[k].remove(); delete dots[k]; }
-  for (const [k, { col, o, ll, cls }] of Object.entries(want)) {
+  for (const [k, { col, o, ll, cls, n }] of Object.entries(want)) {
     if (dots[k] && dots[k]._tgCls === cls) { dots[k].setLatLng(ll); continue; }
     dots[k]?.remove();
-    // Points: top-right corner of the 30 px emoji; other objects: on the anchor itself.
-    const off = col === 'points' ? [-6, 20] : [7, 7];
-    const m = L.marker(ll, { pmIgnore: true, zIndexOffset: 1000, keyboard: false,
-      icon: L.divIcon({ className: 'cm-dot-ic', iconSize: [14, 14], iconAnchor: off, html: `<div class="cm-dot" style="--dot:${cls}"></div>` }) });
+    let icon;
+    if (n) {
+      // badge: bottom-left of a point's emoji; under the anchor of other objects
+      const w = n > 9 ? 38 : 30;
+      icon = L.divIcon({ className: 'cm-dot-ic', iconSize: [w, 18], iconAnchor: col === 'points' ? [w + 4, -6] : [w / 2, -9],
+        html: `<div class="cm-bdg">💬<b>${n > 99 ? '99+' : n}</b></div>` });
+    } else {
+      // Points: top-right corner of the 30 px emoji; other objects: on the anchor itself.
+      icon = L.divIcon({ className: 'cm-dot-ic', iconSize: [14, 14], iconAnchor: col === 'points' ? [-6, 20] : [7, 7], html: `<div class="cm-dot" style="--dot:${cls}"></div>` });
+    }
+    const m = L.marker(ll, { pmIgnore: true, zIndexOffset: n ? 900 : 1000, keyboard: false, icon });
     m._tgCls = cls;
     m.on('click', () => c.comments.openFor(col, o.id, titleOf(col, o)));
     dots[k] = m.addTo(layer);
