@@ -11,11 +11,13 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/vendor.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/leaflet.distortableimage.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.35.3">
+<link rel="stylesheet" href="/styles.css?v=0.36.0">
 </head>
 <body>
 <!-- Loading -->
 <section id="scr-loading" class="screen center"><p id="loading-text">…</p><p class="ver"></p></section>
+<div id="lock" class="hidden"><div class="lk-hint"></div>
+  <div class="lk-spot"><div class="lk-ring"></div><span>🔓</span></div></div>
 <section id="scr-wait" class="screen center hidden">
   <div class="card"><h2 id="wait-group"></h2><p data-t="waitApproval"></p><p class="muted small" data-t="waitApprovalHint"></p>
     <button id="wait-cancel" class="btn" data-t="cancel"></button></div>
@@ -87,6 +89,7 @@
     <button id="btn-alert" class="btn round al-btn" title="">⚠️</button>
     <button id="btn-point" class="btn round primary" title="">📍</button>
     <button id="btn-layers" class="btn round" title="">🗺<span id="layers-badge" class="badge hidden"></span></button>
+    <button id="btn-lock" class="btn round">🔒</button>
     <button id="btn-compass" class="btn round hidden">🧭</button>
     <button id="btn-me" class="btn round" title="">◎</button>
     <button id="btn-fit" class="btn round" title="">⤢</button>
@@ -135,6 +138,15 @@
       <input id="rng-scale" type="range" min="1" max="100" step="1"></label>
     <label><span data-t="cmBadgeOp"></span> <span id="cmbdg-val" class="small"></span>
       <input id="rng-cmbdg" type="range" min="0" max="100" step="5"></label>
+    <div class="field"><span data-t="lockTitle"></span>
+      <div class="row">
+        <label class="grow"><span data-t="lockHold"></span>
+          <select id="sel-lock-hold"><option value="1000">1 s</option><option value="2000">2 s</option><option value="3000">3 s</option></select></label>
+        <label class="grow"><span data-t="lockAuto"></span>
+          <select id="sel-lock-auto"><option value="0" data-t="lockAutoOff"></option><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option></select></label>
+      </div>
+      <label><span data-t="lockDim"></span> <span id="lockdim-val" class="small"></span>
+        <input id="rng-lock-dim" type="range" min="0" max="80" step="5"></label></div>
     <div class="field"><span data-t="cmDotsTitle"></span><div id="cmdot-tiers" class="check-list"></div>
       <button id="cm-allread" class="btn small" type="button" data-t="cmAllRead"></button></div>
     <label><span data-t="tail"></span>
@@ -734,6 +746,6 @@ window.__webpack_dev_server_client__ = class { constructor() {} onOpen() {} onCl
 <script src="https://unpkg.com/leaflet-textpath@1.3.2/leaflet.textpath.js" crossorigin=""></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.35.3"></script>
+<script type="module" src="/js/app.js?v=0.36.0"></script>
 </body>
 </html>

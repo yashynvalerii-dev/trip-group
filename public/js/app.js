@@ -13,6 +13,7 @@ import * as folders from './folders.js';
 import * as comments from './comments.js';
 import * as cmdots from './cmdots.js';
 import * as heading from './heading.js';
+import * as lockScr from './lock.js';
 import * as alerts from './alerts.js';
 import * as geocode from './geocode.js';
 import * as poi from './poi.js';
@@ -24,13 +25,13 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.35.3';
+export const VERSION = '0.36.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 // ---------- settings (per device) ----------
 const settings = (() => {
-  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true, recAlt: false, scale: 30, prof: { ava: '', emoji: '', tag: '' }, cmBadgeOp: 50, nose: { dir: 'nose', colour: 'member', size: 'normal' }, layer: 'osm', customLayers: [], overlays: [] };
+  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true, recAlt: false, scale: 30, prof: { ava: '', emoji: '', tag: '' }, lock: { hold: 2000, dim: 30, auto: 0 }, cmBadgeOp: 50, nose: { dir: 'nose', colour: 'member', size: 'normal' }, layer: 'osm', customLayers: [], overlays: [] };
   try { return { ...d, ...JSON.parse(localStorage.getItem('tg.settings') || '{}') }; } catch { return d; }
 })();
 function saveSettings() { try { localStorage.setItem('tg.settings', JSON.stringify(settings)); } catch {} }
@@ -400,7 +401,7 @@ function closeGroup(reason = 'close') {
   if (map) { Object.values(markers).forEach(m => m.remove()); Object.values(trackLayers).forEach(l => l.remove()); }
   markers = {}; trackLayers = {};
   if (map) Object.values(pointMarkers).forEach(m => m.remove());
-  routes.clear(); shapes.clear(); cmdots.clear(); $('#shape-bar').classList.add('hidden');
+  lockScr.unlock(); routes.clear(); shapes.clear(); cmdots.clear(); $('#shape-bar').classList.add('hidden');
   points = {}; pointMarkers = {}; $('#pm').classList.add('hidden'); $('#pick').classList.add('hidden'); pickReturn = null;
   group = null; lastSent = null;
 }
@@ -1094,6 +1095,10 @@ function setupMap() {
   $('#in-photo').onchange = async e => { await addDraftPhotos(e.target.files); e.target.value = ''; };
   $('#btn-me').onclick = () => { if (myFix) map.setView([myFix.lat, myFix.lng], Math.max(map.getZoom(), 16)); };
   $('#btn-fit').onclick = fitAll;
+  // touch lock for the pocket (owner 2026-12-21)
+  lockScr.init({ settings, t, dlog, mapOpen: () => !!group && !$('#scr-map').classList.contains('hidden') });
+  $('#btn-lock').title = t('lockOn');
+  $('#btn-lock').onclick = () => lockScr.lock();
   // iPhone: the compass needs one tap to be allowed (Safari rule)
   heading.init(onHeading);
   const bc = $('#btn-compass');
@@ -1179,6 +1184,15 @@ function setupMap() {
     const el = $(id); el.value = heading.normLook(settings.nose)[key];
     el.onchange = () => { settings.nose = { ...heading.normLook(settings.nose), [key]: el.value }; saveSettings(); renderAll(); };
   }
+  // touch lock settings (owner 2026-12-21): hold time to unlock, auto-lock after a pause, how dark the layer is
+  const lk = () => lockScr.normCfg(settings.lock);
+  $('#sel-lock-hold').value = String(lk().hold);
+  $('#sel-lock-auto').value = String(lk().auto);
+  $('#sel-lock-hold').onchange = e => { settings.lock = { ...lk(), hold: Number(e.target.value) }; saveSettings(); };
+  $('#sel-lock-auto').onchange = e => { settings.lock = { ...lk(), auto: Number(e.target.value) }; saveSettings(); };
+  const ld = $('#rng-lock-dim'); const showLd = () => { ld.value = lk().dim; $('#lockdim-val').textContent = lk().dim + ' %'; }; showLd();
+  ld.oninput = () => { settings.lock = { ...lk(), dim: Number(ld.value) }; showLd(); };
+  ld.onchange = () => saveSettings();
   // 💬 badge opacity (owner 2026-12-21): 0…100 %, default 50
   const cb = $('#rng-cmbdg');
   const applyCb = () => { const v = Number.isFinite(settings.cmBadgeOp) ? Math.min(100, Math.max(0, settings.cmBadgeOp)) : 50;
