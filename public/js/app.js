@@ -25,7 +25,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.36.0';
+export const VERSION = '0.36.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -379,7 +379,7 @@ function openMap() {
   unsub.push(cloud.watchRoutes(group.id, (list, pending) => { pendRoutes = pending; renderStatus(); routes.setRoutes(list); dotsRender(); pm.refresh(); }));
   cloud.replayTrackQueue(user.uid);
   setTimeout(() => routes.resumeIfAny(), 800);
-  unsub.push(cloud.watchPositions(group.id, p => { positions = p; renderAll(); if (!fittedOnce) fitAll(); }));
+  unsub.push(cloud.watchPositions(group.id, p => { positions = p; drawPositions(); if (!fittedOnce) fitAll(); }));
   unsub.push(cloud.watchConnection(c => {
     if (c !== connected) dlog('conn', { on: c, offMs: c && discT ? Date.now() - discT : null });
     discT = c ? 0 : discT || Date.now(); connected = c; renderStatus();
@@ -972,6 +972,17 @@ async function requestWake() {
 }
 function releaseWake() { try { wakeLock?.release(); } catch {} wakeLock = null; }
 
+// Under the touch lock others may be redrawn less often to save power (owner 2026-12-21, setting).
+let posPending = false, posDrawT = 0, posTimer = 0;
+function drawPositions() {
+  const every = lockScr.othersEveryMs();
+  if (!every) { posDrawT = Date.now(); renderAll(); return; }
+  posPending = true;
+  if (posTimer) return;
+  posTimer = setTimeout(() => { posTimer = 0; if (posPending) { posPending = false; posDrawT = Date.now(); renderAll(); } },
+    Math.max(0, every - (Date.now() - posDrawT)));
+}
+
 // ---------- direction nose (owner 2026-12-20) ----------
 let lastHd = null, hdRaf = 0;
 /** Compass / GPS course changed: turn my own nose at once; tell the group when it turned enough. */
@@ -1096,7 +1107,8 @@ function setupMap() {
   $('#btn-me').onclick = () => { if (myFix) map.setView([myFix.lat, myFix.lng], Math.max(map.getZoom(), 16)); };
   $('#btn-fit').onclick = fitAll;
   // touch lock for the pocket (owner 2026-12-21)
-  lockScr.init({ settings, t, dlog, mapOpen: () => !!group && !$('#scr-map').classList.contains('hidden') });
+  lockScr.init({ settings, t, dlog, mapOpen: () => !!group && !$('#scr-map').classList.contains('hidden'),
+    lastSentT: () => lastSent?.t || 0, onUnlock: () => { if (posPending) { posPending = false; renderAll(); } } });
   $('#btn-lock').title = t('lockOn');
   $('#btn-lock').onclick = () => lockScr.lock();
   // iPhone: the compass needs one tap to be allowed (Safari rule)
@@ -1193,6 +1205,10 @@ function setupMap() {
   const ld = $('#rng-lock-dim'); const showLd = () => { ld.value = lk().dim; $('#lockdim-val').textContent = lk().dim + ' %'; }; showLd();
   ld.oninput = () => { settings.lock = { ...lk(), dim: Number(ld.value) }; showLd(); };
   ld.onchange = () => saveSettings();
+  $('#chk-lock-still').checked = lk().still;
+  $('#chk-lock-still').onchange = e => { settings.lock = { ...lk(), still: e.target.checked }; saveSettings(); };
+  $('#sel-lock-others').value = String(lk().others);
+  $('#sel-lock-others').onchange = e => { settings.lock = { ...lk(), others: Number(e.target.value) }; saveSettings(); };
   // 💬 badge opacity (owner 2026-12-21): 0…100 %, default 50
   const cb = $('#rng-cmbdg');
   const applyCb = () => { const v = Number.isFinite(settings.cmBadgeOp) ? Math.min(100, Math.max(0, settings.cmBadgeOp)) : 50;

@@ -3,16 +3,27 @@
 // the usual "slide/hold to unlock" of hiking navigators. System buttons and gestures cannot be blocked by a web page.
 export const HOLDS = [1000, 2000, 3000];
 export const AUTOS = [0, 30, 60, 120, 300];          // auto-lock after so many seconds without touches (0 = off)
-export const DEFAULTS = { hold: 2000, dim: 30, auto: 0 };
+export const OTHERS = [0, 30, 60];                  // refresh others' positions while locked: 0 = at once, else every N s
+export const DEFAULTS = { hold: 2000, dim: 30, auto: 0, still: true, others: 0 };
 export function normCfg(x) {
   return { hold: HOLDS.includes(x?.hold) ? x.hold : DEFAULTS.hold,
-    dim: Number.isFinite(x?.dim) ? Math.min(80, Math.max(0, Math.round(x.dim))) : DEFAULTS.dim,
-    auto: AUTOS.includes(x?.auto) ? x.auto : DEFAULTS.auto };
+    dim: Number.isFinite(x?.dim) ? Math.min(100, Math.max(0, Math.round(x.dim))) : DEFAULTS.dim,
+    auto: AUTOS.includes(x?.auto) ? x.auto : DEFAULTS.auto,
+    still: typeof x?.still === 'boolean' ? x.still : DEFAULTS.still,
+    others: OTHERS.includes(x?.others) ? x.others : DEFAULTS.others };
 }
 
 let c = null, el = null, locked = false, wake = null, holdTimer = 0, holdStart = 0, raf = 0, idleT = Date.now(), hintT = 0;
 
 export const isLocked = () => locked;
+let statusTimer = 0;
+/** Small line on the layer: when my position was last sent (so a dark screen still shows the app is alive). */
+function paintStatus() {
+  const t = c.lastSentT?.(), s = el.querySelector('.lk-status');
+  s.textContent = t ? c.t('lockStatus').replace('{s}', String(Math.max(0, Math.round((Date.now() - t) / 1000)))) : c.t('lockNoPos');
+}
+/** How often others' positions are redrawn now (0 = at once). */
+export const othersEveryMs = () => locked ? normCfg(c.settings.lock).others * 1000 : 0;
 
 async function keepAwake() {
   try { if ('wakeLock' in navigator && (!wake || wake.released)) wake = await navigator.wakeLock.request('screen'); } catch {}
@@ -35,6 +46,9 @@ export function lock() {
   el.style.setProperty('--lk-dim', String(cfg.dim / 100));
   el.querySelector('.lk-hint').textContent = c.t('lockHint').replace('{s}', String(cfg.hold / 1000));
   el.classList.remove('hidden');
+  // power saving (owner 2026-12-21): stop animations under the layer; a dark layer saves most on OLED screens
+  document.body.classList.toggle('tg-still', cfg.still);
+  paintStatus(); statusTimer = setInterval(paintStatus, 5000);
   document.activeElement?.blur?.();
   keepAwake();
   c.dlog('lock', { on: true });
@@ -43,7 +57,10 @@ export function unlock() {
   if (!locked) return;
   locked = false; stopHold();
   el.classList.add('hidden');
+  document.body.classList.remove('tg-still');
+  clearInterval(statusTimer); statusTimer = 0;
   try { wake?.release(); } catch {} wake = null;
+  c.onUnlock?.();
   idleT = Date.now();
   c.dlog('lock', { on: false });
 }

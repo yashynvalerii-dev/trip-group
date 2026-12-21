@@ -302,3 +302,7 @@ label.check > span { flex: 1; text-align: left; }
 #lock .lk-hint { position: absolute; left: 50%; bottom: calc(130px + env(safe-area-inset-bottom)); transform: translateX(-50%);
   background: #000c; color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 15px; white-space: nowrap; opacity: 0; transition: opacity .2s; }
 #lock .lk-hint.show { opacity: 1; }
+/* power saving under the lock: animations stop; status line shows the app is alive */
+body.tg-still *, body.tg-still *::before, body.tg-still *::after { animation-play-state: paused !important; transition: none !important; }
+#lock .lk-status { position: absolute; left: 50%; top: calc(16px + env(safe-area-inset-top)); transform: translateX(-50%);
+  color: #9e9e9e; font-size: 13px; white-space: nowrap; }
