@@ -13,7 +13,7 @@ export function normCfg(x) {
     others: OTHERS.includes(x?.others) ? x.others : DEFAULTS.others };
 }
 
-let c = null, el = null, locked = false, wake = null, holdTimer = 0, holdStart = 0, raf = 0, idleT = Date.now(), hintT = 0;
+let c = null, el = null, locked = false, wake = null, holdTimer = 0, holdStart = 0, raf = 0, idleT = Date.now(), hintT = 0, ready = false;
 
 export const isLocked = () => locked;
 let statusTimer = 0;
@@ -29,8 +29,18 @@ async function keepAwake() {
   try { if ('wakeLock' in navigator && (!wake || wake.released)) wake = await navigator.wakeLock.request('screen'); } catch {}
 }
 function stopHold() {
-  clearTimeout(holdTimer); holdTimer = 0; cancelAnimationFrame(raf);
+  clearTimeout(holdTimer); holdTimer = 0; cancelAnimationFrame(raf); ready = false;
   el?.querySelector('.lk-ring')?.style.setProperty('--p', '0');
+  el?.querySelector('.lk-spot')?.classList.remove('ready');
+}
+/** The finger leaves the spot: unlock only if it was held long enough. The tap that follows a release must not
+ *  reach the map (it opened a point's popup under the 🔓 spot): swallow the next click for a moment. */
+function release() {
+  if (!ready) { stopHold(); return; }
+  stopHold(); unlock();
+  const eat = e => { e.preventDefault(); e.stopPropagation(); };
+  document.addEventListener('click', eat, { capture: true, once: true });
+  setTimeout(() => document.removeEventListener('click', eat, { capture: true }), 600);
 }
 function swallow(e) {
   if (e.target.closest?.('.lk-spot')) return;
@@ -79,9 +89,11 @@ export function init(ctx) {
     const ring = el.querySelector('.lk-ring');
     const tick = () => { ring.style.setProperty('--p', String(Math.min(1, (Date.now() - holdStart) / ms))); raf = requestAnimationFrame(tick); };
     tick();
-    holdTimer = setTimeout(unlock, ms);
+    // held long enough: the ring is full and the spot turns green; unlocking happens when the finger is lifted
+    holdTimer = setTimeout(() => { ready = true; cancelAnimationFrame(raf); el.querySelector('.lk-ring').style.setProperty('--p', '1'); spot.classList.add('ready'); navigator.vibrate?.(30); }, ms);
   });
-  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) spot.addEventListener(ev, stopHold);
+  spot.addEventListener('pointerup', release);
+  for (const ev of ['pointercancel', 'pointerleave']) spot.addEventListener(ev, () => { if (!ready) stopHold(); else release(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && locked) keepAwake(); });
   // auto-lock after a pause without touches, only while the map is open
   for (const ev of ['pointerdown', 'keydown', 'wheel']) document.addEventListener(ev, () => { if (!locked) idleT = Date.now(); }, { capture: true, passive: true });
