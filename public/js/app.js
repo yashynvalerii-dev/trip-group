@@ -14,6 +14,7 @@ import * as comments from './comments.js';
 import * as cmdots from './cmdots.js';
 import * as heading from './heading.js';
 import * as lockScr from './lock.js';
+import * as vlinks from './videolinks.js';
 import * as alerts from './alerts.js';
 import * as geocode from './geocode.js';
 import * as poi from './poi.js';
@@ -25,7 +26,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.36.4';
+export const VERSION = '0.37.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -640,13 +641,14 @@ function renderPoints() {
   for (const p of Object.values(points)) {
     if (folders.hides(p)) { pointMarkers[p.id]?.remove(); delete pointMarkers[p.id]; continue; }   // folder hidden on this phone
     // Own name shown from zoom 15 (CSS class on the map), otherwise the usual "nick · time" label.
-    const clip = p.media?.length ? ' 📎' : '';
+    const clip = p.media?.length || p.links?.length ? ' 📎' : '';
     const label = `<span class="la">${esc(p.authorName)} · ${hhmm(p.t)}${clip}</span>` + (p.name ? `<span class="ln">${esc(p.name)}${clip}</span>` : '');
     const icon = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14],
       html: `<div class="pt${p.name ? ' named' : ''}"><div class="em">${esc(p.emoji)}</div><div class="lbl">${label}</div></div>` });
     const canDel = canManage(p);
     const pop = `<div class="pt-pop"><div class="em">${esc(p.emoji)}</div>${p.name ? `<div class="pt-name">${esc(p.name)}</div>` : ''}${p.text ? `<div class="txt">${esc(p.text)}</div>` : ''}`
       + (p.media?.length ? `<div class="thumbs">${p.media.map(m => `<img src="${esc(m.thumb || '')}" data-photo="${esc(m.id)}" alt="">`).join('')}</div>` : '')
+      + vlinks.buttons(p.links)
       + `<div class="muted small">${esc(p.authorName)} · ${dateTime(p.t)}</div>` + folderLine(p)
       + `<div class="row">${comments.button('points', p.id)}</div>`
       + `<div class="row"><button class="btn small" data-copy="${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}">📋 ${t('copyCoords')}</button><button class="btn small" data-addr="${p.lat.toFixed(6)},${p.lng.toFixed(6)}">🏠 ${t('address')}</button><button class="btn small" data-wh="${p.lat.toFixed(6)},${p.lng.toFixed(6)}">ℹ️</button>`
@@ -671,7 +673,7 @@ function openPointDialog(where, pointId = null) {
   if (!group) return;
   const p = pointId ? points[pointId] : null;
   if (p) {
-    pointDraft = { mode: 'edit', id: p.id, lat: p.lat, lng: p.lng, src: 'point', emoji: p.emoji, keep: [...(p.media || [])] };
+    pointDraft = { mode: 'edit', id: p.id, lat: p.lat, lng: p.lng, src: 'point', emoji: p.emoji, keep: [...(p.media || [])], links: [...(p.links || [])] };
     $('#in-ptext').value = p.text || ''; $('#in-pname').value = p.name || '';
     $('#in-emoji').value = PRESET.includes(p.emoji) ? '' : p.emoji;
   } else {
@@ -680,12 +682,13 @@ function openPointDialog(where, pointId = null) {
       else where = { lat: myFix.lat, lng: myFix.lng, src: 'gps' };
     }
     const { name: preName = '', text: preText = '', emoji: preEmoji = '', ...pos } = where;   // an alert turned into a point brings these
-    pointDraft = { mode: 'new', ...pos, emoji: preEmoji || (pointDraft?.mode === 'new' ? pointDraft.emoji : PRESET[0]), keep: [] };
+    pointDraft = { mode: 'new', ...pos, emoji: preEmoji || (pointDraft?.mode === 'new' ? pointDraft.emoji : PRESET[0]), keep: [], links: [] };
     $('#in-ptext').value = preText; $('#in-pname').value = preName; $('#in-emoji').value = preEmoji && !PRESET.includes(preEmoji) ? preEmoji : '';
   }
   draftPhotos = []; $('#pt-msg').textContent = ''; $('#in-coords').value = ''; $('#in-coords').classList.remove('ok');
   $('#pt-title').textContent = t(p ? 'editPoint' : 'newPoint');
   renderDraftPhotos(); renderWhere(); paintEmoji();
+  vlinks.editor($('#pt-vlinks'), () => pointDraft.links, l => { pointDraft.links = l; });
   $('#dlg-point').classList.remove('hidden');
 }
 function reopenPointDialog() { renderDraftPhotos(); renderWhere(); paintEmoji(); $('#dlg-point').classList.remove('hidden'); }
@@ -707,15 +710,17 @@ async function savePoint() {
   if (!Number.isFinite(d.lat)) { $('#pt-msg').textContent = t('noFix'); return; }
   const text = $('#in-ptext').value.trim();
   const name = $('#in-pname').value.trim().slice(0, 40);
+  const pend = vlinks.pending($('#pt-vlinks'));   // a link typed but not added with ＋
+  const links = [...new Set([...(d.links || []), ...(pend ? [pend] : [])])].slice(0, vlinks.MAX_LINKS);
   const btn = $('#btn-pt-save'); btn.disabled = true;
   try {
     if (d.mode === 'edit') {
-      const r = await cloud.updatePoint(group.id, user, points[d.id], { emoji, name, text, lat: d.lat, lng: d.lng, keep: d.keep, add: draftPhotos });
+      const r = await cloud.updatePoint(group.id, user, points[d.id], { emoji, name, text, lat: d.lat, lng: d.lng, keep: d.keep, add: draftPhotos, links });
       if (r === 'queued') toast(t('savedQueued'));
       dlog('pointEdit', { src: d.src, photosKept: d.keep.length, photosAdded: draftPhotos.length });
     } else {
       const me = members[user.uid];
-      const r = await cloud.addPoint(group.id, user, { lat: d.lat, lng: d.lng, emoji, name, text, authorName: me?.name || (await myProfile()).name }, draftPhotos);
+      const r = await cloud.addPoint(group.id, user, { lat: d.lat, lng: d.lng, emoji, name, text, links, authorName: me?.name || (await myProfile()).name }, draftPhotos);
       if (r === 'queued') toast(t('savedQueued'));
       dlog('pointAdd', { src: d.src, named: !!name, textLen: text.length, custom: !!custom, photos: draftPhotos.length,
         kb: draftPhotos.map(p => Math.round(p.full.length / 1024)) });
@@ -1106,6 +1111,7 @@ function setupMap() {
   $('#in-photo').onchange = async e => { await addDraftPhotos(e.target.files); e.target.value = ''; };
   $('#btn-me').onclick = () => { if (myFix) map.setView([myFix.lat, myFix.lng], Math.max(map.getZoom(), 16)); };
   $('#btn-fit').onclick = fitAll;
+  vlinks.init({ t, esc, dlog, toast });
   // touch lock for the pocket (owner 2026-12-21)
   lockScr.init({ settings, t, dlog, mapOpen: () => !!group && !$('#scr-map').classList.contains('hidden'),
     lastSentT: () => lastSent?.t || 0, onUnlock: () => { if (posPending) { posPending = false; renderAll(); } } });

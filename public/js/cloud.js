@@ -410,11 +410,12 @@ export async function addPoint(code, user, p, photos = []) {
   b.set(pref, {
     authorUid: user.uid, authorName: p.authorName.slice(0, 24), emoji: p.emoji, name: (p.name || '').slice(0, 40), text: p.text.slice(0, 500),
     lat: round(p.lat), lng: round(p.lng), t: Date.now(), createdAt: fsServerTimestamp(), media, ...(p.folder ? { folder: p.folder } : {}),
+    ...(p.links?.length ? { links: p.links.slice(0, 5) } : {}),
   });
   return queued(b.commit(), 'pointAdd');
 }
 /** Edit: emoji/name/text/position, keep some photos, add new ones, delete removed ones — one batch. */
-export async function updatePoint(code, user, point, { emoji, name = '', text, lat, lng, keep = [], add = [] }) {
+export async function updatePoint(code, user, point, { emoji, name = '', text, lat, lng, keep = [], add = [], links = point.links || [] }) {
   const { collection, doc, writeBatch, Bytes, fsServerTimestamp } = fb.m;
   const b = writeBatch(fb.db);
   const keepIds = new Set(keep.map(m => m.id));
@@ -427,7 +428,7 @@ export async function updatePoint(code, user, point, { emoji, name = '', text, l
     media.push({ id: mref.id, kind: 'photo', w: ph.w, h: ph.h, thumb: ph.thumb });
   }
   b.update(doc(fb.db, 'groups', code, 'points', point.id), {
-    emoji, name: name.slice(0, 40), text: text.slice(0, 500), lat: round(lat), lng: round(lng), media, editedBy: user.uid, editedAt: fsServerTimestamp(),
+    emoji, name: name.slice(0, 40), text: text.slice(0, 500), lat: round(lat), lng: round(lng), media, links: links.slice(0, 5), editedBy: user.uid, editedAt: fsServerTimestamp(),
   });
   return queued(b.commit(), 'pointEdit');
 }
@@ -582,7 +583,7 @@ export function watchComments(code, cb) {
   return onSnapshot(collection(fb.db, 'groups', code, 'comments'), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => warn('comments', e));
 }
 /** Comment + its photos (≤ 3, same compression as point photos) in one atomic batch. */
-export function addComment(code, user, col, oid, authorName, text, photos = []) {
+export function addComment(code, user, col, oid, authorName, text, photos = [], links = []) {
   const { collection, doc, writeBatch, Bytes, fsServerTimestamp } = fb.m;
   const b = writeBatch(fb.db);
   const cref = doc(collection(fb.db, 'groups', code, 'comments'));
@@ -594,7 +595,7 @@ export function addComment(code, user, col, oid, authorName, text, photos = []) 
     media.push({ id: mref.id, kind: 'photo', w: ph.w, h: ph.h, thumb: ph.thumb });
   }
   b.set(cref, { col, oid, authorUid: user.uid, authorName: authorName.slice(0, 24), text: text.slice(0, 500), t: Date.now(),
-    createdAt: fsServerTimestamp(), ...(media.length ? { media } : {}) });
+    createdAt: fsServerTimestamp(), ...(media.length ? { media } : {}), ...(links.length ? { links: links.slice(0, 5) } : {}) });
   return queued(b.commit(), 'commentAdd');
 }
 export function editComment(code, id, text) {

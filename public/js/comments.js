@@ -3,12 +3,14 @@
 export const MAX_PER_OBJECT = 200, MAX_LEN = 500;
 
 import { MAX_PHOTOS } from './photo.js';
+import * as vlinks from './videolinks.js';
 
 let c = null;
 let byKey = {};               // "col/oid" → [comment…] sorted by time
 let read = {};                // "col/oid" → time of the newest comment seen here
 let open = null;              // { col, oid, title } of the open dialog
 let editing = null;           // comment id being edited
+let draftLinks = [];          // video links for the new comment (owner 2026-12-22)
 let draft = [];               // photos picked for the new comment: [{ full, thumb, w, h }] (≤ MAX_PHOTOS)
 const $ = s => document.querySelector(s);
 const key = (col, oid) => `${col}/${oid}`;
@@ -20,6 +22,7 @@ export function init(ctx) {
   $('#cm-text').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(); };
   $('#cm-cancel-edit').onclick = () => { editing = null; $('#cm-text').value = ''; paintInput(); };
   $('#cm-add-photo').onclick = () => $('#cm-photo').click();
+  $('#cm-add-link').onclick = () => { const b = $('#cm-vlinks'); b.classList.toggle('hidden'); if (!b.classList.contains('hidden')) b.querySelector('.vl-in')?.focus(); };
   $('#cm-photo').onchange = async e => { await addPhotos(e.target.files); e.target.value = ''; };
 }
 /** Same compression and limits as point photos. */
@@ -92,7 +95,7 @@ export function exportText(col, oid) {
 export function openFor(col, oid, title) {
   open = { col, oid, title }; editing = null;
   $('#cm-title').textContent = `💬 ${title || ''}`;
-  $('#cm-text').value = ''; $('#cm-msg').textContent = ''; draft = [];
+  $('#cm-text').value = ''; $('#cm-msg').textContent = ''; draft = []; draftLinks = []; $('#cm-vlinks').classList.add('hidden');
   renderList(); paintInput();
   $('#dlg-cm').classList.remove('hidden');
   c.dlog('commentsOpen', { col, n: count(col, oid) });
@@ -102,6 +105,10 @@ function paintInput() {
   $('#cm-send').textContent = editing ? '✓' : '➤';
   // photos are added with a new comment only; editing changes the text
   $('#cm-add-photo').classList.toggle('hidden', !!editing);
+  $('#cm-add-link').classList.toggle('hidden', !!editing);
+  if (editing) $('#cm-vlinks').classList.add('hidden');
+  vlinks.editor($('#cm-vlinks'), () => draftLinks, l => { draftLinks = l; });
+  $('#cm-add-link').classList.toggle('on', draftLinks.length > 0);
   $('#cm-add-photo').disabled = draft.length >= MAX_PHOTOS;
   const box = $('#cm-photos'); box.innerHTML = ''; box.classList.toggle('hidden', !!editing || !draft.length);
   draft.forEach((p, i) => {
@@ -121,6 +128,7 @@ function renderList() {
     li.innerHTML = `<div class="small muted"><b>${esc(x.authorName)}</b> · ${c.dateTime(x.t)}${x.edited ? ` · ${t('cmEdited')}` : ''}</div>`
       + (x.text ? `<div class="cm-txt">${esc(x.text)}</div>` : '')
       + (x.media?.length ? `<div class="thumbs cm-thumbs">${x.media.map(m => `<img src="${esc(m.thumb || '')}" data-photo="${esc(m.id)}" alt="">`).join('')}</div>` : '')
+      + vlinks.buttons(x.links)
       + `<div class="cm-acts">${x.authorUid === me ? `<button class="btn small" data-a="edit">✏️</button>` : ''}`
       + (x.authorUid === me || org ? `<button class="btn small" data-a="del">🗑</button>` : '') + `</div>`;
     li.querySelectorAll('[data-photo]').forEach(img => { img.onclick = () => c.showPhoto(img.dataset.photo, img.src); });
@@ -137,13 +145,15 @@ function renderList() {
 async function send() {
   if (!open) return;
   const text = $('#cm-text').value.trim().slice(0, MAX_LEN);
-  if (!text && (editing || !draft.length)) return;
+  const pend = editing ? '' : vlinks.pending($('#cm-vlinks'));
+  const links = editing ? [] : [...new Set([...draftLinks, ...(pend ? [pend] : [])])].slice(0, vlinks.MAX_LINKS);
+  if (!text && (editing || (!draft.length && !links.length))) return;
   if (!editing && count(open.col, open.oid) >= MAX_PER_OBJECT) { $('#cm-msg').textContent = c.t('cmLimit'); return; }
   const btn = $('#cm-send'); btn.disabled = true;
   try {
     if (editing) { await c.cloud.editComment(c.group.id, editing, text); c.dlog('commentEdit'); }
-    else { await c.cloud.addComment(c.group.id, c.user, open.col, open.oid, c.myName(), text, draft); c.dlog('commentAdd', { col: open.col, len: text.length, photos: draft.length }); }
-    editing = null; draft = []; $('#cm-text').value = ''; $('#cm-msg').textContent = ''; paintInput();
+    else { await c.cloud.addComment(c.group.id, c.user, open.col, open.oid, c.myName(), text, draft, links); c.dlog('commentAdd', { col: open.col, len: text.length, photos: draft.length, links: links.length }); }
+    editing = null; draft = []; draftLinks = []; $('#cm-vlinks').classList.add('hidden'); $('#cm-text').value = ''; $('#cm-msg').textContent = ''; paintInput();
   } catch (e) { $('#cm-msg').textContent = c.errText(e); }
   btn.disabled = false;
 }

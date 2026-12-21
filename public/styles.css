@@ -307,3 +307,13 @@ body.tg-still *, body.tg-still *::before, body.tg-still *::after { animation-pla
 #lock .lk-status { position: absolute; left: 50%; top: calc(16px + env(safe-area-inset-top)); transform: translateX(-50%);
   color: #9e9e9e; font-size: 13px; white-space: nowrap; }
 #lock .lk-spot.ready { background: #c8e6c9; }
+/* video by link (owner 2026-12-22) */
+.vid-card { width: min(96vw, 720px); padding: 8px; }
+.vid-box { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+.vid-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vlinks { margin: 4px 0; gap: 4px; }
+.vl-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.vl-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 8px; border: 1px solid #cfd8dc; border-radius: 12px; font-size: 13px; }
+.vl-chip button { border: 0; background: none; padding: 0 4px; font-size: 13px; }
+#cm-vlinks { margin: 6px 0 2px; }
+#cm-add-link.on { background: #e3f2fd; }
