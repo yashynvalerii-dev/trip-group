@@ -317,3 +317,6 @@ body.tg-still *, body.tg-still *::before, body.tg-still *::after { animation-pla
 .vl-chip button { border: 0; background: none; padding: 0 4px; font-size: 13px; }
 #cm-vlinks { margin: 6px 0 2px; }
 #cm-add-link.on { background: #e3f2fd; }
+.vl-hint { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.vl-sites { display: inline-flex; gap: 6px; }
+.vl-sites svg { width: 18px; height: 18px; }
