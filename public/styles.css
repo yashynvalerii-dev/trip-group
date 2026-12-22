@@ -342,3 +342,28 @@ html[data-theme] :is(.shp-text, .shp-lbl.halo, .sl-prev) { text-shadow: 0 0 3px 
 html[data-theme] :is(.shp-text.box, .shp-lbl.box) { background: #000c; color: var(--fg); }
 html[data-theme="red"] body::after { content: ''; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none;
   background: #ff0000; mix-blend-mode: multiply; }
+
+/* night themes — contrast pass (owner 2026-12-22): every light "sheet" darkened, dark text lightened */
+html[data-theme] { --tint: color-mix(in srgb, var(--fg) 9%, var(--card)); --blue-tint: color-mix(in srgb, #4a90e2 28%, var(--card));
+  --yellow-tint: color-mix(in srgb, #f5c400 22%, var(--card)); --green-tint: color-mix(in srgb, #43a047 30%, var(--card)); }
+html[data-theme] :is(.cm-item, .fld-list .pm-item, .rv span, .check-list label.check:active, .od-near) { background: var(--tint); color: var(--fg); }
+html[data-theme] .cm-list li.cm-item.mine.mine { background: var(--blue-tint); }
+html[data-theme] :is(.poi-cats .btn.active, .chip.on > .btn, .btn.chip.on, #cm-add-link.on) { background: var(--blue-tint); color: var(--fg); }
+html[data-theme] :is(.wmf-ctl .wmf-btn.on, .wm-progress) { background: var(--yellow-tint); color: var(--fg); }
+html[data-theme] .warn { background: color-mix(in srgb, #ff9800 20%, var(--card)); color: #ffcc80; }
+html[data-theme] #lock .lk-spot { background: var(--card); color: var(--fg); }
+html[data-theme] #lock .lk-spot.ready { background: var(--green-tint); }
+html[data-theme] #iv-map { background: var(--bg); }
+html[data-theme] :is(.mk .lbl i, .fld-line, .cm-badge, .cm-item .muted, .cm-item .small) { color: var(--muted); }
+html[data-theme] .cm-bdg b { color: var(--fg); }
+html[data-theme] .od-k { color: #8ab4f8; }
+html[data-theme] .od-tags td { border-top-color: var(--line); }
+html[data-theme] :is(.leaflet-tooltip, .leaflet-control-layers, .leaflet-control-geocoder, .leaflet-control-geocoder-form input,
+  .leaflet-control-geocoder-alternatives, .leaflet-container .leaflet-control-attribution a) { background-color: var(--card); color: var(--fg); border-color: var(--line); }
+html[data-theme] .leaflet-tooltip-top::before { border-top-color: var(--card); }
+html[data-theme] .leaflet-tooltip-bottom::before { border-bottom-color: var(--card); }
+html[data-theme] .leaflet-tooltip-left::before { border-left-color: var(--card); }
+html[data-theme] .leaflet-tooltip-right::before { border-right-color: var(--card); }
+html[data-theme] .leaflet-popup-content-wrapper, html[data-theme] .leaflet-popup-content { color: var(--fg); }
+html[data-theme] .leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
+html[data-theme] ::placeholder { color: var(--muted); opacity: 1; }
