@@ -26,15 +26,16 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.37.1';
+export const VERSION = '0.38.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 // ---------- settings (per device) ----------
 const settings = (() => {
-  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true, recAlt: false, scale: 30, prof: { ava: '', emoji: '', tag: '' }, lock: { hold: 2000, dim: 100, auto: 0 }, cmBadgeOp: 50, nose: { dir: 'nose', colour: 'member', size: 'normal' }, layer: 'osm', customLayers: [], overlays: [] };
+  const d = { tailMs: 30 * 60000, intervalS: 5, moveM: 10, staleMin: 5, diag: true, wake: true, maxAccM: 50, color: null, trackOpacity: 1, trackWidth: 4, trackStyle: 'solid', trackFade: true, joinGaps: true, recAlt: false, scale: 30, prof: { ava: '', emoji: '', tag: '' }, theme: 'light', lock: { hold: 2000, dim: 100, auto: 0 }, cmBadgeOp: 50, nose: { dir: 'nose', colour: 'member', size: 'normal' }, layer: 'osm', customLayers: [], overlays: [] };
   try { return { ...d, ...JSON.parse(localStorage.getItem('tg.settings') || '{}') }; } catch { return d; }
 })();
+applyTheme();   // night theme from the start, home screen included
 function saveSettings() { try { localStorage.setItem('tg.settings', JSON.stringify(settings)); } catch {} }
 
 // ---------- state ----------
@@ -988,6 +989,13 @@ function drawPositions() {
     Math.max(0, every - (Date.now() - posDrawT)));
 }
 
+function applyTheme() {
+  const THEMES = ['light', 'grey', 'black', 'red'];
+  const th = THEMES.includes(settings.theme) ? settings.theme : 'light';
+  if (th === 'light') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', { light: '#1f6f4a', grey: '#232725', black: '#000000', red: '#000000' }[th]);
+}
+
 // ---------- direction nose (owner 2026-12-20) ----------
 let lastHd = null, hdRaf = 0;
 /** Compass / GPS course changed: turn my own nose at once; tell the group when it turned enough. */
@@ -1202,6 +1210,10 @@ function setupMap() {
     const el = $(id); el.value = heading.normLook(settings.nose)[key];
     el.onchange = () => { settings.nose = { ...heading.normLook(settings.nose), [key]: el.value }; saveSettings(); renderAll(); };
   }
+  // night themes (owner 2026-12-22): light / grey / black / red — on this phone
+  $('#sel-theme').value = ['light', 'grey', 'black', 'red'].includes(settings.theme) ? settings.theme : 'light';
+  applyTheme();
+  $('#sel-theme').onchange = e => { settings.theme = e.target.value; saveSettings(); applyTheme(); dlog('theme', { theme: settings.theme }); };
   // touch lock settings (owner 2026-12-21): hold time to unlock, auto-lock after a pause, how dark the layer is
   const lk = () => lockScr.normCfg(settings.lock);
   $('#sel-lock-hold').value = String(lk().hold);

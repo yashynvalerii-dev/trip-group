@@ -320,3 +320,25 @@ body.tg-still *, body.tg-still *::before, body.tg-still *::after { animation-pla
 .vl-hint { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .vl-sites { display: inline-flex; gap: 6px; }
 .vl-sites svg { width: 18px; height: 18px; }
+
+/* ===== Night themes (owner 2026-12-22): grey, black, red. Colours through CSS variables; the map tiles are darkened
+   with the usual Leaflet dark-mode filter (invert + hue-rotate keeps water blue, forests green); the red theme puts a
+   red "multiply" layer over the whole screen — the standard night-vision filter of astronomy and navigation apps. ===== */
+html[data-theme="grey"]  { --bg: #232725; --card: #303532; --fg: #e4e8e6; --muted: #9ba6a1; --line: #4a524e; --green: #3f9e6e; --red: #ef7b73; --tiles: invert(1) hue-rotate(180deg) brightness(.95) contrast(.85) saturate(.6); color-scheme: dark; }
+html[data-theme="black"] { --bg: #000; --card: #111; --fg: #d6d6d6; --muted: #8a8a8a; --line: #2c2c2c; --green: #2e7d55; --red: #e0645b; --tiles: invert(1) hue-rotate(180deg) brightness(.7) contrast(.9) saturate(.4); color-scheme: dark; }
+html[data-theme="red"]   { --bg: #000; --card: #0d0d0d; --fg: #e0e0e0; --muted: #9a9a9a; --line: #2a2a2a; --green: #777; --red: #fff; --tiles: invert(1) grayscale(1) brightness(.75) contrast(1.1); color-scheme: dark; }
+html[data-theme] :is(input, select, textarea, .btn, .bar, .panel, .pm-filters, .status, #pick .pick-bar, .route-bar, .shape-bar,
+  .al-banner, .wmf-ctl, .wmf-menu, .zoom-badge, .emojis button, .leaflet-popup-content-wrapper, .leaflet-popup-tip,
+  .leaflet-bar a, .leaflet-control-attribution, .leaflet-control-scale-line, .mk .lbl, .pt .lbl, .cm-bdg, .vl-chip, .poi-mk) {
+  background-color: var(--card); color: var(--fg); border-color: var(--line); }
+html[data-theme] .status { background-color: color-mix(in srgb, var(--card) 92%, transparent); }
+html[data-theme] .list li { border-bottom-color: var(--line); }
+html[data-theme] .btn.primary, html[data-theme] .btn.round.primary { background: var(--green); border-color: var(--green); color: #fff; }
+html[data-theme] .btn.active, html[data-theme] .langs button.active { background: var(--fg); color: var(--bg); }
+html[data-theme] a { color: #8ab4f8; }
+html[data-theme] .leaflet-container { background: var(--bg); }
+html[data-theme] .leaflet-tile-pane { filter: var(--tiles); }
+html[data-theme] :is(.shp-text, .shp-lbl.halo, .sl-prev) { text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000; }
+html[data-theme] :is(.shp-text.box, .shp-lbl.box) { background: #000c; color: var(--fg); }
+html[data-theme="red"] body::after { content: ''; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none;
+  background: #ff0000; mix-blend-mode: multiply; }
