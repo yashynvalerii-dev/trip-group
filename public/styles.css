@@ -194,8 +194,14 @@ textarea { font: inherit; padding: 10px 12px; border: 1px solid #c9d3cd; border-
 .cm-item { padding: 6px 8px; border-radius: 10px; background: #f3f5f4; margin: 4px 0; position: relative; }
 .cm-item.mine { background: #e3f0ff; }
 .cm-txt { white-space: pre-wrap; word-break: break-word; }
-.cm-acts { position: absolute; top: 2px; right: 4px; display: flex; gap: 2px; }
-.cm-acts .btn { padding: 0 4px; background: transparent; border: none; }
+/* comment card: author + time and the ✏️🗑 buttons on the first line, text / photos / links below, left-aligned —
+   the buttons no longer sit on top of the text (owner 2026-12-22) */
+.cm-list li.cm-item { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 2px 6px; text-align: left; }
+.cm-list li.cm-item > * { grid-column: 1 / -1; min-width: 0; }
+.cm-list li.cm-item > :first-child { grid-column: 1; grid-row: 1; align-self: center; }
+.cm-list li.cm-item > .cm-acts { grid-column: 2; grid-row: 1; }
+.cm-acts { display: flex; gap: 2px; }
+.cm-acts .btn, html[data-theme] #cm-list .cm-acts .btn { padding: 0 4px; background: transparent; border: none; }
 .cm-input .col { display: flex; flex-direction: column; gap: 4px; }
 .cm-badge { font-size: 12px; color: #455a64; white-space: nowrap; }
 .cm-badge.new::after, .cm-btn.new::after { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e53935; margin-left: 3px; vertical-align: top; }
