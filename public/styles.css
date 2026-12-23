@@ -378,3 +378,4 @@ html[data-theme] ::placeholder { color: var(--muted); opacity: 1; }
 .dl-pulse { position: absolute; inset: 0; border-radius: 50%; border: 4px solid #ff3d00; animation: dl-pulse 1.4s ease-out 3; opacity: 0; }
 .dl-pulse.d2 { animation-delay: .7s; }
 @keyframes dl-pulse { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
+#g-name.editable { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }

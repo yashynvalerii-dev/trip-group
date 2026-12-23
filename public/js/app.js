@@ -27,7 +27,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.39.0';
+export const VERSION = '0.39.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -281,6 +281,16 @@ async function enterGroup(code, alreadyJoined = false) {
 function openMap() {
   show('scr-map');
   $('#g-name').textContent = group.name;
+  $('#g-name').classList.toggle('editable', group.organizerUid === user.uid);
+  // the group document live: a new name (or organizer, entry by approval) reaches everyone at once
+  let listedName = group.name;
+  unsub.push(cloud.watchGroup(group.id, g => {
+    if (!group || g.id !== group.id) return;
+    Object.assign(group, { name: g.name, organizerUid: g.organizerUid, approval: !!g.approval });
+    $('#g-name').textContent = group.name;
+    $('#g-name').classList.toggle('editable', group.organizerUid === user.uid);
+    if (g.name !== listedName) { listedName = g.name; cloud.syncMyGroupName(user, group.id, g.name); }
+  }));
   if (!map) {
     if (L.PM) L.PM.setOptIn(true);   // Geoman edits only our own shapes (pmIgnore: false)
     map = L.map('map', { zoomControl: false, attributionControl: true, pmIgnore: false, boxCollector: false }).setView([50.98, 11.03], 13);
@@ -1120,6 +1130,14 @@ function setupMap() {
   $('#in-photo').onchange = async e => { await addDraftPhotos(e.target.files); e.target.value = ''; };
   $('#btn-me').onclick = () => { if (myFix) map.setView([myFix.lat, myFix.lng], Math.max(map.getZoom(), 16)); };
   $('#btn-fit').onclick = fitAll;
+  // organizer renames the group by tapping its name (owner 2026-12-23)
+  $('#g-name').onclick = async () => {
+    if (!group || group.organizerUid !== user.uid) return;
+    const v = prompt(t('groupRename'), group.name);
+    const name = (v ?? '').trim().slice(0, 40);
+    if (!name || name === group.name) return;
+    try { await cloud.renameGroup(group.id, name); dlog('groupRename'); toast(t('groupRenamed')); } catch (e) { toast(errText(e)); }
+  };
   vlinks.init({ t, esc, dlog, toast });
   // touch lock for the pocket (owner 2026-12-21)
   lockScr.init({ settings, t, dlog, mapOpen: () => !!group && !$('#scr-map').classList.contains('hidden'),

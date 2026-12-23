@@ -262,6 +262,22 @@ export async function amBanned(user, code) {
   try { return (await getDoc(doc(fb.db, 'groups', code, 'bans', user.uid))).exists(); } catch { return false; }
 }
 
+// ---------- group name (owner 2026-12-23: the organizer renames the group) ----------
+export async function renameGroup(code, name) {
+  const { doc, updateDoc } = fb.m;
+  await updateDoc(doc(fb.db, 'groups', code), { name: String(name).slice(0, 40) });
+}
+/** Live group document: name, organizer, entry by approval. */
+export function watchGroup(code, cb) {
+  const { doc, onSnapshot } = fb.m;
+  return onSnapshot(doc(fb.db, 'groups', code), s => { if (s.exists()) cb({ id: s.id, ...s.data() }); }, e => warn('group', e));
+}
+/** Keep the name in my own list of groups up to date. */
+export async function syncMyGroupName(user, code, name) {
+  const { doc, setDoc } = fb.m;
+  try { await setDoc(doc(fb.db, 'users', user.uid, 'groups', code), { name }, { merge: true }); } catch {}
+}
+
 export async function myGroups(user) {
   const { collection, getDocs } = fb.m;
   const s = await getDocs(collection(fb.db, 'users', user.uid, 'groups'));
