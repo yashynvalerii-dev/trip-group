@@ -51,7 +51,7 @@ export function init(ctx) {
   document.addEventListener('click', e => {
     const b = e.target.closest?.('[data-vlink]'); if (!b) return;
     e.preventDefault(); e.stopPropagation(); open(b.dataset.vlink);
-  });
+  }, true);   // capture: Leaflet popups stop click bubbling
   document.getElementById('vid-close').onclick = close;
 }
 /** ▶ buttons for a list of links (HTML). */

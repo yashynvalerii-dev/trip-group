@@ -15,6 +15,7 @@ import * as cmdots from './cmdots.js';
 import * as heading from './heading.js';
 import * as lockScr from './lock.js';
 import * as vlinks from './videolinks.js';
+import * as deeplink from './deeplink.js';
 import * as alerts from './alerts.js';
 import * as geocode from './geocode.js';
 import * as poi from './poi.js';
@@ -26,7 +27,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.38.2';
+export const VERSION = '0.39.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -651,7 +652,7 @@ function renderPoints() {
       + (p.media?.length ? `<div class="thumbs">${p.media.map(m => `<img src="${esc(m.thumb || '')}" data-photo="${esc(m.id)}" alt="">`).join('')}</div>` : '')
       + vlinks.buttons(p.links)
       + `<div class="muted small">${esc(p.authorName)} · ${dateTime(p.t)}</div>` + folderLine(p)
-      + `<div class="row">${comments.button('points', p.id)}</div>`
+      + `<div class="row wrap">${comments.button('points', p.id)}${deeplink.button('points', p.id, p.name || p.emoji)}</div>`
       + `<div class="row"><button class="btn small" data-copy="${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}">📋 ${t('copyCoords')}</button><button class="btn small" data-addr="${p.lat.toFixed(6)},${p.lng.toFixed(6)}">🏠 ${t('address')}</button><button class="btn small" data-wh="${p.lat.toFixed(6)},${p.lng.toFixed(6)}">ℹ️</button>`
       + `<a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(6)},${p.lng.toFixed(6)}">🗺 Google Maps</a></div>`
       + (group.organizerUid === user.uid ? `<button class="btn small" data-area="${esc(p.id)}">📥 ${t('areaAround')}</button>` : '')
@@ -663,7 +664,7 @@ function renderPoints() {
   dotsRender();
 }
 /** Unread-comment dots; shapes and routes may not be ready yet on the first call. */
-function dotsRender() { if (routesReady) try { cmdots.render(); } catch (e) { dlog('cmdotsErr', { msg: String(e?.message || e).slice(0, 80) }); } }
+function dotsRender() { if (routesReady) { try { cmdots.render(); } catch (e) { dlog('cmdotsErr', { msg: String(e?.message || e).slice(0, 80) }); } deeplink.tryFocus(); } }
 
 // ---------- point editor (create / edit) ----------
 const canManage = p => p.authorUid === user.uid || group?.organizerUid === user.uid;
@@ -932,7 +933,7 @@ function folderLine(o) {
 function refreshMapObjects() { try { routes.render(); } catch {} try { shapes.render(); } catch {} renderPoints(); }
 function routesCtx() {
   return {
-    folderLine, folderHides: o => folders.hides(o), cmButton: (col, id) => comments.button(col, id), afterHide: () => dotsRender(),
+    folderLine, folderHides: o => folders.hides(o), cmButton: (col, id) => comments.button(col, id) + deeplink.button(col, id), afterHide: () => dotsRender(),
     map, get group() { return group; }, get user() { return user; }, settings, t, esc, toast, errText, dlog, cloud, PALETTE, dateTime,
     canManage: r => r.authorUid === user.uid || group?.organizerUid === user.uid,
     myName: () => members[user.uid]?.name || displayName({ email: user.email, nick: localStorage.getItem('tg.nick') || '' }),
@@ -1291,6 +1292,9 @@ async function boot() {
     dlog('vis', { hidden: document.hidden });
     if (document.hidden) reporter.flush(); else requestWake();
   });
+  // link to an object (owner 2026-12-23): remembered before entering the group, focused once its data is here
+  deeplink.init({ t, esc, dlog, toast, group: () => group, points: () => points, shapes, routes, anchorOf: cmdots.anchorOf,
+    get map() { return map; }, openPoint: id => pointMarkers[id]?.openPopup() });
   const wanted = new URLSearchParams(location.search).get('g')?.toUpperCase();
   cloud.onUser(async u => {
     user = u;
