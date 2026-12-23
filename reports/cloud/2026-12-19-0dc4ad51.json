@@ -9,8 +9,8 @@
   "provider": "google",
   "organizer": true,
   "standalone": false,
-  "minutes": 1904.4,
-  "events": 499,
+  "minutes": 4999.5,
+  "events": 545,
   "gps": {
     "fixes": 55,
     "sent": 0,
@@ -23,8 +23,8 @@
     "movedKm": 0
   },
   "hidden": 55,
-  "offline": 3,
-  "membersMax": 9,
+  "offline": 6,
+  "membersMax": 10,
   "stop": null,
   "errors": {
     "overpassErr::": 1
@@ -33,8 +33,8 @@
     "start": 1,
     "listen": 13,
     "wake": 110,
-    "members": 5,
-    "snap": 101,
+    "members": 7,
+    "snap": 139,
     "fix": 55,
     "vis": 109,
     "ctxMenu": 2,
@@ -47,7 +47,7 @@
     "shapeAdd": 7,
     "shapeLabel": 5,
     "layer": 2,
-    "conn": 6
+    "conn": 12
   },
   "link": {
     "listenErrs": [],
@@ -207,7 +207,7 @@
     ],
     "slowAcks": 0,
     "ackMaxS": 0,
-    "offMaxS": 56495,
+    "offMaxS": 90610,
     "cacheReads": [],
     "enter": [],
     "userReports": [],

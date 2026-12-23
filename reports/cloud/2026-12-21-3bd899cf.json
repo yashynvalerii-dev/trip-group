@@ -1,0 +1,130 @@
+{
+  "id": "3bd899cf",
+  "date": "2026-12-21",
+  "build": "0.35.1",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "iOS · Chrome",
+  "provider": "anon",
+  "organizer": false,
+  "standalone": false,
+  "minutes": 16.1,
+  "events": 233,
+  "gps": {
+    "fixes": 158,
+    "sent": 3,
+    "accMedian": 13,
+    "accP90": 42,
+    "accMax": 4223,
+    "dtMedianMs": 993,
+    "dtMaxMs": 388303,
+    "gapsOver60s": 3,
+    "movedKm": 0.08
+  },
+  "hidden": 5,
+  "offline": 4,
+  "membersMax": 6,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 5,
+    "fix": 158,
+    "snap": 33,
+    "members": 1,
+    "commentsOpen": 1,
+    "commentAdd": 2,
+    "vis": 10,
+    "conn": 8,
+    "ctxMenu": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "members",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "comments",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 1,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [],
+    "osm": []
+  }
+}

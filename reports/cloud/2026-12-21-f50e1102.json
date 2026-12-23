@@ -1,0 +1,148 @@
+{
+  "id": "f50e1102",
+  "date": "2026-12-21",
+  "build": "0.36.3",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": true,
+  "minutes": 32.4,
+  "events": 2432,
+  "gps": {
+    "fixes": 2329,
+    "sent": 88,
+    "accMedian": 3,
+    "accP90": 3,
+    "accMax": 5,
+    "dtMedianMs": 617,
+    "dtMaxMs": 179478,
+    "gapsOver60s": 3,
+    "movedKm": 1.01
+  },
+  "hidden": 6,
+  "offline": 6,
+  "membersMax": 8,
+  "stop": "close",
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 15,
+    "wake": 14,
+    "snap": 31,
+    "members": 2,
+    "fix": 2329,
+    "vis": 12,
+    "conn": 12,
+    "shapeDraw": 2,
+    "ack": 3,
+    "shapeAdd": 1,
+    "commentsOpen": 1,
+    "photo": 2,
+    "commentAdd": 1,
+    "compass": 1,
+    "lock": 4,
+    "stop": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "members",
+      "bans",
+      "requests",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "members",
+        "afterS": 1
+      },
+      {
+        "name": "points",
+        "afterS": 1
+      },
+      {
+        "name": "mapsUsage",
+        "afterS": 1
+      },
+      {
+        "name": "shapes",
+        "afterS": 1
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "comments",
+        "afterS": 82
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 3,
+    "ackMaxS": 109,
+    "offMaxS": 173,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [
+      {
+        "t": "22:50:55",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "22:51:04",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "22:51:19",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      }
+    ],
+    "osm": []
+  }
+}

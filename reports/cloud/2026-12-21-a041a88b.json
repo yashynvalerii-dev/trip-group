@@ -9,40 +9,45 @@
   "provider": "google",
   "organizer": true,
   "standalone": true,
-  "minutes": 6.5,
-  "events": 147,
+  "minutes": 8.2,
+  "events": 241,
   "gps": {
-    "fixes": 85,
+    "fixes": 158,
     "sent": 5,
     "accMedian": 3,
     "accP90": 3,
     "accMax": 6,
-    "dtMedianMs": 989,
+    "dtMedianMs": 993,
     "dtMaxMs": 150304,
     "gapsOver60s": 2,
     "movedKm": 0.14
   },
-  "hidden": 4,
-  "offline": 4,
+  "hidden": 5,
+  "offline": 5,
   "membersMax": 6,
   "stop": null,
   "errors": {},
   "types": {
     "start": 1,
     "listen": 15,
-    "wake": 9,
+    "wake": 11,
     "members": 2,
-    "snap": 18,
-    "fix": 85,
-    "vis": 8,
-    "conn": 8,
-    "commentsOpen": 1
+    "snap": 28,
+    "fix": 158,
+    "vis": 10,
+    "conn": 10,
+    "commentsOpen": 1,
+    "commentAdd": 2,
+    "photo": 3
   },
   "link": {
     "listenErrs": [],
     "cacheOnly": [
       "points",
       "mapsUsage",
+      "shapes",
+      "routes",
+      "points",
       "shapes",
       "routes",
       "points",
@@ -76,6 +81,34 @@
       {
         "name": "points",
         "afterS": 1
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 140
+      },
+      {
+        "name": "shapes",
+        "afterS": 140
+      },
+      {
+        "name": "routes",
+        "afterS": 140
+      },
+      {
+        "name": "comments",
+        "afterS": 431
+      },
+      {
+        "name": "points",
+        "afterS": 0
       },
       {
         "name": "shapes",

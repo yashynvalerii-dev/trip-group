@@ -1,0 +1,87 @@
+{
+  "id": "1411bb77",
+  "date": "2026-12-21",
+  "build": "0.35.1",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "iOS · Chrome",
+  "provider": "anon",
+  "organizer": false,
+  "standalone": false,
+  "minutes": 10.3,
+  "events": 97,
+  "gps": {
+    "fixes": 46,
+    "sent": 3,
+    "accMedian": 22,
+    "accP90": 36,
+    "accMax": 1088,
+    "dtMedianMs": 501,
+    "dtMaxMs": 383174,
+    "gapsOver60s": 2,
+    "movedKm": 0.07
+  },
+  "hidden": 2,
+  "offline": 2,
+  "membersMax": 6,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 3,
+    "snap": 23,
+    "members": 1,
+    "fix": 46,
+    "commentsOpen": 1,
+    "commentAdd": 1,
+    "vis": 4,
+    "conn": 4
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 1,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [],
+    "osm": []
+  }
+}
