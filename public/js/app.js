@@ -27,7 +27,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.39.4';
+export const VERSION = '0.39.5';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -1062,7 +1062,17 @@ function togglePanel(id) {
 }
 function inviteLink() { return `${location.origin}/?g=${group.id}`; }
 
+/** Map cards always fit between the top bar and the status line (owner 2026-12-24): Leaflet's own popup options —
+ *  autoPan moves the map so the whole card is in view, maxHeight makes a taller card scroll inside. */
+function fitPopupsToScreen() {
+  const top = 95, bottom = 75;
+  L.Popup.mergeOptions({ autoPan: true, autoPanPaddingTopLeft: [10, top], autoPanPaddingBottomRight: [10, bottom],
+    maxHeight: Math.max(200, window.innerHeight - top - bottom - 40) });
+}
+
 function setupMap() {
+  fitPopupsToScreen();
+  window.addEventListener('resize', fitPopupsToScreen);
   $('#btn-back').onclick = () => { history.replaceState(null, '', '/'); showHome(); };
   $('#btn-members').onclick = () => togglePanel('#panel-members');
   $('#cm-allread').onclick = () => {
