@@ -382,3 +382,9 @@ html[data-theme] ::placeholder { color: var(--muted); opacity: 1; }
 html[data-theme] .vl-sites svg { background: #fff; border-radius: 4px; padding: 1px; }   /* dark logos (Dailymotion) stay visible */
 .leaflet-popup-content > .pop-close, html[data-theme] #map .leaflet-popup-content > .pop-close { display: block; width: 100%; margin-top: 18px;
   background: #1f6f4a; border-color: #1f6f4a; color: #fff; font-weight: 600; }
+/* + / − in one row to the left of the zoom badge */
+.leaflet-bottom.leaflet-right .leaflet-control-zoom { clear: none; display: flex; margin-bottom: 4px; margin-right: 6px; }
+.leaflet-bottom.leaflet-right .leaflet-control-zoom a { width: 40px; height: 40px; line-height: 38px; font-size: 24px; }
+.leaflet-bottom.leaflet-right .leaflet-control-zoom a:first-child { border-radius: 4px 0 0 4px; border-bottom: none; border-right: 1px solid #ccc; }
+.leaflet-bottom.leaflet-right .leaflet-control-zoom a:last-child { border-radius: 0 4px 4px 0; }
+.leaflet-bottom.leaflet-right .zoom-badge { align-self: center; }

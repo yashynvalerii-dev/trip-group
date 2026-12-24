@@ -27,7 +27,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.39.5';
+export const VERSION = '0.39.6';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -47,7 +47,7 @@ let trackUnsub = {};       // uid -> unsubscribe
 let members = {};          // uid -> member doc
 let positions = {};        // uid -> {lat,lng,acc,t}
 let tracks = {};           // uid -> [points]
-let map = null, markers = {}, trackLayers = {};
+let map = null, markers = {}, trackLayers = {}, zoomCtl = null;
 let watchId = null, lastSent = null, myFix = null, connected = true, gpsState = 'wait';
 let fittedOnce = false;
 let reporter = null, lastFixT = 0, deviceInfo = '', discT = 0;   // discT: since when the server is out of reach
@@ -375,6 +375,8 @@ function openMap() {
     osmobj.init(Object.assign(routesCtx(), { lang: getLang, openPointDialog, copyAddress, whatsHere: ll => whatshere.open(ll),
       isBusy: () => !!pickReturn || routes.isDrawing() || shapes.isBusy() || images.isBusy() }));
     osmdata.init(Object.assign(routesCtx(), { lang: getLang, openPointDialog, whatsHere: ll => whatshere.open(ll), renderLayers: renderLayerList }));
+    // classic + / − next to the zoom badge (owner 2026-12-24): Leaflet's own zoom control, one tap = one zoom level
+    if (!zoomCtl) zoomCtl = L.control.zoom({ position: 'bottomright', zoomInTitle: t('zoomIn'), zoomOutTitle: t('zoomOut') }).addTo(map);
     wmReady = true;
     cmdots.init(Object.assign(routesCtx(), { points: () => points, routes, shapes, comments }));
     const oc = routesCtx();   // keeps live getters for group/user
