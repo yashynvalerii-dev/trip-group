@@ -27,7 +27,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.39.2';
+export const VERSION = '0.39.3';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -301,6 +301,13 @@ function openMap() {
     map.on('contextmenu', e => { if (!pickReturn && !routes.isDrawing() && !shapes.isBusy() && !images.isBusy()) openCtxMenu(e.latlng); });
     addSearch();
     map.on('popupopen', e => {
+      // a coloured "Close" at the bottom of every card: the ✕ at the top is often off-screen (owner 2026-12-24)
+      const pc = e.popup.getElement()?.querySelector('.leaflet-popup-content');
+      if (pc && !pc.querySelector(':scope > .pop-close')) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn pop-close'; b.textContent = t('close');
+        b.onclick = ev => { ev.stopPropagation(); map.closePopup(e.popup); };
+        pc.append(b);
+      }
       e.popup.getElement()?.querySelectorAll('[data-photo]').forEach(img => { img.onclick = () => showPhoto(img.dataset.photo, img.src); });
       const cp = e.popup.getElement()?.querySelector('[data-copy]');
       if (cp) cp.onclick = () => { copyText(cp.dataset.copy); dlog('coordsCopy'); };
