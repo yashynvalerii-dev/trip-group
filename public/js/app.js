@@ -16,6 +16,7 @@ import * as heading from './heading.js';
 import * as lockScr from './lock.js';
 import * as vlinks from './videolinks.js';
 import * as deeplink from './deeplink.js';
+import { createGridLayer, gridStyle, changeGrid, cleanGrid, GRID_PRESET_IDS, GRID_COLOURS, GRID_WIDTHS, GRID_OPACITIES, GRID_FONTS } from './grid.js';
 import * as alerts from './alerts.js';
 import * as geocode from './geocode.js';
 import * as poi from './poi.js';
@@ -27,7 +28,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.39.8';
+export const VERSION = '0.40.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -47,7 +48,7 @@ let trackUnsub = {};       // uid -> unsubscribe
 let members = {};          // uid -> member doc
 let positions = {};        // uid -> {lat,lng,acc,t}
 let tracks = {};           // uid -> [points]
-let map = null, markers = {}, trackLayers = {}, zoomCtl = null;
+let map = null, markers = {}, trackLayers = {}, zoomCtl = null, gridLayer = null;
 let watchId = null, lastSent = null, myFix = null, connected = true, gpsState = 'wait';
 let fittedOnce = false;
 let reporter = null, lastFixT = 0, deviceInfo = '', discT = 0;   // discT: since when the server is out of reach
@@ -377,6 +378,8 @@ function openMap() {
       isBusy: () => !!pickReturn || routes.isDrawing() || shapes.isBusy() || images.isBusy() }));
     osmdata.init(Object.assign(routesCtx(), { lang: getLang, openPointDialog, whatsHere: ll => whatshere.open(ll), renderLayers: renderLayerList }));
     // classic + / − next to the zoom badge (owner 2026-12-24): Leaflet's own zoom control, one tap = one zoom level
+    // Geohash grid as in Quest Game (owner 2026-12-29): their grid.js unchanged, the look follows our night themes
+    if (!gridLayer) { gridLayer = createGridLayer(L, map, { style: () => gridStyle(cleanGrid(settings.grid), screenTheme()) }); gridLayer.set(cleanGrid(settings.grid).on); }
     if (!zoomCtl) zoomCtl = L.control.zoom({ position: 'bottomright', zoomInTitle: t('zoomIn'), zoomOutTitle: t('zoomOut') }).addTo(map);
     wmReady = true;
     cmdots.init(Object.assign(routesCtx(), { points: () => points, routes, shapes, comments }));
@@ -1017,6 +1020,26 @@ function applyTheme() {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', { light: '#1f6f4a', grey: '#232725', black: '#000000', red: '#000000' }[th]);
 }
 
+/** Our theme → Quest Game's names for the grid look ('day' for light). */
+const screenTheme = () => ({ grey: 'grey', black: 'black', red: 'red' })[settings.theme] || 'day';
+/** Grid settings in Settings, the same choices as Quest Game's map menu. */
+function paintGridSettings() {
+  const g = cleanGrid(settings.grid), look = gridStyle(g, screenTheme());
+  const set = patch => { settings.grid = changeGrid(g, patch, screenTheme()); saveSettings(); gridLayer?.set(settings.grid.on); gridLayer?.redraw(); paintGridSettings(); };
+  $('#chk-grid').checked = g.on;
+  $('#chk-grid').onchange = e => set({ on: e.target.checked });
+  const box = $('#grid-opts'); box.classList.toggle('hidden', !g.on); box.innerHTML = '';
+  const row = (label, items) => { const d = document.createElement('div'); d.innerHTML = `<div class="small">${esc(label)}</div>`; const r = document.createElement('div'); r.className = 'row'; r.append(...items); d.append(r); box.append(d); };
+  const btn = (text, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small' + (on ? ' on' : ''); b.textContent = text; b.onclick = fn; return b; };
+  const sw = (c, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw' + (on ? ' on' : ''); b.style.setProperty('--c', c); b.setAttribute('aria-label', c); b.onclick = fn; return b; };
+  row(t('gridPreset'), GRID_PRESET_IDS.map(k => btn(t('gridPreset_' + k), g.preset === k, () => set({ preset: k }))));
+  row(t('gridColour'), GRID_COLOURS.map(c => sw(c, look.colour === c, () => set({ colour: c }))));
+  row(t('gridWidth'), GRID_WIDTHS.map(v => btn(String(v), look.width === v, () => set({ width: v }))));
+  row(t('gridOpacity'), GRID_OPACITIES.map(v => btn(Math.round(v * 100) + ' %', look.opacity === v, () => set({ opacity: v }))));
+  row(t('gridFont'), GRID_FONTS.map(v => btn(String(v), look.font === v, () => set({ font: v }))));
+  row(t('gridLabel'), GRID_COLOURS.map(c => sw(c, look.label === c, () => set({ label: c }))));
+}
+
 // ---------- direction nose (owner 2026-12-20) ----------
 let lastHd = null, hdRaf = 0;
 /** Compass / GPS course changed: turn my own nose at once; tell the group when it turned enough. */
@@ -1252,7 +1275,8 @@ function setupMap() {
   // night themes (owner 2026-12-22): light / grey / black / red — on this phone
   $('#sel-theme').value = ['light', 'grey', 'black', 'red'].includes(settings.theme) ? settings.theme : 'light';
   applyTheme();
-  $('#sel-theme').onchange = e => { settings.theme = e.target.value; saveSettings(); applyTheme(); dlog('theme', { theme: settings.theme }); };
+  $('#sel-theme').onchange = e => { settings.theme = e.target.value; saveSettings(); applyTheme(); dlog('theme', { theme: settings.theme }); gridLayer?.redraw(); paintGridSettings(); };
+  paintGridSettings();
   // touch lock settings (owner 2026-12-21): hold time to unlock, auto-lock after a pause, how dark the layer is
   const lk = () => lockScr.normCfg(settings.lock);
   $('#sel-lock-hold').value = String(lk().hold);

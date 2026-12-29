@@ -388,3 +388,15 @@ html[data-theme] .vl-sites svg { background: #fff; border-radius: 4px; padding: 
 .leaflet-bottom.leaflet-right .leaflet-control-zoom a:first-child { border-radius: 4px 0 0 4px; border-bottom: none; border-right: 1px solid #ccc; }
 .leaflet-bottom.leaflet-right .leaflet-control-zoom a:last-child { border-radius: 0 4px 4px 0; }
 .leaflet-bottom.leaflet-right .zoom-badge { align-self: center; }
+/* Geohash grid (from Quest Game style.css) */
+.qg-gh-icon { background: none; border: none; }
+.qg-gh { display: inline-flex; flex-direction: column; align-items: center; transform: translate(-50%, -50%); line-height: 1.05;
+  font-family: ui-monospace, "Roboto Mono", "Droid Sans Mono", monospace; white-space: nowrap; pointer-events: none;
+  padding: 1px 4px; border-radius: 4px; background: rgba(255,255,255,.55); }
+.qg-gh small { font-size: .72em; opacity: .85; }
+.qg-gh b { font-weight: 700; }
+html:is([data-theme=grey],[data-theme=black],[data-theme=red]) .qg-gh { background: rgba(0,0,0,.45); }
+#grid-opts .row { flex-wrap: wrap; gap: 4px; }
+#grid-opts .sw { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #9aa; background: var(--c); padding: 0; flex: none; }
+#grid-opts .sw.on { box-shadow: 0 0 0 3px #1f6f4a; }
+#grid-opts .btn.on { background: var(--fg, #14231c); color: var(--bg, #fff); }
