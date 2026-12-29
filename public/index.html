@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/vendor.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-distortableimage@0.21.9/dist/leaflet.distortableimage.css" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css" crossorigin="">
-<link rel="stylesheet" href="/styles.css?v=0.39.7">
+<link rel="stylesheet" href="/styles.css?v=0.39.8">
 </head>
 <body>
 <!-- Loading -->
@@ -78,7 +78,7 @@
     <button id="btn-back" class="btn small">←</button>
     <strong id="g-name" class="grow ellipsis"></strong>
     <button id="btn-pm" class="btn small">📍<span id="pm-n"></span></button>
-    <button id="btn-invite" class="btn small"><span data-t="invite"></span><span id="inv-badge" class="inv-badge hidden"></span></button>
+    <button id="btn-invite" class="btn small" data-tt="invite" aria-label="Invite">➕👤<span id="inv-badge" class="inv-badge hidden"></span></button>
     <button id="btn-members" class="btn small">👥 <span id="m-count">0</span></button>
     <button id="btn-settings" class="btn small">⚙</button>
   </header>
@@ -761,6 +761,6 @@ window.__webpack_dev_server_client__ = class { constructor() {} onOpen() {} onCl
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js" crossorigin=""></script>
 <script src="https://unpkg.com/js-video-url-parser@0.5.1/dist/jsVideoUrlParser.min.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script type="module" src="/js/app.js?v=0.39.7"></script>
+<script type="module" src="/js/app.js?v=0.39.8"></script>
 </body>
 </html>

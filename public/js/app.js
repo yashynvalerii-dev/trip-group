@@ -27,7 +27,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.39.7';
+export const VERSION = '0.39.8';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -62,6 +62,7 @@ function applyI18n() {
   document.documentElement.lang = getLang();
   $$('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
   $$('[data-tp]').forEach(el => { el.placeholder = t(el.dataset.tp); });
+  $$('[data-tt]').forEach(el => { el.title = t(el.dataset.tt); el.setAttribute('aria-label', t(el.dataset.tt)); });   // tooltip + screen-reader name for icon-only buttons
   $$('.langs').forEach(box => {
     box.innerHTML = '';
     for (const l of LANGS) {
