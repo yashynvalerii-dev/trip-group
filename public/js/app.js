@@ -27,7 +27,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.39.6';
+export const VERSION = '0.39.7';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -281,14 +281,14 @@ async function enterGroup(code, alreadyJoined = false) {
 function openMap() {
   show('scr-map');
   $('#g-name').textContent = group.name;
-  $('#g-name').classList.toggle('editable', group.organizerUid === user.uid);
+  $('#btn-grp-rename').classList.toggle('hidden', group.organizerUid !== user.uid);
   // the group document live: a new name (or organizer, entry by approval) reaches everyone at once
   let listedName = group.name;
   unsub.push(cloud.watchGroup(group.id, g => {
     if (!group || g.id !== group.id) return;
     Object.assign(group, { name: g.name, organizerUid: g.organizerUid, approval: !!g.approval });
     $('#g-name').textContent = group.name;
-    $('#g-name').classList.toggle('editable', group.organizerUid === user.uid);
+    $('#btn-grp-rename').classList.toggle('hidden', group.organizerUid !== user.uid);
     if (g.name !== listedName) { listedName = g.name; cloud.syncMyGroupName(user, group.id, g.name); }
   }));
   if (!map) {
@@ -1149,8 +1149,8 @@ function setupMap() {
   $('#in-photo').onchange = async e => { await addDraftPhotos(e.target.files); e.target.value = ''; };
   $('#btn-me').onclick = () => { if (myFix) map.setView([myFix.lat, myFix.lng], Math.max(map.getZoom(), 16)); };
   $('#btn-fit').onclick = fitAll;
-  // organizer renames the group by tapping its name (owner 2026-12-23)
-  $('#g-name').onclick = async () => {
+  // organizer renames the group from the members panel (owner 2026-12-23; moved there 2026-12-29)
+  $('#btn-grp-rename').onclick = async () => {
     if (!group || group.organizerUid !== user.uid) return;
     const v = prompt(t('groupRename'), group.name);
     const name = (v ?? '').trim().slice(0, 40);
