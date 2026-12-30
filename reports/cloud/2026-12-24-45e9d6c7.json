@@ -1,0 +1,251 @@
+{
+  "id": "45e9d6c7",
+  "date": "2026-12-24",
+  "build": "0.39.6",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": true,
+  "minutes": 378.1,
+  "events": 636,
+  "gps": {
+    "fixes": 478,
+    "sent": 34,
+    "accMedian": 3,
+    "accP90": 3,
+    "accMax": 42,
+    "dtMedianMs": 772,
+    "dtMaxMs": 19664852,
+    "gapsOver60s": 7,
+    "movedKm": 199.9
+  },
+  "hidden": 10,
+  "offline": 9,
+  "membersMax": 10,
+  "stop": "close",
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 15,
+    "wake": 22,
+    "snap": 68,
+    "members": 1,
+    "fix": 478,
+    "ack": 2,
+    "shapeDraw": 1,
+    "shapeAdd": 1,
+    "shapeDel": 1,
+    "coords": 1,
+    "pointAdd": 1,
+    "commentsOpen": 1,
+    "commentAdd": 1,
+    "pointEdit": 1,
+    "vis": 20,
+    "conn": 18,
+    "coordsCopy": 1,
+    "ctxMenu": 1,
+    "stop": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "T6WGC8D6",
+      "members",
+      "bans",
+      "requests",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 2
+      },
+      {
+        "name": "shapes",
+        "afterS": 4
+      },
+      {
+        "name": "routes",
+        "afterS": 4
+      },
+      {
+        "name": "comments",
+        "afterS": 101
+      },
+      {
+        "name": "points",
+        "afterS": 454
+      },
+      {
+        "name": "shapes",
+        "afterS": 454
+      },
+      {
+        "name": "routes",
+        "afterS": 454
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 121
+      },
+      {
+        "name": "shapes",
+        "afterS": 121
+      },
+      {
+        "name": "routes",
+        "afterS": 121
+      },
+      {
+        "name": "points",
+        "afterS": 1
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 32
+      },
+      {
+        "name": "shapes",
+        "afterS": 32
+      },
+      {
+        "name": "routes",
+        "afterS": 32
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 1
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "mapsUsage",
+        "afterS": 22680
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "areas",
+        "afterS": 22680
+      }
+    ],
+    "slowAcks": 2,
+    "ackMaxS": 5,
+    "offMaxS": 19658,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [
+      {
+        "t": "14:45:45",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "14:45:55",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "14:46:08",
+        "type": "shapeDel",
+        "kind": "text"
+      },
+      {
+        "t": "14:46:33",
+        "type": "pointAdd"
+      },
+      {
+        "t": "14:47:30",
+        "type": "pointEdit"
+      }
+    ],
+    "osm": [
+      {
+        "type": "pointAdd",
+        "src": "coords"
+      },
+      {
+        "type": "pointEdit",
+        "src": "point"
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "cda43d06",
+  "date": "2026-12-27",
+  "build": "0.39.6",
+  "status": "COMPLETE",
+  "ok": false,
+  "problems": [
+    "parts 0 != partCount 12",
+    "hash chain mismatch",
+    "last seq undefined != uploadedSeq 241"
+  ],
+  "device": null,
+  "provider": null,
+  "organizer": null,
+  "standalone": null,
+  "minutes": 0,
+  "events": 0,
+  "gps": {
+    "fixes": 0,
+    "sent": 0,
+    "accMedian": null,
+    "accP90": null,
+    "accMax": null,
+    "dtMedianMs": null,
+    "dtMaxMs": null,
+    "gapsOver60s": 0,
+    "movedKm": 0
+  },
+  "hidden": 0,
+  "offline": 0,
+  "membersMax": 0,
+  "stop": null,
+  "errors": {},
+  "types": {},
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [],
+    "backFromCache": [],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 0,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [],
+    "osm": []
+  }
+}

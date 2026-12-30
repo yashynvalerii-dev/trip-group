@@ -1,0 +1,132 @@
+{
+  "id": "dbd486c3",
+  "date": "2026-12-24",
+  "build": "0.39.5",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": true,
+  "minutes": 35.4,
+  "events": 498,
+  "gps": {
+    "fixes": 365,
+    "sent": 13,
+    "accMedian": 3,
+    "accP90": 6,
+    "accMax": 27,
+    "dtMedianMs": 992,
+    "dtMaxMs": 701994,
+    "gapsOver60s": 4,
+    "movedKm": 0.28
+  },
+  "hidden": 10,
+  "offline": 8,
+  "membersMax": 10,
+  "stop": "close",
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 15,
+    "wake": 22,
+    "snap": 30,
+    "members": 1,
+    "fix": 365,
+    "ack": 10,
+    "vis": 20,
+    "conn": 16,
+    "commentsOpen": 3,
+    "photo": 4,
+    "commentAdd": 4,
+    "shapeLabel": 1,
+    "commentEdit": 3,
+    "share": 1,
+    "stop": 1,
+    "enter": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "T6WGC8D6",
+      "members",
+      "bans",
+      "requests",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 1
+      },
+      {
+        "name": "shapes",
+        "afterS": 1
+      },
+      {
+        "name": "routes",
+        "afterS": 2
+      },
+      {
+        "name": "comments",
+        "afterS": 13
+      },
+      {
+        "name": "points",
+        "afterS": 79
+      },
+      {
+        "name": "shapes",
+        "afterS": 79
+      },
+      {
+        "name": "routes",
+        "afterS": 79
+      },
+      {
+        "name": "points",
+        "afterS": 850
+      },
+      {
+        "name": "shapes",
+        "afterS": 850
+      },
+      {
+        "name": "routes",
+        "afterS": 850
+      }
+    ],
+    "slowAcks": 10,
+    "ackMaxS": 222,
+    "offMaxS": 564,
+    "cacheReads": [],
+    "enter": [
+      "start"
+    ],
+    "userReports": [],
+    "edits": [
+      {
+        "t": "11:14:36",
+        "type": "shapeLabel",
+        "kind": "text"
+      }
+    ],
+    "osm": []
+  }
+}

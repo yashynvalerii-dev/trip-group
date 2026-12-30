@@ -1,0 +1,199 @@
+{
+  "id": "175b2a7e",
+  "date": "2026-12-24",
+  "build": "0.39.2",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "iOS · Chrome",
+  "provider": "anon",
+  "organizer": false,
+  "standalone": false,
+  "minutes": 20.5,
+  "events": 621,
+  "gps": {
+    "fixes": 537,
+    "sent": 13,
+    "accMedian": 12,
+    "accP90": 17,
+    "accMax": 60,
+    "dtMedianMs": 999,
+    "dtMaxMs": 442938,
+    "gapsOver60s": 3,
+    "movedKm": 0.2
+  },
+  "hidden": 3,
+  "offline": 2,
+  "membersMax": 10,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 7,
+    "snap": 24,
+    "members": 2,
+    "fix": 537,
+    "compass": 1,
+    "vis": 6,
+    "conn": 4,
+    "ctxMenu": 10,
+    "shapeDraw": 8,
+    "shapeAdd": 8
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "T6WGC8D6",
+      "members",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "mapsUsage",
+        "afterS": 0
+      },
+      {
+        "name": "alerts",
+        "afterS": 0
+      },
+      {
+        "name": "comments",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 0,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [
+      {
+        "t": "09:24:08",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "09:25:10",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "09:25:43",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "09:25:49",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "09:26:08",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "09:26:22",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "09:26:35",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "09:26:43",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "09:27:00",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "09:27:32",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "09:27:54",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "09:28:04",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "09:29:06",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "09:29:20",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "09:29:29",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "09:29:36",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      }
+    ],
+    "osm": []
+  }
+}

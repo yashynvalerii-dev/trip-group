@@ -1,0 +1,154 @@
+{
+  "id": "1af19264",
+  "date": "2026-12-27",
+  "build": "0.39.6",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": true,
+  "minutes": 12.5,
+  "events": 286,
+  "gps": {
+    "fixes": 215,
+    "sent": 7,
+    "accMedian": 3,
+    "accP90": 3,
+    "accMax": 46,
+    "dtMedianMs": 995,
+    "dtMaxMs": 443154,
+    "gapsOver60s": 2,
+    "movedKm": 7.68
+  },
+  "hidden": 3,
+  "offline": 2,
+  "membersMax": 1,
+  "stop": "close",
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 15,
+    "wake": 8,
+    "members": 1,
+    "snap": 19,
+    "fix": 215,
+    "coords": 2,
+    "pointAdd": 1,
+    "pointDel": 1,
+    "layer": 1,
+    "shapeDraw": 2,
+    "shapeAdd": 2,
+    "vis": 6,
+    "conn": 4,
+    "ctxMenu": 1,
+    "commentsOpen": 2,
+    "commentAdd": 3,
+    "photo": 1,
+    "stop": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 9
+      },
+      {
+        "name": "shapes",
+        "afterS": 9
+      },
+      {
+        "name": "routes",
+        "afterS": 9
+      },
+      {
+        "name": "comments",
+        "afterS": 236
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 436,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [
+      {
+        "t": "15:33:10",
+        "type": "pointAdd"
+      },
+      {
+        "t": "15:33:39",
+        "type": "pointDel"
+      },
+      {
+        "t": "15:33:59",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "15:34:09",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "15:36:13",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "15:36:20",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      }
+    ],
+    "osm": [
+      {
+        "type": "pointAdd",
+        "src": "coords"
+      },
+      {
+        "type": "pointDel"
+      }
+    ]
+  }
+}

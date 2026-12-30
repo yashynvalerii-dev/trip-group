@@ -1,0 +1,69 @@
+{
+  "id": "6ab2df3c",
+  "date": "2026-12-29",
+  "build": "0.40.0",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": true,
+  "minutes": 0.1,
+  "events": 33,
+  "gps": {
+    "fixes": 7,
+    "sent": 1,
+    "accMedian": 4,
+    "accP90": 5,
+    "accMax": 65,
+    "dtMedianMs": 495,
+    "dtMaxMs": 1014,
+    "gapsOver60s": 0,
+    "movedKm": 0
+  },
+  "hidden": 0,
+  "offline": 0,
+  "membersMax": 11,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 15,
+    "wake": 1,
+    "members": 1,
+    "snap": 6,
+    "fix": 7,
+    "ack": 2
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 1
+      },
+      {
+        "name": "shapes",
+        "afterS": 3
+      },
+      {
+        "name": "routes",
+        "afterS": 3
+      }
+    ],
+    "slowAcks": 2,
+    "ackMaxS": 3,
+    "offMaxS": 0,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [],
+    "osm": []
+  }
+}

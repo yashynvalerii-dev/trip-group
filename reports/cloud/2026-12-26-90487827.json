@@ -1,0 +1,125 @@
+{
+  "id": "90487827",
+  "date": "2026-12-26",
+  "build": "0.39.6",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": true,
+  "minutes": 44.8,
+  "events": 586,
+  "gps": {
+    "fixes": 494,
+    "sent": 32,
+    "accMedian": 3,
+    "accP90": 3,
+    "accMax": 22,
+    "dtMedianMs": 547,
+    "dtMaxMs": 2312086,
+    "gapsOver60s": 1,
+    "movedKm": 3.03
+  },
+  "hidden": 7,
+  "offline": 4,
+  "membersMax": 10,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 15,
+    "wake": 14,
+    "snap": 25,
+    "members": 1,
+    "fix": 494,
+    "wmLayer": 1,
+    "wmCell": 6,
+    "wmLoad": 2,
+    "vis": 13,
+    "theme": 1,
+    "conn": 8,
+    "shapeDraw": 1,
+    "shapeAdd": 1,
+    "commentsOpen": 1,
+    "photo": 1,
+    "commentAdd": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "T6WGC8D6",
+      "members",
+      "bans",
+      "requests",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 1
+      },
+      {
+        "name": "mapsUsage",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "comments",
+        "afterS": 2684
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 2205,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [
+      {
+        "t": "14:53:05",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "14:53:22",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      }
+    ],
+    "osm": []
+  }
+}

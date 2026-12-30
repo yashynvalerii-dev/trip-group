@@ -1,0 +1,115 @@
+{
+  "id": "8aff9f80",
+  "date": "2026-12-24",
+  "build": "0.39.2",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "2407FPN8EG · Android · Chrome",
+  "provider": "google",
+  "organizer": false,
+  "standalone": true,
+  "minutes": 40.1,
+  "events": 482,
+  "gps": {
+    "fixes": 406,
+    "sent": 20,
+    "accMedian": 3,
+    "accP90": 3,
+    "accMax": 7,
+    "dtMedianMs": 608,
+    "dtMaxMs": 1786377,
+    "gapsOver60s": 2,
+    "movedKm": 0.83
+  },
+  "hidden": 4,
+  "offline": 4,
+  "membersMax": 10,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "snap": 36,
+    "wake": 9,
+    "members": 1,
+    "fix": 406,
+    "vis": 8,
+    "conn": 8
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 1497
+      },
+      {
+        "name": "shapes",
+        "afterS": 1497
+      },
+      {
+        "name": "routes",
+        "afterS": 1497
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 1501,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [],
+    "osm": []
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "196d2b4f",
+  "date": "2026-12-24",
+  "build": "0.39.5",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": null,
+  "provider": null,
+  "organizer": null,
+  "standalone": null,
+  "minutes": 0,
+  "events": 3,
+  "gps": {
+    "fixes": 0,
+    "sent": 0,
+    "accMedian": null,
+    "accP90": null,
+    "accMax": null,
+    "dtMedianMs": null,
+    "dtMaxMs": null,
+    "gapsOver60s": 0,
+    "movedKm": 0
+  },
+  "hidden": 0,
+  "offline": 0,
+  "membersMax": 0,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "snap": 3
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 0,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [],
+    "osm": []
+  }
+}

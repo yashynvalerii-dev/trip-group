@@ -1,0 +1,139 @@
+{
+  "id": "72cbbc85",
+  "date": "2026-12-25",
+  "build": "0.39.6",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": true,
+  "minutes": 23.3,
+  "events": 583,
+  "gps": {
+    "fixes": 498,
+    "sent": 6,
+    "accMedian": 3,
+    "accP90": 6,
+    "accMax": 17,
+    "dtMedianMs": 993,
+    "dtMaxMs": 855609,
+    "gapsOver60s": 2,
+    "movedKm": 0.09
+  },
+  "hidden": 3,
+  "offline": 2,
+  "membersMax": 1,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 15,
+    "wake": 6,
+    "snap": 25,
+    "members": 1,
+    "fix": 498,
+    "commentsOpen": 19,
+    "vis": 5,
+    "conn": 4,
+    "commentAdd": 2,
+    "commentEdit": 1,
+    "shapeLabel": 6
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "JV8BJAAJ",
+      "members",
+      "bans",
+      "requests",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "mapsUsage",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "comments",
+        "afterS": 148
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 64,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [
+      {
+        "t": "07:23:18",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "07:23:53",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "07:24:58",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "07:25:23",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "07:26:07",
+        "type": "shapeLabel",
+        "kind": "text"
+      },
+      {
+        "t": "07:26:49",
+        "type": "shapeLabel",
+        "kind": "text"
+      }
+    ],
+    "osm": []
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "id": "fc868586",
+  "date": "2026-12-28",
+  "build": "0.39.6",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": true,
+  "minutes": 1.6,
+  "events": 125,
+  "gps": {
+    "fixes": 84,
+    "sent": 16,
+    "accMedian": 2,
+    "accP90": 2,
+    "accMax": 8,
+    "dtMedianMs": 999,
+    "dtMaxMs": 10457,
+    "gapsOver60s": 0,
+    "movedKm": 2
+  },
+  "hidden": 1,
+  "offline": 0,
+  "membersMax": 10,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 15,
+    "wake": 2,
+    "snap": 18,
+    "members": 1,
+    "fix": 84,
+    "ctxMenu": 1,
+    "shapeDraw": 1,
+    "shapeAdd": 1,
+    "vis": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "T6WGC8D6",
+      "members",
+      "bans",
+      "requests",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "mapsUsage",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 0,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [
+      {
+        "t": "08:40:26",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "08:40:38",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      }
+    ],
+    "osm": []
+  }
+}

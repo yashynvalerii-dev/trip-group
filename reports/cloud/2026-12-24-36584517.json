@@ -1,0 +1,254 @@
+{
+  "id": "36584517",
+  "date": "2026-12-24",
+  "build": "0.39.6",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": true,
+  "minutes": 150.1,
+  "events": 1561,
+  "gps": {
+    "fixes": 1351,
+    "sent": 22,
+    "accMedian": 3,
+    "accP90": 3,
+    "accMax": 100,
+    "dtMedianMs": 989,
+    "dtMaxMs": 5312946,
+    "gapsOver60s": 6,
+    "movedKm": 0.41
+  },
+  "hidden": 18,
+  "offline": 15,
+  "membersMax": 10,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 15,
+    "wake": 37,
+    "snap": 68,
+    "members": 1,
+    "fix": 1351,
+    "vis": 36,
+    "conn": 30,
+    "ctxMenu": 1,
+    "shapeDraw": 1,
+    "shapeAdd": 1,
+    "shapeEdit": 4,
+    "shapeDel": 1,
+    "commentsOpen": 2,
+    "alertEnd": 2,
+    "ack": 4,
+    "danger": 1,
+    "commentAdd": 2,
+    "photo": 1,
+    "commentDel": 2
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "T6WGC8D6",
+      "members",
+      "bans",
+      "requests",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 1
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 23
+      },
+      {
+        "name": "shapes",
+        "afterS": 23
+      },
+      {
+        "name": "routes",
+        "afterS": 23
+      },
+      {
+        "name": "points",
+        "afterS": 122
+      },
+      {
+        "name": "shapes",
+        "afterS": 122
+      },
+      {
+        "name": "routes",
+        "afterS": 122
+      },
+      {
+        "name": "points",
+        "afterS": 816
+      },
+      {
+        "name": "shapes",
+        "afterS": 816
+      },
+      {
+        "name": "routes",
+        "afterS": 816
+      },
+      {
+        "name": "points",
+        "afterS": 553
+      },
+      {
+        "name": "shapes",
+        "afterS": 553
+      },
+      {
+        "name": "routes",
+        "afterS": 553
+      },
+      {
+        "name": "alerts",
+        "afterS": 2715
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "comments",
+        "afterS": 8119
+      },
+      {
+        "name": "points",
+        "afterS": 381
+      },
+      {
+        "name": "shapes",
+        "afterS": 381
+      },
+      {
+        "name": "routes",
+        "afterS": 381
+      },
+      {
+        "name": "points",
+        "afterS": 259
+      },
+      {
+        "name": "shapes",
+        "afterS": 259
+      },
+      {
+        "name": "routes",
+        "afterS": 259
+      }
+    ],
+    "slowAcks": 4,
+    "ackMaxS": 449,
+    "offMaxS": 5304,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [
+      {
+        "t": "11:46:54",
+        "type": "shapeDraw",
+        "kind": "cmarker"
+      },
+      {
+        "t": "11:46:58",
+        "type": "shapeAdd",
+        "kind": "cmarker",
+        "n": 1
+      },
+      {
+        "t": "11:47:20",
+        "type": "shapeEdit",
+        "kind": "cmarker",
+        "mode": "drag"
+      },
+      {
+        "t": "11:47:53",
+        "type": "shapeEdit",
+        "kind": "line",
+        "mode": "drag"
+      },
+      {
+        "t": "11:48:04",
+        "type": "shapeEdit",
+        "kind": "cmarker",
+        "mode": "drag"
+      },
+      {
+        "t": "11:48:12",
+        "type": "shapeEdit",
+        "kind": "line",
+        "mode": "drag"
+      },
+      {
+        "t": "11:48:20",
+        "type": "shapeDel",
+        "kind": "cmarker"
+      }
+    ],
+    "osm": []
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "12648c0b",
+  "date": "2026-12-23",
+  "build": "0.39.1",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "2407FPN8EG · Android · Chrome",
+  "provider": "google",
+  "organizer": false,
+  "standalone": false,
+  "minutes": 1,
+  "events": 95,
+  "gps": {
+    "fixes": 56,
+    "sent": 3,
+    "accMedian": 3,
+    "accP90": 5,
+    "accMax": 6,
+    "dtMedianMs": 983,
+    "dtMaxMs": 1454,
+    "gapsOver60s": 0,
+    "movedKm": 0.02
+  },
+  "hidden": 2,
+  "offline": 0,
+  "membersMax": 9,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 4,
+    "snap": 13,
+    "members": 2,
+    "compass": 1,
+    "areaDownload": 1,
+    "fix": 56,
+    "commentsOpen": 1,
+    "vis": 3
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "T6WGC8D6",
+      "members"
+    ],
+    "backFromCache": [
+      {
+        "name": "members",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 0,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [],
+    "osm": []
+  }
+}

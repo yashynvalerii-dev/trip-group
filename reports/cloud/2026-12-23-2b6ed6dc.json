@@ -1,0 +1,92 @@
+{
+  "id": "2b6ed6dc",
+  "date": "2026-12-23",
+  "build": "0.39.2",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "iOS · Safari",
+  "provider": "anon",
+  "organizer": false,
+  "standalone": false,
+  "minutes": 2,
+  "events": 119,
+  "gps": {
+    "fixes": 80,
+    "sent": 2,
+    "accMedian": 16,
+    "accP90": 17,
+    "accMax": 19,
+    "dtMedianMs": 1000,
+    "dtMaxMs": 35515,
+    "gapsOver60s": 0,
+    "movedKm": 0.02
+  },
+  "hidden": 0,
+  "offline": 1,
+  "membersMax": 10,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 1,
+    "snap": 18,
+    "members": 2,
+    "fix": 80,
+    "compass": 1,
+    "ctxMenu": 1,
+    "conn": 2
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "T6WGC8D6",
+      "members",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "members",
+        "afterS": 1
+      },
+      {
+        "name": "points",
+        "afterS": 1
+      },
+      {
+        "name": "mapsUsage",
+        "afterS": 1
+      },
+      {
+        "name": "comments",
+        "afterS": 1
+      },
+      {
+        "name": "shapes",
+        "afterS": 1
+      },
+      {
+        "name": "routes",
+        "afterS": 1
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 1,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [],
+    "osm": []
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "id": "1839fab2",
+  "date": "2026-12-27",
+  "build": "0.39.6",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": true,
+  "minutes": 15.8,
+  "events": 241,
+  "gps": {
+    "fixes": 151,
+    "sent": 2,
+    "accMedian": 3,
+    "accP90": 3,
+    "accMax": 4,
+    "dtMedianMs": 990,
+    "dtMaxMs": 633518,
+    "gapsOver60s": 2,
+    "movedKm": 0.13
+  },
+  "hidden": 7,
+  "offline": 6,
+  "membersMax": 1,
+  "stop": "close",
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 15,
+    "wake": 16,
+    "members": 1,
+    "snap": 8,
+    "fix": 151,
+    "ctxMenu": 1,
+    "shapeDraw": 2,
+    "shapeAdd": 2,
+    "shapeDel": 1,
+    "vis": 14,
+    "conn": 11,
+    "commentsOpen": 2,
+    "commentAdd": 4,
+    "photo": 5,
+    "ack": 3,
+    "commentEdit": 1,
+    "shapeLabel": 1,
+    "commentDel": 1,
+    "stop": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "points",
+      "comments",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "comments",
+        "afterS": 53
+      }
+    ],
+    "slowAcks": 3,
+    "ackMaxS": 68,
+    "offMaxS": 39,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [
+      {
+        "t": "18:08:33",
+        "type": "shapeDraw",
+        "kind": "marker"
+      },
+      {
+        "t": "18:08:35",
+        "type": "shapeAdd",
+        "kind": "marker",
+        "n": 1
+      },
+      {
+        "t": "18:08:36",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "18:08:41",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "18:08:44",
+        "type": "shapeDel",
+        "kind": "marker"
+      },
+      {
+        "t": "18:11:07",
+        "type": "shapeLabel",
+        "kind": "text"
+      }
+    ],
+    "osm": []
+  }
+}

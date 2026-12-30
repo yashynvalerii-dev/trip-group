@@ -1,0 +1,112 @@
+{
+  "id": "21fac6a6",
+  "date": "2026-12-29",
+  "build": "0.39.8",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "iOS · Safari",
+  "provider": "anon",
+  "organizer": false,
+  "standalone": false,
+  "minutes": 73.1,
+  "events": 113,
+  "gps": {
+    "fixes": 52,
+    "sent": 3,
+    "accMedian": 5,
+    "accP90": 5,
+    "accMax": 5,
+    "dtMedianMs": 1000,
+    "dtMaxMs": 181932,
+    "gapsOver60s": 1,
+    "movedKm": 0.07
+  },
+  "hidden": 2,
+  "offline": 2,
+  "membersMax": 11,
+  "stop": null,
+  "errors": {
+    "jsErr::Script error.": 3
+  },
+  "types": {
+    "start": 1,
+    "listen": 13,
+    "wake": 2,
+    "snap": 31,
+    "members": 2,
+    "fix": 52,
+    "jsErr": 3,
+    "areaDownload": 1,
+    "commentsOpen": 1,
+    "commentAdd": 1,
+    "vis": 3,
+    "conn": 3
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "T6WGC8D6",
+      "members",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "members",
+        "afterS": 1
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 1,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [],
+    "osm": []
+  }
+}

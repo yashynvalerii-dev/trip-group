@@ -1,0 +1,133 @@
+{
+  "id": "259016e2",
+  "date": "2026-12-24",
+  "build": "0.39.5",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": true,
+  "minutes": 9.6,
+  "events": 314,
+  "gps": {
+    "fixes": 228,
+    "sent": 6,
+    "accMedian": 3,
+    "accP90": 3,
+    "accMax": 5,
+    "dtMedianMs": 977,
+    "dtMaxMs": 90806,
+    "gapsOver60s": 3,
+    "movedKm": 0.05
+  },
+  "hidden": 6,
+  "offline": 6,
+  "membersMax": 10,
+  "stop": "close",
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 15,
+    "wake": 14,
+    "members": 1,
+    "snap": 21,
+    "fix": 228,
+    "vis": 12,
+    "ctxMenu": 2,
+    "shapeDraw": 1,
+    "shapeAdd": 1,
+    "commentsOpen": 1,
+    "photo": 1,
+    "conn": 12,
+    "commentAdd": 1,
+    "ack": 1,
+    "danger": 1,
+    "stop": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 2
+      },
+      {
+        "name": "shapes",
+        "afterS": 1
+      },
+      {
+        "name": "routes",
+        "afterS": 1
+      },
+      {
+        "name": "comments",
+        "afterS": 96
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "alerts",
+        "afterS": 292
+      },
+      {
+        "name": "points",
+        "afterS": 81
+      },
+      {
+        "name": "mapsUsage",
+        "afterS": 572
+      },
+      {
+        "name": "shapes",
+        "afterS": 81
+      },
+      {
+        "name": "routes",
+        "afterS": 81
+      }
+    ],
+    "slowAcks": 1,
+    "ackMaxS": 9,
+    "offMaxS": 91,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [
+      {
+        "t": "11:27:08",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "11:27:25",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      }
+    ],
+    "osm": []
+  }
+}

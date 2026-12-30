@@ -1,0 +1,119 @@
+{
+  "id": "0aa981f9",
+  "date": "2026-12-28",
+  "build": "0.39.6",
+  "status": "OPEN",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": true,
+  "minutes": 4.8,
+  "events": 140,
+  "gps": {
+    "fixes": 74,
+    "sent": 1,
+    "accMedian": 2,
+    "accP90": 3,
+    "accMax": 100,
+    "dtMedianMs": 999,
+    "dtMaxMs": 163860,
+    "gapsOver60s": 1,
+    "movedKm": 0
+  },
+  "hidden": 2,
+  "offline": 2,
+  "membersMax": 1,
+  "stop": null,
+  "errors": {},
+  "types": {
+    "start": 1,
+    "listen": 15,
+    "conn": 4,
+    "wake": 5,
+    "snap": 24,
+    "members": 1,
+    "fix": 74,
+    "ack": 5,
+    "ctxMenu": 1,
+    "shapeDraw": 1,
+    "shapeAdd": 1,
+    "vis": 4,
+    "commentsOpen": 1,
+    "commentAdd": 2,
+    "photo": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "JV8BJAAJ",
+      "members",
+      "bans",
+      "requests",
+      "points",
+      "areas",
+      "maps",
+      "mapsHidden",
+      "mapsUsage",
+      "alerts",
+      "comments",
+      "folders",
+      "shapes",
+      "routes",
+      "points",
+      "shapes",
+      "routes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 10
+      },
+      {
+        "name": "shapes",
+        "afterS": 10
+      },
+      {
+        "name": "routes",
+        "afterS": 10
+      },
+      {
+        "name": "comments",
+        "afterS": 109
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 5,
+    "ackMaxS": 30,
+    "offMaxS": 160,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [
+      {
+        "t": "17:42:12",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "17:42:18",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      }
+    ],
+    "osm": []
+  }
+}
