@@ -28,7 +28,7 @@ import * as images from './images.js';
 import * as wikimapia from './wikimapia.js';
 import { makeZip, loadJSZip } from './geofiles.js';
 
-export const VERSION = '0.40.6';
+export const VERSION = '0.40.7';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -48,7 +48,7 @@ let trackUnsub = {};       // uid -> unsubscribe
 let members = {};          // uid -> member doc
 let positions = {};        // uid -> {lat,lng,acc,t}
 let tracks = {};           // uid -> [points]
-let map = null, markers = {}, trackLayers = {}, zoomCtl = null, gridLayer = null;
+let map = null, markers = {}, trackLayers = {}, zoomCtl = null, gridLayer = null, bottomRO = null;
 let watchId = null, lastSent = null, myFix = null, connected = true, gpsState = 'wait';
 let fittedOnce = false;
 let reporter = null, lastFixT = 0, deviceInfo = '', discT = 0;   // discT: since when the server is out of reach
@@ -380,6 +380,17 @@ function openMap() {
     // classic + / − next to the zoom badge (owner 2026-12-24): Leaflet's own zoom control, one tap = one zoom level
     // Geohash grid as in Quest Game (owner 2026-12-29): their grid.js unchanged, the look follows our night themes
     if (!gridLayer) { gridLayer = createGridLayer(L, map, { style: () => gridStyle(cleanGrid(settings.grid), screenTheme()) }); gridLayer.set(cleanGrid(settings.grid).on); }
+    // measure the bottom-right corner and the attribution (ResizeObserver) so nothing at the bottom overlaps
+    if (!bottomRO && 'ResizeObserver' in window) {
+      const scr = $('#scr-map'), br = map.getContainer().querySelector('.leaflet-bottom.leaflet-right');
+      bottomRO = new ResizeObserver(() => {
+        const at = map.getContainer().querySelector('.leaflet-control-attribution');
+        scr.style.setProperty('--br-h', Math.round(br?.offsetHeight || 0) + 'px');
+        scr.style.setProperty('--attr-h', Math.round(at?.offsetHeight || 0) + 'px');
+      });
+      if (br) bottomRO.observe(br);
+      const at = map.getContainer().querySelector('.leaflet-control-attribution'); if (at) bottomRO.observe(at);
+    }
     if (!zoomCtl) zoomCtl = L.control.zoom({ position: 'bottomright', zoomInTitle: t('zoomIn'), zoomOutTitle: t('zoomOut') }).addTo(map);
     wmReady = true;
     cmdots.init(Object.assign(routesCtx(), { points: () => points, routes, shapes, comments }));
