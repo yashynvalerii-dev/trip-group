@@ -3,7 +3,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import Geohash from './public/vendor/latlon-geohash/latlon-geohash.js';
-import {cellDeg, pickLevel, gridIn, cellLabel, cleanGrid, gridStyle, changeGrid, GRID_DEFAULTS, GRID_PRESETS, GRID_LEVELS} from './public/js/grid.js';
+import {cellCount, cellDeg, pickLevel, gridIn, cellLabel, cleanGrid, gridStyle, changeGrid, GRID_DEFAULTS, GRID_PRESETS, GRID_LEVELS} from './public/js/grid.js';
 
 test('the vendored library encodes as the standard says', () => {
   assert.equal(Geohash.encode(52.205, 0.119, 7), 'u120fxw');
@@ -61,4 +61,9 @@ test('grid layer waits for the map view before drawing', async () => {
   assert.doesNotThrow(() => grid.set(true));
   assert.equal(grid.isOn(), true);
   assert.equal(typeof handlers.load, 'function', 'draws once the map gets its view');
+});
+
+test('zoomed far out the grid is not drawn (Trip Group fix: the world view froze the page)', () => {
+  assert.ok(cellCount({lat: 160, lon: 360}, 4) > 400);
+  assert.ok(cellCount({lat: 0.1, lon: 0.2}, 4) <= 4);
 });

@@ -1,4 +1,5 @@
-// Taken from Quest Game public/player/grid.js (owner 2026-12-29: "as in Quest Game, with settings"); unchanged except the pane name.
+// Taken from Quest Game public/player/grid.js (owner 2026-12-29: "as in Quest Game, with settings"); changes: the pane name,
+// and no drawing when zoomed so far out that even the sheets are too many (it froze the page; reported to Quest Game).
 // The Geohash grid on the map (owner 2026-12-27, D-105): the open Geohash standard (Gustavo Niemeyer), the same cells
 // and the same reading as STALKER GPS — «лист u1pf · сектор 4qh»: the sheet is the first 4 characters (GH4), the
 // sector the rest (2 — GH6 ≈ 1.2 × 0.6 km, 3 — GH7 ≈ 150 × 150 m, 4 — GH8 ≈ 40 × 20 m). Like the grid overlays of
@@ -71,6 +72,12 @@ export function pickLevel(metersPerPixel, lat, spanDeg = null) {
   return SHEET;
 }
 
+/** How many cells a view of spanDeg {lat, lon} holds at a precision. Pure. */
+export function cellCount(spanDeg, precision) {
+  const d = cellDeg(precision);
+  return Math.ceil(spanDeg.lat / d.lat + 1) * Math.ceil(spanDeg.lon / d.lon + 1);
+}
+
 /** The label of a cell: «лист u1pf» for a sheet; «лист u1pf · сектор 4qh» as two lines {sheet, sector}. */
 export function cellLabel(hash) {
   return hash.length <= SHEET ? {sheet: hash, sector: ''} : {sheet: hash.slice(0, SHEET), sector: hash.slice(SHEET)};
@@ -108,7 +115,11 @@ export function createGridLayer(L, map, {style = () => GRID_PRESETS.day, pane = 
     const box = {south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast()};
     const c = map.getCenter(), size = map.getSize();
     const mpp = map.distance(map.containerPointToLatLng([0, size.y / 2]), map.containerPointToLatLng([size.x, size.y / 2])) / size.x;
-    const level = pickLevel(mpp, c.lat, {lat: box.north - box.south, lon: box.east - box.west});
+    const span = {lat: box.north - box.south, lon: box.east - box.west};
+    const level = pickLevel(mpp, c.lat, span);
+    // Trip Group fix 2026-12-30: zoomed far out even the sheets are too many (the whole world ≈ a million cells) —
+    // the page froze building them. Like UTM / MGRS overlays, the grid is simply not drawn there.
+    if (cellCount(span, level) > MAX_CELLS) return;
     const g = gridIn(box, level);
     const line = (pts, w) => L.polyline(pts, {pane, color: s.colour, weight: w, opacity: s.opacity, interactive: false}).addTo(group);
     for (const y of g.lines.lat) line([[y, box.west - 1], [y, box.east + 1]], s.width);
