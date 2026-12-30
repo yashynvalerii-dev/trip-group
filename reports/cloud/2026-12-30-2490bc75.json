@@ -1,0 +1,303 @@
+{
+  "id": "2490bc75",
+  "date": "2026-12-30",
+  "build": "0.40.1",
+  "status": "COMPLETE",
+  "ok": true,
+  "problems": [],
+  "device": "S200 Ultra · Android · Chrome",
+  "provider": "google",
+  "organizer": true,
+  "standalone": true,
+  "minutes": 392.1,
+  "events": 1852,
+  "gps": {
+    "fixes": 1438,
+    "sent": 83,
+    "accMedian": 3,
+    "accP90": 3,
+    "accMax": 100,
+    "dtMedianMs": 977,
+    "dtMaxMs": 2055565,
+    "gapsOver60s": 20,
+    "movedKm": 29.42
+  },
+  "hidden": 34,
+  "offline": 33,
+  "membersMax": 11,
+  "stop": "close",
+  "errors": {
+    "overpassErr::": 2
+  },
+  "types": {
+    "start": 1,
+    "listen": 15,
+    "members": 1,
+    "wake": 70,
+    "fix": 1438,
+    "scale": 1,
+    "vis": 68,
+    "conn": 65,
+    "ctxMenu": 3,
+    "shapeDraw": 7,
+    "shapeAdd": 5,
+    "commentsOpen": 6,
+    "photo": 10,
+    "commentAdd": 5,
+    "snap": 120,
+    "wmLayer": 8,
+    "wmCell": 12,
+    "wmLoad": 12,
+    "whatsHere": 2,
+    "overpassErr": 2,
+    "stop": 1
+  },
+  "link": {
+    "listenErrs": [],
+    "cacheOnly": [
+      "points",
+      "routes",
+      "shapes",
+      "points",
+      "routes",
+      "shapes",
+      "points",
+      "routes",
+      "shapes",
+      "points",
+      "routes",
+      "shapes",
+      "points",
+      "routes",
+      "shapes",
+      "points",
+      "routes",
+      "shapes",
+      "points",
+      "routes",
+      "shapes",
+      "points",
+      "routes",
+      "shapes",
+      "points",
+      "routes",
+      "shapes",
+      "points",
+      "routes",
+      "shapes"
+    ],
+    "backFromCache": [
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 687
+      },
+      {
+        "name": "routes",
+        "afterS": 687
+      },
+      {
+        "name": "shapes",
+        "afterS": 687
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 1
+      },
+      {
+        "name": "routes",
+        "afterS": 1
+      },
+      {
+        "name": "shapes",
+        "afterS": 1
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      },
+      {
+        "name": "points",
+        "afterS": 0
+      },
+      {
+        "name": "routes",
+        "afterS": 0
+      },
+      {
+        "name": "shapes",
+        "afterS": 0
+      }
+    ],
+    "slowAcks": 0,
+    "ackMaxS": 0,
+    "offMaxS": 1788,
+    "cacheReads": [],
+    "enter": [],
+    "userReports": [],
+    "edits": [
+      {
+        "t": "09:31:45",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "09:31:53",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "12:46:06",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "12:46:17",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "12:48:31",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "12:48:41",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "12:48:43",
+        "type": "shapeDraw",
+        "kind": "marker"
+      },
+      {
+        "t": "12:48:46",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "12:48:52",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      },
+      {
+        "t": "12:49:12",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:13:29",
+        "type": "shapeDraw",
+        "kind": "text"
+      },
+      {
+        "t": "13:13:37",
+        "type": "shapeAdd",
+        "kind": "text",
+        "n": 1
+      }
+    ],
+    "osm": [
+      {
+        "type": "overpassErr",
+        "errs": [
+          "overpass-api.de: Failed to fetch",
+          "overpass.private.coffee: runtime error: The server is probably too busy to handle your request. Please wait 10 seconds before you send another request.",
+          "overpass.osm.jp: Failed to fetch"
+        ]
+      },
+      {
+        "type": "overpassErr",
+        "errs": [
+          "overpass-api.de: Failed to fetch",
+          "overpass.private.coffee: runtime error: The server is probably too busy to handle your request. Please wait 10 seconds before you send another request.",
+          "overpass.osm.jp: Failed to fetch"
+        ]
+      }
+    ]
+  }
+}
