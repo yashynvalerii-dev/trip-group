@@ -401,6 +401,7 @@ html:is([data-theme=grey],[data-theme=black],[data-theme=red]) .qg-gh { backgrou
 #grid-opts .sw { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #9aa; background: var(--c); padding: 0; flex: none; }
 #grid-opts .sw.on { box-shadow: 0 0 0 3px #1f6f4a; }
 #grid-opts .btn.on { background: var(--fg, #14231c); color: var(--bg, #fff); }
-/* group name in the top bar: small text on up to two lines, so more of it is seen (owner 2026-12-30) */
-#g-name { min-width: 0; font-size: .72rem; line-height: 1.2; white-space: normal; overflow: hidden;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-clamp: 2; overflow-wrap: anywhere; }
+/* group name on its own line above the top-bar buttons, small text (owner 2026-12-30) */
+#scr-map > .bar { flex-wrap: wrap; row-gap: 4px; justify-content: space-between; }
+#g-name { order: -1; flex: 1 0 100%; min-width: 0; font-size: .72rem; line-height: 1.2; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
