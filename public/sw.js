@@ -1,9 +1,9 @@
 // Trip Group service worker.
-// - App shell: network-first (no-cache revalidation), offline fallback from cache.
+// - App shell: network-first for up to 3 s (no-cache revalidation), then the cached copy.
 // - Libraries from CDNs (Leaflet, Firebase SDK, QR, JSZip): pinned versions → cache-first, so the app starts offline.
 // - OSM tiles the user has already viewed: network-first with offline fallback (no pre-download — OSM policy).
 // - Firebase reserved URLs (/__/*) are never touched (dev-hub guide).
-const VERSION = '0.40.1';
+const VERSION = '0.40.2';
 const SHELL = 'tg-shell-' + VERSION, LIBS = 'tg-libs-1', TILES = 'tg-tiles-1';
 const SHELL_FILES = ['/', '/index.html', '/styles.css?v=' + VERSION, '/js/app.js?v=' + VERSION, '/js/geo.js', '/js/i18n.js', '/js/cloud.js',
   '/js/diag.js', '/js/photo.js', '/js/coords.js', '/js/geofiles.js', '/js/points-manager.js', '/js/routes.js', '/js/layers.js', '/js/offline.js', '/js/shapes.js', '/js/images.js', '/js/kmz.js', '/js/wikimapia.js', '/js/folders.js', '/js/comments.js', '/js/cmdots.js', '/js/heading.js', '/js/lock.js', '/js/videolinks.js', '/js/deeplink.js', '/js/grid.js', '/vendor/latlon-geohash/latlon-geohash.js', '/js/alerts.js', '/js/geocode.js', '/js/poi.js', '/js/whatshere.js', '/js/wmfilter.js', '/js/osmobj.js', '/js/osmdata.js',
@@ -20,7 +20,8 @@ const LIB_PREFIXES = ['https://unpkg.com/js-video-url-parser@0.5.1/', 'https://u
 const TILE_HOSTS = ['tile.openstreetmap.org'];
 const AREAS = 'https://yashynvalerii-dev.github.io/trip-group-maps/areas/';
 const areaBlobs = new Map();   // url → Blob (slicing a Blob is cheap; avoids re-reading the cache per range)
-const TILE_MAX = 5000;   // ≈ 100–150 MB
+const TILE_MAX = 5000;
+const NETWORK_WAIT_MS = 3000;   // ≈ 100–150 MB
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -53,11 +54,21 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     if (url.pathname.startsWith('/__/')) return;            // Firebase reserved URLs (auth handler, init.json)
-    e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => {
-      if (r.ok) { const copy = r.clone(); caches.open(SHELL).then(c => c.put(req, copy)); }
-      return r;
-    }).catch(() => caches.match(req, { ignoreSearch: false }).then(r => r || caches.match(req, { ignoreSearch: true }))
-      .then(r => r || caches.match('/index.html'))));
+    // Network first, but no longer than NETWORK_WAIT_MS — then the cached copy (Workbox NetworkFirst with
+    // networkTimeoutSeconds; same as Quest Game v0.99.27 after their field test): in a weak forest signal the app opens
+    // from the cache instead of hanging, and the late network answer still refreshes the cache.
+    e.respondWith((async () => {
+      const network = fetch(req, { cache: 'no-cache' }).then(r => {
+        if (r.ok) { const copy = r.clone(); caches.open(SHELL).then(c => c.put(req, copy)); }
+        return r;
+      });
+      network.catch(() => {});   // a lost race is not an error
+      const cached = (await caches.match(req, { ignoreSearch: false })) || (await caches.match(req, { ignoreSearch: true }))
+        || (req.mode === 'navigate' ? await caches.match('/index.html') : null);
+      if (!cached) return network;
+      const late = new Promise(resolve => setTimeout(() => resolve(null), NETWORK_WAIT_MS));
+      try { return (await Promise.race([network, late])) || cached; } catch { return cached; }
+    })());
     return;
   }
   // Downloaded offline area maps: served from the device, including HTTP Range requests (PMTiles reads by ranges).

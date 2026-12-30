@@ -1,3 +1,5 @@
+/* no pull-to-refresh on a swipe down (Quest Game field lesson 2026-12-30): lists and the map scroll as before */
+html, body { overscroll-behavior-y: contain; }
 :root { --green: #1f6f4a; --bg: #f4f7f5; --fg: #1d2b24; --muted: #6b7a72; --red: #b3261e; --card: #fff; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); }
