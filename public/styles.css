@@ -408,3 +408,5 @@ html:is([data-theme=grey],[data-theme=black],[data-theme=red]) .qg-gh { backgrou
 /* bottom of the map laid out by measured sizes (owner 2026-12-30): the round buttons stand above the whole bottom-right
    corner (+ / −, zoom badge, attribution), the status line above the attribution; the attribution is small text */
 .leaflet-control-attribution { font-size: 10px; line-height: 1.3; }
+/* the video player opens over the dialog it was started from (comments, point card) — owner 2026-12-31 */
+#dlg-video { z-index: 1300; }
